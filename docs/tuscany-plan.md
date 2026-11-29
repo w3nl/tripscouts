@@ -1,5 +1,12 @@
 # Plan: Tuscany (trip 14)
 
+**Status: built** (PR #73). What turned out differently while building:
+- **The Vespa** is not a new ride kind but `ride: { kind: "bike", look: "vespa" }`, so an older cached `game.js` or `world.js` sees a bike instead of stopping. The level generator gives it hay bales and rocks, no branches.
+- **No engine sound** for the Vespa. The cicadas and the other ambience are there.
+- **Lucca's bike** gets its own sign (`ride.sign: "lucca"`: bikes for hire, instead of the white bike of the Hoge Veluwe).
+- **On a phone,** the Tuscany label touches Catalonia's on the map. No spot is free; see the compact-map note in `docs/ideas.md`.
+- **Saturnia's rubber ducks** are 🐤 (there is no rubber-duck emoji).
+
 This is a plan for the fourteenth trip. It follows the checklist "Een regio toevoegen" in [blueprint.md](blueprint.md) §16 and the notes in [AGENTS.md](../AGENTS.md). When the region is built, this file can go: the solutions then live in `AGENTS.md`.
 
 ## The story
@@ -22,7 +29,7 @@ The two families rent rooms at **Podere Le Lucciole** ("the fireflies"), a ficti
 | 4 | By Bike on the Walls of Lucca | The tree-lined city walls, the Guinigi tower with oak trees on top, the oval Piazza dell'Anfiteatro | rings of buccellato 🍩 (Lucca's sweet bread) | light 3 candles 🕯️ (the Luminara festival) | clock | **a bike ride on top of the walls** (`ride: { kind: "bike" }`, as on the Hoge Veluwe, with branches of the plane trees to duck under) |
 | 5 | Siena and the Palio | The shell-shaped Piazza del Campo, the slim Torre del Mangia, the striped cathedral | contrada flags 🚩 | ring the bell 🔔 7 s: **the Palio** (the horse race lasts 90 seconds; the party lasts a week) | colours (the colours of the contrade) | high hills (Siena is on three hills), pigeons |
 | 6 | Val d'Orcia by Vespa | Golden wheat hills, the famous cypress lane, a lonely farmhouse on a hill, Pienza far away, round hay bales | wheels of pecorino 🧀 (from Pienza) | 3 levers 🔧 (the farm gate) | arrows (signposts at the crossroads) | **new ride: the Vespa** on a white gravel road (*strada bianca*): hay bales stop you, rocks cost a heart; Fiat 500 club cars on the way |
-| 7 | The Hot Springs of Saturnia | White terraces of travertine with warm blue pools, the old mill, steam | rubber ducks 🦆 | no gate | count | **warm pools on terraces** (`swim`, steps of travertine); count Fiat 500s, Vespas and deckchairs |
+| 7 | The Hot Springs of Saturnia | White terraces of travertine with warm blue pools, the old mill, steam | rubber ducks 🐤 | no gate | count | **warm pools on terraces** (`swim`, steps of travertine); count Fiat 500s, Vespas and deckchairs |
 | 8 | The Coast and a Last Pizza | The Maremma coast: umbrella pines, rows of striped beach umbrellas, Elba on the horizon, a fortress on a hill | slices of pizza 🍕 ("Mamma mia! 🍕") | bring fresh basil 🌿 to the pizzaiolo | word **CIAO** | swimming, seagulls, a wood-fired pizza oven |
 
 **The mix** (`tests/regio.spec.js`): 7 kinds of lock (symbols, melody, word ×2, clock, colours, arrows, count) and 5 kinds of gate (follow, none ×2, bring ×2, lights, timer, levers). Nothing is used more than twice, and there are two "bring something" gates.

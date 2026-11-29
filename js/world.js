@@ -4078,7 +4078,7 @@ function vignette() {
 /* ---------- Region gameplay: water, movers and darkness ---------- */
 /** Water in the gaps (North Pole and Norway): you see what you would fall into. */
 const ICE_WATER = { faroe: "#2a5a7a", ocean: "#24506e", reykjavik: "#2a5a7a", blackbeach: "#2a5470", glacier: "#4a8aa8", geysir: "#5ab8c8", fossar: "#3a8aa0" };
-function waterColour() { const sc = sceneOf(L.d); if (L.d.lava) return "#e8601a"; if (ICE_WATER[sc]) return ICE_WATER[sc]; return L.d.summer ? (sc === "falls" ? "#2aa88a" : sc === "ardeche" ? "#3a9a88" : ["laguna", "venezia", "burano"].includes(sc) ? "#3a8a96" : sc === "smaland" ? "#2a6a9a" : "#2aa0b8") : sc === "pole" ? "#2a5f8f" : "#1d3b66"; }
+function waterColour() { const sc = sceneOf(L.d); if (L.d.lava) return "#e8601a"; if (ICE_WATER[sc]) return ICE_WATER[sc]; return L.d.summer ? (sc === "falls" ? "#2aa88a" : sc === "saturnia" ? "#5ac4d2" : sc === "ardeche" ? "#3a9a88" : ["laguna", "venezia", "burano"].includes(sc) ? "#3a8a96" : sc === "smaland" ? "#2a6a9a" : "#2aa0b8") : sc === "pole" ? "#2a5f8f" : "#1d3b66"; }
 /** Water in the gaps. Each stretch of water is one rectangle (drawn per tile, the edges would show as thin lines).
  *  With `front` (columns from–to, see-through) it is drawn again in front of a swimmer: the same colour as the water
  *  behind, so you only see that the lower half of the swimmer is under water, not a box. */

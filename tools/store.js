@@ -26,7 +26,7 @@ async function open(browser, { width, height, scale = 1, char = 0, lang = 'en', 
   await page.goto(base + '?lang=' + lang);
   await page.evaluate(([KEY, char, region, HERO]) => {
     // Every region unlocked, a few days played here and there, so the map shows progress.
-    const regions = { pole: { unlocked: 8, best: { 0: 3, 1: 3 } }, tirol: { unlocked: 8, best: { 0: 3 } }, norway: { unlocked: 8, best: { 0: 3, 1: 3, 2: 3 } },
+    const regions = { pole: { unlocked: 8, best: { 0: 3, 1: 3 } }, tirol: { unlocked: 8, best: { 0: 3 } }, tuscany: { unlocked: 8, best: { 0: 3, 1: 3 } }, norway: { unlocked: 8, best: { 0: 3, 1: 3, 2: 3 } },
       scotland: { unlocked: 8, best: { 0: 3, 1: 3 } }, catalonia: { unlocked: 8, best: { 0: 3, 1: 3 } }, iceland: { unlocked: 8, best: { 0: 3, 1: 3, 2: 3 } }, greece: { unlocked: 8, best: { 0: 3, 1: 3, 2: 3, 3: 3 } },
       netherlands: { unlocked: 8, best: {} }, dalmatia: { unlocked: 8, best: { 0: 3 } } };
     localStorage.setItem(KEY, JSON.stringify({ unlocked: 8, char, best: { 0: 3, 1: 3, 2: 3, 3: 3 }, region, regions, hero: HERO }));
@@ -76,7 +76,7 @@ async function chromeStoreIcon(page, file) {
       ['screenshot-2-map.png', 'ardennes', null, 0, 0, 'map'],
       ['screenshot-3-iceland.png', 'iceland', 3, 3, 0, 'geyser'],
       ['screenshot-4-catalonia.png', 'catalonia', 2, 6, 0, 'escalator'],
-      ['screenshot-5-dalmatia.png', 'dalmatia', 0, 3, 0, 'swim'],
+      ['screenshot-5-tuscany.png', 'tuscany', 5, 3, 0, 'vespa'],
       ['screenshot-6-greece.png', 'greece', 4, 1, 0, 'escalator'],
       ['screenshot-7-christmas.png', 'ardennes', 4, 8, 900, 'slide'],
       ['screenshot-8-hero.png', 'ardennes', null, 'me', 0, 'hero'],
@@ -129,6 +129,15 @@ async function chromeStoreIcon(page, file) {
           P.x = m.x + m.w / 2 - P.w / 2; P.y = m.y - P.h; P.vx = 0; P.vy = 0; P.face = 1;
         });
         await page.waitForTimeout(1600);
+      }
+      if (extra === 'vespa') {
+        // Tuscany: on a Vespa along the white road through the golden hills of the Val d'Orcia
+        await page.evaluate(() => {
+          // jumping over a hay bale (a block on the ride), going at full speed
+          const rd = L.d.ride, bale = L.d.blocks.find(b => b[0] > rd.x0 + 20 && b[0] < rd.x1);
+          L.enemies.length = 0; P.x = (bale[0] - 1.6) * TS; P.y = (bale[1] - 1.6) * TS - P.h; P.vx = 6.5; P.vy = -2.5; P.onGround = false; P.face = 1; held.right = true;
+        });
+        await page.waitForTimeout(140);
       }
       if (extra === 'swim') {
         // Swimming in the sea: the middle of the first gap with water.

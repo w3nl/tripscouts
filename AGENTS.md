@@ -336,7 +336,7 @@ The Linux app is listed at https://snapcraft.io/tripscouts (currently edge: `sud
 | 4 | By Bike on the Walls of Lucca (15404, `straat`, 335 wide) | rings of buccellato 🍩 | light 3 candles 🕯️ (the Luminara) | clock | **2115** | a sign with the time | **a hired bike** on the walls (`ride.sign: "lucca"`, 120 tiles, branches to duck under), wasps |
 | 5 | Siena and the Palio (15505, `straat`) | contrada flags 🚩 | bell 🔔 7 s (the Palio) | colours | **GYBR** | green, yellow, blue, red | high hills (to row 9), pigeons |
 | 6 | Val d'Orcia by Vespa (15606, 335 wide) | wheels of pecorino 🧀 | 3 levers 🔧 | arrows | **↑→↑←** | numbered signposts | **the Vespa** (`look: "vespa"`, 120 tiles of strada bianca, hay bales and rocks), wild boar |
-| 7 | The Hot Springs of Saturnia (15707, `kust`, `tiles: "travertino"`) | rubber ducks 🦆 | no gate | count | **243** | Fiat 500s 2, Vespas 4, deckchairs 3 | warm pools to swim in, steam, mosquitoes |
+| 7 | The Hot Springs of Saturnia (15707, `kust`, `tiles: "travertino"`) | rubber ducks 🐤 | no gate | count | **243** | Fiat 500s 2, Vespas 4, deckchairs 3 | warm pools to swim in, steam, mosquitoes |
 | 8 | The Coast and a Last Pizza (15808) | slices of pizza 🍕 ("Mamma mia! 🍕") | bring fresh basil 🌿 | word | **CIAO** | numbered letters | swimming, a boat, seagulls, the pizza oven |
 
 The Ardennes keep their original codes and gates. In the other regions the gate halfway and the lock at the end differ per day (see "Gates and locks").

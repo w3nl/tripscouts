@@ -134,7 +134,7 @@ When you replace the screenshots in Play Console, delete the old five first (Sto
 |---|---|---|
 | App icon | [`icons/icon-512.png`](../../icons/icon-512.png) | 512 × 512 |
 | Feature graphic | [`feature-graphic.png`](feature-graphic.png) | 1024 × 500 |
-| Phone screenshots (min. 2, max. 8) | `screenshot-1` to `screenshot-8`: the title screen (Iceland), the map of Europe, a geyser shooting you up in Iceland, the long escalator to Park Güell in Catalonia, swimming in Dalmatia, the monks' basket up the rocks of Meteora in Greece, belly-sliding on Christmas Day, and making your own hero. When uploading, remove the old screenshots in Play Console first (the Netherlands, the North Pole and the Tirol cable car are gone) | 1920 × 1080 |
+| Phone screenshots (min. 2, max. 8) | `screenshot-1` to `screenshot-8`: the title screen (Iceland), the map of Europe, a geyser shooting you up in Iceland, the long escalator to Park Güell in Catalonia, a Vespa through the golden hills of Tuscany, the monks' basket up the rocks of Meteora in Greece, belly-sliding on Christmas Day, and making your own hero. When uploading, remove the old screenshots in Play Console first (the Netherlands, the North Pole and the Tirol cable car are gone) | 1920 × 1080 |
 | Tablet screenshots (7" and 10", optional) | the same eight | 1920 × 1080 |
 | **Android TV:** banner | [`tv-banner.png`](tv-banner.png) | 1280 × 720 |
 | **Android TV:** screenshots (min. 1) | the same eight | 1920 × 1080 |

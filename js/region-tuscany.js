@@ -30,7 +30,7 @@ const TUSCANY_LEVELS = [
         ["Hoeveel kleuren heeft de Italiaanse vlag?", "Hoeveel poten heeft een wild zwijn?", "Hoeveel dagen heeft een week?", "Hoeveel zonnen staan er aan de hemel boven Toscane?"]),
       flavor: T(["Green, white and red.", "Two at the front, two at the back, and all four in the vegetable garden.", "Monday to Sunday.", "Just one. It just feels like more."],
         ["Groen, wit en rood.", "Twee voor, twee achter, en alle vier in de moestuin.", "Maandag tot en met zondag.", "Maar één. Het voelt alleen als meer."]) },
-    decoKinds: ["farmhouse", "cypress", "vines", "olive", "cypress", "well"], decoExtra: [["fiat500", .06]],
+    decoKinds: ["cypress", "vines", "olive", "cypress", "vines"], decoExtra: [["farmhouse", .03], ["fiat500", .08], ["well", .5]],
     doneMsg: T("Keys found, Tartufo home, and a glass of lemonade under the pergola. Benvenuti in Toscana!", "Sleutels gevonden, Tartufo thuis, en een glas limonade onder de pergola. Benvenuti in Toscana!")
   }),
   genLevel({ ...TU,
@@ -47,7 +47,7 @@ const TUSCANY_LEVELS = [
            T(["It is a bell tower, with seven bells at the top. Listen to the numbered bells along the lawn: they play a tune."], ["Het is een klokkentoren, met bovenin zeven klokken. Luister naar de genummerde klokjes langs het grasveld: ze spelen een melodie."])],
     code: { kind: "melody", answer: "2514", title: T("Gate of the tower", "Hek van de toren"),
       riddle: T("The bells of the leaning tower: the numbered bells along the way play four notes. Play them back in order.", "De klokken van de scheve toren: de genummerde klokjes onderweg spelen vier noten. Speel ze op volgorde na.") },
-    decoKinds: ["pisapose", "gelatocart", "cypress", "stall", "pisapose"], decoExtra: [["pisatower", .5]],
+    decoKinds: ["pisapose", "gelatocart", "cypress", "stall", "pisapose"], decoExtra: [["pisatower", .5], ["pisapose", .53]],
     stalls: [T("SOUVENIRS", "SOUVENIRS"), T("GELATO", "GELATO"), T("PIZZA", "PIZZA"), T("POSTCARDS", "ANSICHTKAARTEN")],
     doneMsg: T("Three photos, a tune of bells and a tower that's still standing. Thanks to you, obviously.", "Drie foto's, een melodie van klokken en een toren die nog steeds staat. Dankzij jou, natuurlijk.")
   }),
@@ -97,7 +97,7 @@ const TUSCANY_LEVELS = [
     code: { kind: "clock", answer: "2115", title: T("Gate of the old town", "Hek van de oude stad"),
       riddle: T("When does the procession start? Set the clock to the time on the signs.", "Hoe laat begint de optocht? Zet de klok op de tijd van de bordjes."),
       signs: [[.3, T(["The Luminara procession starts at a quarter past nine in the evening.", "In 24-hour time: 21:15."], ["De optocht van de Luminara begint om kwart over negen 's avonds.", "In 24-uurstijd: 21:15."])]] },
-    decoKinds: ["tree", "vespa", "stall", "palazzo", "fiat500"],
+    decoKinds: ["cypress", "vespa", "stall", "palazzo", "fiat500"],
     stalls: [T("BIKE HIRE", "FIETSVERHUUR"), T("BUCCELLATO", "BUCCELLATO"), T("GELATO", "GELATO"), T("TORTELLI", "TORTELLI")],
     doneMsg: T("Four kilometres of wall, three rings of buccellato and not one attack. Lucca is safe!", "Vier kilometer muur, drie ringen buccellato en geen enkele aanval. Lucca is veilig!")
   }),
@@ -155,7 +155,7 @@ const TUSCANY_LEVELS = [
     hills: [12, 10], water: true, swim: true, spikeKind: "thistles",
     sub: T("At Saturnia, warm water flows out of the ground and down white terraces of stone, into pools as blue as the sky. It is 37 degrees, all year round. Find three rubber ducks.",
       "In Saturnia stroomt warm water uit de grond, over witte stenen terrassen, in badjes zo blauw als de lucht. Het is 37 graden, het hele jaar door. Zoek drie badeendjes."),
-    keyType: "🦆", keyHud: "🦆", keyName: T("rubber ducks", "badeendjes"),
+    keyType: "🐤", keyHud: "🐤", keyName: T("rubber ducks", "badeendjes"),
     coin: "🍋", coinName: T("lemons", "citroenen"), enemy: "mygga", spikeMsg: T("Ouch, thistles!", "Au, distels!"),
     pits: true, enemies: true, spikes: true, exitStyle: "arch", exitLabel: T("The old mill →", "De oude molen →"),
     intro: T(["The white stone is travertine: the warm water leaves a little bit of it behind, every day, for thousands of years.", "Swim in every pool! The water is warm. The kids want to live here now."],
