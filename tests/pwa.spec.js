@@ -390,6 +390,10 @@ test.describe('gemengde versies', () => {
     await page.route('**/js/world.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: old }));
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await seed(page, { region: 'tuscany', unlocked: 8 });
+    // and the clues still add up: everything a count lock counts is drawn by the older renderer too
+    const counted = await page.evaluate(() => LEVELS.flatMap(l => l.code && l.code.count ? l.code.count.map(c => c[0]) : []));
+    expect(counted.length).toBeGreaterThan(0);
+    expect(counted.filter(k => !old.includes(`kind === "${k}"`))).toEqual([]);
     for (const day of [1, 5, 6, 7]) { // Pisa, the Vespa, Saturnia (travertine) and the coast
       await startDay(page, day);
       if (day === 5) await page.evaluate(() => { const rd = L.d.ride; P.x = (rd.x0 + 2) * TS; P.y = groundTop(rd.x0 + 2) * TS - P.h; held.right = true; });

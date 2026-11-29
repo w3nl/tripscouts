@@ -524,7 +524,7 @@ test('Tuscany in spring: hill towns and cypresses, one leaning tower, a Vespa th
     return { spring: LEVELS.every(l => l.spring && l.summer && l.cool), themes: [...new Set(LEVELS.map(l => l.theme))], tiles: LEVELS.map(l => l.tiles || ''), missing,
       towers: LEVELS[1].deco.filter(d => d[0] === 'pisatower').length, poses: LEVELS[1].deco.filter(d => d[0] === 'pisapose').map(d => d[1]), towerAt: (LEVELS[1].deco.find(d => d[0] === 'pisatower') || [])[1],
       shown: LEVELS.map(l => sceneOf(l)), fallback: [...new Set(LEVELS.map(l => l.scene))],
-      counted: ['fiat500', 'vespa', 'deckchair'].map(k => LEVELS[6].deco.filter(d => d[0] === k).length), answer: LEVELS[6].code.answer,
+      counted: ['vespa', 'deckchair', 'parasol'].map(k => LEVELS[6].deco.filter(d => d[0] === k).length), answer: LEVELS[6].code.answer,
       vespa: LEVELS[5].ride, lucca: LEVELS[3].ride, luccaSign: signs(3), vespaSign: signs(5), tower: LEVELS[1].deco.some(d => d[0] === 'pisatower') };
   });
   // spring: no snow, the world of summer, but everyone keeps a jacket on
@@ -539,7 +539,7 @@ test('Tuscany in spring: hill towns and cypresses, one leaning tower, a Vespa th
   expect(r.shown).toEqual(['chianti', 'pisa', 'firenze', 'lucca', 'siena', 'orcia', 'saturnia', 'maremma']);
   expect(r.fallback.sort()).toEqual(['costa', 'verona']);
   expect(r.missing).toEqual([]);
-  expect(r.counted.join('')).toBe(r.answer); // exactly as many Fiat 500s, Vespas and deckchairs as the lock in Saturnia asks
+  expect(r.counted.join('')).toBe(r.answer); // exactly as many Vespas, deckchairs and sunshades as the lock in Saturnia asks
   expect(r.tower).toBe(true);
   // Lucca: a hired bike with branches to duck under; the Val d'Orcia: a Vespa (for older files a bike) with hay bales and rocks, no branches
   expect(r.lucca).toMatchObject({ kind: 'bike', sign: 'lucca' });

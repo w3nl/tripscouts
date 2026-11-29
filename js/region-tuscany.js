@@ -164,9 +164,10 @@ const TUSCANY_LEVELS = [
       ["De witte steen heet travertijn: het warme water laat er elke dag een klein beetje van achter, al duizenden jaren.", "Zwem in elk badje! De lucht is fris in het voorjaar, maar het water is warm. De kinderen willen hier nu wonen."]),
     npcs: [T(["The water smells a bit of eggs. That's the sulphur. It's good for your skin. And bad for your nose."], ["Het water ruikt een beetje naar eieren. Dat is de zwavel. Goed voor je huid. Slecht voor je neus."]),
            T(["The Romans already bathed here, 2,000 years ago. They didn't bring rubber ducks. Big mistake."], ["De Romeinen baadden hier al, 2000 jaar geleden. Ze namen geen badeendjes mee. Grote fout."]),
-           T(["Count the Fiat 500s, the Vespas and the deckchairs. Everyone is here, and everyone is relaxing."], ["Tel de Fiat 500's, de Vespa's en de ligstoelen. Iedereen is hier, en iedereen ligt te luieren."])],
+           T(["Count the Vespas, the deckchairs and the sunshades. Everyone is here, and everyone is relaxing."], ["Tel de Vespa's, de ligstoelen en de parasols. Iedereen is hier, en iedereen ligt te luieren."])],
     code: { kind: "count", answer: "243", title: T("Gate of the springs", "Hek van de bronnen"),
-      count: [["fiat500", T("Fiat 500s", "Fiat 500's")], ["vespa", T("Vespas", "Vespa's")], ["deckchair", T("deckchairs", "ligstoelen")]] },
+      // (only things every version can draw: an older cached world.js has no Fiat 500, and the count must still add up)
+      count: [["vespa", T("Vespas", "Vespa's")], ["deckchair", T("deckchairs", "ligstoelen")], ["parasol", T("sunshades", "parasols")]] },
     decoKinds: ["steam", "olive", "cypress", "steam"],
     doneMsg: T("Three rubber ducks, warm feet and fingers like raisins. The best day of the week, say the kids.", "Drie badeendjes, warme voeten en vingers als rozijnen. De beste dag van de week, zeggen de kinderen.")
   }),
