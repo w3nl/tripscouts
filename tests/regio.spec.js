@@ -8,9 +8,8 @@ test('the map shows the regions; choosing one switches the days, and the choice 
   await expect(page.locator('#levels .t').first()).toHaveText('Arrival in Pinebrook');
   await page.locator('#regionBtn').click();
   await expect(page.locator('#mapWrap')).toBeVisible();
-  await expect(page.locator('#mapBox .pin')).toHaveCount(13);
+  await expect(page.locator('#mapBox .pin')).toHaveCount(14);
   await expect(page.locator('#mapBox .pin.here')).toHaveAttribute('data-region', 'ardennes');
-  await expect(page.locator('#mapSoon')).toContainText('Tuscany');
   await expect(page.locator('#mapSoon')).toContainText('Brittany');
   await expect(page.locator('#mapSoon')).not.toContainText('Scotland'); // Scotland is playable now
   await expect(page.locator('#mapSoon')).not.toContainText('Ardèche'); // and the Ardèche too
@@ -18,8 +17,9 @@ test('the map shows the regions; choosing one switches the days, and the choice 
   await expect(page.locator('#mapSoon')).not.toContainText('Catalonia'); // and Catalonia
   await expect(page.locator('#mapSoon')).not.toContainText('Iceland'); // and Iceland
   await expect(page.locator('#mapSoon')).not.toContainText('Greece'); // and Greece
+  await expect(page.locator('#mapSoon')).not.toContainText('Tuscany'); // and Tuscany
   await expect(page.locator('#mapSoon')).not.toContainText('Småland'); // Småland is playable now
-  await expect(page.locator('#mapBox .soon-dot')).toHaveCount(2);
+  await expect(page.locator('#mapBox .soon-dot')).toHaveCount(1);
   await page.locator('#mapBox .pin[data-region="tirol"]').click();
   await expect(page.locator('#title')).toBeVisible();
   await expect(page.locator('#regionName')).toHaveText('Tirol');
@@ -39,7 +39,7 @@ test('the map shows the regions; choosing one switches the days, and the choice 
 
 test('every region starts at day 1: you do not have to finish the Ardennes first', async ({ page }) => {
   await seed(page);
-  for (const id of ['pole', 'tirol', 'norway', 'scotland', 'ardeche', 'veneto', 'catalonia', 'iceland', 'greece']) {
+  for (const id of ['pole', 'tirol', 'norway', 'scotland', 'ardeche', 'veneto', 'catalonia', 'iceland', 'greece', 'tuscany']) {
     await page.evaluate(id => { setRegion(id, true); toTitle(); }, id);
     await expect(page.locator('#levels button').first()).toBeEnabled();
     await expect(page.locator('#levels button').nth(1)).toBeDisabled();
@@ -83,8 +83,10 @@ test('the map works with the keyboard and the remote: arrows, Enter, and Escape 
 
 test('the new regions have their own scenery, enemies and checkpoint flags', async ({ page }) => {
   await seed(page, { unlocked: 8 });
-  const info = await page.evaluate(() => REGIONS.map(r => ({ id: r.id, n: r.levels.length, scenes: [...new Set(r.levels.map(l => l.scene || l.theme))], enemies: [...new Set(r.levels.filter(l => l.enemies !== false).map(l => l.enemy))] })));
-  expect(info.map(r => r.n)).toEqual([8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8]);
+  const info = await page.evaluate(() => REGIONS.map(r => ({ id: r.id, n: r.levels.length, scenes: [...new Set(r.levels.map(l => l.backdrop || l.scene || l.theme))], enemies: [...new Set(r.levels.filter(l => l.enemies !== false).map(l => l.enemy))] })));
+  expect(info.map(r => r.n)).toEqual([8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8]);
+  expect(info.find(r => r.id === 'tuscany').scenes).toEqual(['chianti', 'pisa', 'firenze', 'lucca', 'siena', 'orcia', 'saturnia', 'maremma']);
+  expect(info.find(r => r.id === 'tuscany').enemies).toEqual(expect.arrayContaining(['zwijn', 'duif', 'wesp', 'mygga', 'meeuw']));
   expect(info.find(r => r.id === 'pole').scenes).toContain('pole');
   expect(info.find(r => r.id === 'tirol').enemies).toContain('geit');
   expect(info.find(r => r.id === 'norway').enemies).toContain('troll');
@@ -101,7 +103,7 @@ test('the new regions have their own scenery, enemies and checkpoint flags', asy
   expect(info.find(r => r.id === 'catalonia').enemies).toEqual(expect.arrayContaining(['duif', 'meeuw', 'krab', 'geit']));
   expect(info.find(r => r.id === 'iceland').scenes).toEqual(expect.arrayContaining(['faroe', 'ocean', 'reykjavik', 'geysir', 'fossar', 'volcano', 'glacier', 'blackbeach']));
   expect(info.find(r => r.id === 'iceland').enemies).toEqual(expect.arrayContaining(['papegaaiduiker', 'poolvos', 'meeuw']));
-  expect(new Set(codes).size).toBe(104);
+  expect(new Set(codes).size).toBe(112);
   expect(info.find(r => r.id === 'netherlands').enemies).toEqual(expect.arrayContaining(['gans', 'duif', 'meeuw', 'zwijn']));
 });
 
@@ -122,7 +124,7 @@ for (const [w, h, what] of [[960, 540, 'tv'], [740, 360, 'phone turned'], [412, 
     await seed(page, { lang: 'nl' });
     await page.locator('#regionBtn').click();
     expect(await page.evaluate(() => document.getElementById('mapWrap').scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    for (const id of ['ardennes', 'pole', 'tirol', 'norway', 'netherlands', 'dalmatia', 'smaland', 'scotland', 'ardeche', 'veneto', 'catalonia', 'iceland', 'greece']) await expect(page.locator(`#mapBox .pin[data-region="${id}"]`)).toBeInViewport({ ratio: .99 });
+    for (const id of ['ardennes', 'pole', 'tirol', 'norway', 'netherlands', 'dalmatia', 'smaland', 'scotland', 'ardeche', 'veneto', 'catalonia', 'iceland', 'greece', 'tuscany']) await expect(page.locator(`#mapBox .pin[data-region="${id}"]`)).toBeInViewport({ ratio: .99 });
     await expect(page.locator('#mapClose')).toBeInViewport({ ratio: .99 });
   });
 }
@@ -513,7 +515,68 @@ test('Greece: white villages and temples, a basket up the rocks of Meteora, and 
   expect(opa).toEqual(['Opa! 💥 1/3', 1]);
 });
 
-test('a summer region says "summer days" on the title screen', async ({ page }) => {
+test('Tuscany in spring: hill towns and cypresses, one leaning tower, a Vespa through the Val d\'Orcia, warm pools and a last pizza', async ({ page }) => {
+  await seed(page, { unlocked: 8, region: 'tuscany' });
+  const r = await page.evaluate(() => {
+    const src = drawDeco.toString();
+    const missing = [...new Set(LEVELS.flatMap(l => l.deco.map(d => d[0])))].filter(k => !src.includes(`kind === "${k}"`));
+    const signs = i => LEVELS[i].ents.filter(e => e[0] === 'sign').flatMap(e => e[3]).join(' ');
+    return { spring: LEVELS.every(l => l.spring && l.summer && l.cool), themes: [...new Set(LEVELS.map(l => l.theme))], tiles: LEVELS.map(l => l.tiles || ''), missing,
+      towers: LEVELS[1].deco.filter(d => d[0] === 'pisatower').length, poses: LEVELS[1].deco.filter(d => d[0] === 'pisapose').map(d => d[1]), towerAt: (LEVELS[1].deco.find(d => d[0] === 'pisatower') || [])[1],
+      shown: LEVELS.map(l => sceneOf(l)), fallback: [...new Set(LEVELS.map(l => l.scene))],
+      counted: ['vespa', 'deckchair', 'parasol'].map(k => LEVELS[6].deco.filter(d => d[0] === k).length), answer: LEVELS[6].code.answer,
+      vespa: LEVELS[5].ride, lucca: LEVELS[3].ride, luccaSign: signs(3), vespaSign: signs(5), tower: LEVELS[1].deco.some(d => d[0] === 'pisatower') };
+  });
+  // spring: no snow, the world of summer, but everyone keeps a jacket on
+  expect(r.spring).toBe(true);
+  expect(r.themes).not.toContain('stad'); expect(r.themes).not.toContain('sneeuw');
+  // there is one leaning tower: once in the level (not in the background), with the tourists holding it up right beside it
+  expect(r.towers).toBe(1);
+  expect(r.poses.length).toBeGreaterThan(0);
+  expect(r.poses.every(x => Math.abs(x - r.towerAt) < 14)).toBe(true);
+  // the new looks are only beside what older versions know: travertine as tiles, the Tuscan scenes as backdrop
+  expect(r.themes).not.toContain('travertino'); expect(r.tiles[6]).toBe('travertino');
+  expect(r.shown).toEqual(['chianti', 'pisa', 'firenze', 'lucca', 'siena', 'orcia', 'saturnia', 'maremma']);
+  expect(r.fallback.sort()).toEqual(['costa', 'verona']);
+  expect(r.missing).toEqual([]);
+  expect(r.counted.join('')).toBe(r.answer); // exactly as many Vespas, deckchairs and sunshades as the lock in Saturnia asks
+  expect(r.tower).toBe(true);
+  // Lucca: a hired bike with branches to duck under; the Val d'Orcia: a Vespa (for older files a bike) with hay bales and rocks, no branches
+  expect(r.lucca).toMatchObject({ kind: 'bike', sign: 'lucca' });
+  expect(r.lucca.hazards.some(h => h.kind === 'branch')).toBe(true);
+  expect(r.luccaSign).toContain('Bikes for hire');
+  expect(r.vespa).toMatchObject({ kind: 'bike', look: 'vespa', hazards: [] });
+  expect(r.vespaSign).toContain('A Vespa!');
+  // on the Vespa you go faster than on a bike, and you see a Vespa and a helmet
+  await startDay(page, 5);
+  await skip(page);
+  const ride = await page.evaluate(() => {
+    window.hurt = () => {}; L.enemies.length = 0;
+    const rd = L.d.ride; P.x = (rd.x0 + 2) * TS; P.y = groundTop(rd.x0 + 2) * TS - P.h; P.vx = P.vy = 0;
+    let drawn = false, hat = null; const v = drawVespa, dp = drawPerson;
+    drawVespa = (...a) => { drawn = true; v(...a); }; drawPerson = (...a) => { if (a[7] === 'helmet') hat = 'helmet'; dp(...a); };
+    held.right = true; let top = 0;
+    for (let n = 0; n < 90; n++) { step(); top = Math.max(top, P.vx); }
+    held.right = false; render();
+    drawVespa = v; drawPerson = dp;
+    return { kind: P.ride, top, drawn, hat };
+  });
+  expect(ride).toMatchObject({ kind: 'bike', drawn: true, hat: 'helmet' });
+  expect(ride.top).toBeGreaterThan(7);
+  // a slice of pizza: Mamma mia!
+  await page.evaluate(() => toTitle());
+  await startDay(page, 7);
+  await skip(page);
+  const pop = await page.evaluate(() => {
+    L.enemies.length = 0; popups.length = 0;
+    const k = L.items.find(it => it.type === 'key'); P.x = k.x + 5; P.y = k.y + 32 - P.h; P.vx = P.vy = 0;
+    for (let n = 0; n < 3 && !L.keys; n++) step();
+    return (popups.find(p => p.text.startsWith('Mamma')) || {}).text;
+  });
+  expect(pop).toBe('Mamma mia! 🍕 1/3');
+});
+
+test('a summer or spring region says so on the title screen', async ({ page }) => {
   await seed(page, { region: 'dalmatia' });
   await expect(page.locator('#cdWord')).toHaveText('summer days to scout');
   await seed(page, { region: 'scotland' });
@@ -526,6 +589,10 @@ test('a summer region says "summer days" on the title screen', async ({ page }) 
   await expect(page.locator('#cdWord')).toHaveText('summer days to scout');
   await seed(page, { region: 'greece' });
   await expect(page.locator('#cdWord')).toHaveText('summer days to scout');
+  await seed(page, { region: 'tuscany' });
+  await expect(page.locator('#cdWord')).toHaveText('spring days to scout');
+  await seed(page, { region: 'tuscany', lang: 'nl' });
+  await expect(page.locator('#cdWord')).toHaveText('lentedagen om te verkennen');
   await seed(page);
   await expect(page.locator('#cdWord')).toHaveText('winter days to scout');
 });

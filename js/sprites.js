@@ -204,6 +204,11 @@ function drawPerson(c, cx, by, s, face, phase, air, hat, opts = {}) {
     blob("#ffd25e", () => { g.moveTo(-6, hy - 6); g.lineTo(6, hy - 6); g.lineTo(0, hy - 21); g.closePath(); });
     g.fillStyle = "#3aa0ff"; g.fillRect(-3, hy - 12, 6, 2);
     blob("#ff5a7a", () => g.arc(0, hy - 21, 2.6, 0, 7));
+  } else if (ownHat === "helmet") {
+    // an open-face scooter helmet, cream with a red stripe
+    blob("#f4f0e6", () => { g.arc(0, hy - 1, hr + 1.8, Math.PI, 0); g.lineTo(hr + 1.8, hy + 2); g.lineTo(-hr - 1.8, hy + 2); g.closePath(); });
+    g.fillStyle = "#d8483a"; g.fillRect(-1.5, hy - hr - 2.4, 3, hr + 2);
+    g.fillStyle = "#5a4a3a"; g.fillRect(-hr - 1.8, hy + 1, hr * 2 + 3.6, 1.6);
   } else if (ownHat === "beanie") {
     blob(c.beanie, () => { g.arc(0, hy - 1.5, hr + .6, Math.PI, 0); g.closePath(); });
     g.strokeStyle = shade(c.beanie, -.25); g.lineWidth = 1; for (let x = -hr + 2; x < hr; x += 2.6) { g.beginPath(); g.moveTo(x, hy - 2); g.lineTo(x, hy - hr + 1); g.stroke(); }

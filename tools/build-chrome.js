@@ -21,7 +21,7 @@ fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({
   short_name: 'TripScouts',
   // the same version as the Linux app: GAME_VERSION 34 becomes 1.34.0, so every new game version is a newer upload
   version: `1.${gameVersion}.0`,
-  description: manifest.description.length <= 132 ? manifest.description : 'Two families, thirteen trips across Europe: a platform game with one level a day, keys, tasks and code locks.',
+  description: manifest.description.length <= 132 ? manifest.description : 'Two families, fourteen trips across Europe: a platform game with one level a day, keys, tasks and code locks.',
   homepage_url: 'https://tripscouts.online/',
   icons,
   action: { default_title: 'Play TripScouts', default_icon: icons },

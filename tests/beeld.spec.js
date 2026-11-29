@@ -135,3 +135,27 @@ test('fps in beeld: aan en uit bij instellingen, bewaard, en twee keer per secon
   expect(changes).toBeGreaterThanOrEqual(2);
   expect(changes).toBeLessThanOrEqual(6);
 });
+
+test('the sun is always behind: nothing in a background layer at the height of the sun is as pale as the sun itself', async ({ page }) => {
+  // Everything in a layer is drawn in front of the sky, but a shape that is nearly the colour of the sun seems to vanish
+  // into it when it passes in front, as if the sun were in front of it. The layers move, so check the whole width.
+  await page.goto('/?lang=en');
+  const pale = await page.evaluate(() => {
+    const out = {};
+    for (const sc of SCENES) {
+      const [, sy] = sunPos(sc), Ls = getSceneLayers(sc);
+      for (const k of ['far', 'mid', 'near']) {
+        const c = Ls[k]; if (!c) continue;
+        const d = c.getContext('2d').getImageData(0, Math.max(0, sy - SUN_R), c.width, SUN_R * 2).data;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 200) continue;
+          const dist = Math.abs(d[i] - SUN_DISC[0]) + Math.abs(d[i + 1] - SUN_DISC[1]) + Math.abs(d[i + 2] - SUN_DISC[2]);
+          if (dist < 60) { out[sc] = `${k} at x ${(i / 4) % c.width}`; break; }
+        }
+      }
+    }
+    return out;
+  });
+  expect(pale).toEqual({});
+});
+
