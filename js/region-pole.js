@@ -1,16 +1,16 @@
 "use strict";
-// The North Pole: a week in Santa's village. Eight levels made with the level generator (genLevel in levelgen.js).
+// Lapland: a week in Santa's village on the Arctic Circle (the region's id stays "pole", so saved progress keeps working). Eight levels made with the level generator (genLevel in levelgen.js).
 const POLE_LEVELS = [
   genLevel({
-    seed: 3101, ice: true, movers: "floe", water: true, w: 200, day: dayLabel(0), name: T("Landing at the North Pole", "Landen op de Noordpool"), theme: "sneeuw", scene: "pole",
+    seed: 3101, ice: true, movers: "floe", water: true, w: 200, day: dayLabel(0), name: T("Landing in Lapland", "Landen in Lapland"), theme: "sneeuw", scene: "pole",
     sub: T("The little plane has landed on the ice. Three backpacks slid off the sledge on the way to the village.",
       "Het vliegtuigje is op het ijs geland. Onderweg naar het dorp zijn drie rugzakken van de slee gegleden."),
     keyType: "🎒", keyHud: "🎒", keyName: T("backpacks", "rugzakken"),
     questType: "tea", questHud: "🍵", questName: T("cup of tea", "kop thee"),
     coin: "🍬", coinName: T("sweets", "snoepjes"), enemy: "pinguin", spikeMsg: T("Ouch, icicles!", "Au, ijspegels!"),
     pits: true, enemies: true, spikes: true, exitStyle: "arch", exitLabel: T("Santa's village →", "Dorp van de Kerstman →"),
-    intro: T(["Welcome to the North Pole! Population: one Santa, many elves, even more reindeer.", "Watch out for the penguin. Penguins live at the South Pole. This one took a very wrong turn."],
-      ["Welkom op de Noordpool! Inwoners: één Kerstman, veel elfjes en nog meer rendieren.", "Pas op voor de pinguïn. Pinguïns wonen op de Zuidpool. Deze is flink verkeerd gelopen."]),
+    intro: T(["Welcome to Lapland, on the Arctic Circle! Population: one Santa, many elves, even more reindeer.", "Watch out for the penguin. Penguins live at the South Pole. This one took a very wrong turn."],
+      ["Welkom in Lapland, op de poolcirkel! Inwoners: één Kerstman, veel elfjes en nog meer rendieren.", "Pas op voor de pinguïn. Pinguïns wonen op de Zuidpool. Deze is flink verkeerd gelopen."]),
     npcs: [T(["Minus 25 degrees. My phone says it's cosy. My phone is a liar."], ["Min 25 graden. Volgens mijn telefoon is het gezellig. Mijn telefoon liegt."]),
            T(["A penguin just waved at me. Penguins live at the South Pole. This one is very lost."], ["Er zwaaide net een pinguïn naar me. Pinguïns wonen op de Zuidpool. Deze is flink verdwaald."]),
            T(["Is that Santa's house? The one with all the lights? Of course it is."], ["Is dat het huis van de Kerstman? Dat met al die lampjes? Natuurlijk is dat het."])],
@@ -199,8 +199,8 @@ const POLE_LEVELS = [
     questType: "🗺️", questHud: "🗺️", questName: T("route map", "routekaart"),
     coin: "🍪", coinName: T("Christmas biscuits", "kerstkoekjes"), enemy: "lemming", spikeMsg: T("Ouch, icicles!", "Au, ijspegels!"),
     pits: true, enemies: true, spikes: true, exitStyle: "tree",
-    intro: T(["Christmas Eve at the North Pole. The busiest night of the year.", "Every present must be on the sleigh before midnight. No pressure."],
-      ["Kerstavond op de Noordpool. De drukste nacht van het jaar.", "Elk cadeau moet voor middernacht op de slee. Geen druk hoor."]),
+    intro: T(["Christmas Eve in Lapland. The busiest night of the year.", "Every present must be on the sleigh before midnight. No pressure."],
+      ["Kerstavond in Lapland. De drukste nacht van het jaar.", "Elk cadeau moet voor middernacht op de slee. Geen druk hoor."]),
     quest: {
       need: T(["Ho ho... oh no. My route map blew away.", "Without it I'll deliver everything to the wrong houses. Again."],
         ["Ho ho... oh nee. Mijn routekaart is weggewaaid.", "Zonder kaart bezorg ik alles bij de verkeerde huizen. Alweer."]),
@@ -224,8 +224,8 @@ const POLE_LEVELS = [
     questType: "🎫", questHud: "🎫", questName: T("plane tickets", "vliegtickets"),
     coin: "🍬", coinName: T("sweets", "snoepjes"), enemy: "poolvos", spikeMsg: T("Ouch, icicles!", "Au, ijspegels!"),
     pits: true, enemies: true, spikes: true, exitStyle: "arch", exitLabel: T("To the plane ✈️", "Naar het vliegtuig ✈️"),
-    intro: T(["Last day at the North Pole. The elves are already waving.", "Somehow everyone has one scarf fewer than when we arrived."],
-      ["Laatste dag op de Noordpool. De elfjes zwaaien al.", "Op de een of andere manier heeft iedereen één sjaal minder dan bij aankomst."]),
+    intro: T(["Last day in Lapland. The elves are already waving.", "Somehow everyone has one scarf fewer than when we arrived."],
+      ["Laatste dag in Lapland. De elfjes zwaaien al.", "Op de een of andere manier heeft iedereen één sjaal minder dan bij aankomst."]),
     npcs: [T(["Wild penguins live in the Southern Hemisphere, including on Antarctica's coast. Polar bears live in the Arctic."], ["Wilde pinguïns leven op het zuidelijk halfrond, onder meer aan de kust van Antarctica. IJsberen leven in het noordpoolgebied."]),
            T(["Santa gave everyone a candy cane. And a wink."], ["De Kerstman gaf iedereen een zuurstok. En een knipoog."]),
            T(["Next year again? I'll bring thicker socks."], ["Volgend jaar weer? Dan neem ik dikkere sokken mee."])],

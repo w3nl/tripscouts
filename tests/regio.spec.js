@@ -110,7 +110,7 @@ test('Dutch: the map and the region names are translated', async ({ page }) => {
   await expect(page.locator('#mapBox .pin[data-region="scotland"] b')).toHaveText('Schotland');
   await expect(page.locator('#mapBox .pin[data-region="ardeche"] b')).toHaveText('Ardèche');
   await page.locator('#mapBox .pin[data-region="pole"]').click();
-  await expect(page.locator('#levels .t').first()).toHaveText('Landen op de Noordpool');
+  await expect(page.locator('#levels .t').first()).toHaveText('Landen in Lapland');
 });
 
 for (const [w, h, what] of [[960, 540, 'tv'], [740, 360, 'phone turned'], [412, 839, 'phone upright']]) {

@@ -2686,7 +2686,9 @@ const FLAGS = {
   catalonia: [9, (i, r) => r % 2 ? "#da121a" : "#fcdd09"],
   tirol: [3, (i, r) => r === 1 ? "#ffffff" : "#c8102e"],
   norway: [7, (i, r) => { const v = i === 4 || r === 3, w = i >= 3 && i <= 5 || r >= 2 && r <= 4; return v ? "#00205b" : w ? "#ffffff" : "#ba0c2f"; }],
-  pole: [3, (i, r) => ["#d8232a", "#ffffff", "#2a9a4a"][r]],
+  // Lapland: the Sámi flag. Red, a green and a yellow stripe, blue, and a ring that is blue on the red side and red on
+  // the blue side (12 columns by 8 rows; the ring is centred on the two stripes)
+  pole: [8, (i, r) => { const d = Math.hypot(i + .5 - 5, r + .5 - 4); if (Math.abs(d - 2.5) < .62) return i + .5 < 5 ? "#0035ad" : "#d52b1e"; return i < 4 ? "#d52b1e" : i === 4 ? "#007a3d" : i === 5 ? "#ffce00" : "#0035ad"; }],
   netherlands: [3, (i, r) => ["#ae1c28", "#ffffff", "#21468b"][r]],
   smaland: [5, (i, r) => r === 2 || i === 3 || i === 4 ? "#fecc02" : "#006aa7"],
   // the saltire: a white diagonal cross on blue

@@ -2,7 +2,7 @@
 
 The Android package (`nl.w3nl.cabinweek`) and the save data keep an older internal name (`cabin-week`), so nothing breaks for players. The repository was called `w3nl/cabin-week` until November 2026; GitHub forwards the old address.
 
-A platform game in the browser about two families, **the Hills and the Woods**, nine people in all. They want to go on holiday together, but they can't agree where. So you go ahead as their **trip scout**: try out every trip and tell them what you think. Choose a trip on the map of Europe (the Ardennes, the North Pole, Tirol, Norway, the Netherlands, Dalmatia, Småland, Scotland, the Ardèche, the Veneto or Catalonia) and play its week: eight days, **one level a day**.
+A platform game in the browser about two families, **the Hills and the Woods**, nine people in all. They want to go on holiday together, but they can't agree where. So you go ahead as their **trip scout**: try out every trip and tell them what you think. Choose a trip on the map of Europe (the Ardennes, Lapland, Tirol, Norway, the Netherlands, Dalmatia, Småland, Scotland, the Ardèche, the Veneto or Catalonia) and play its week: eight days, **one level a day**.
 
 Play as one of the nine, or **make your own hero** (name, height, skin, hair, coat, glasses, hat and scarf). You walk and jump through the forest, the cabin, the snow and a Christmas market. You find lost things, get through a gate halfway (bring something, pull levers, light lamps, race the bell or walk a lost animal home) and open a lock at the end: a code, a tune, colours, arrows, a word or a clock, with clues along the way. Every trip mixes them differently. Finish a day to unlock the next one.
 
@@ -48,7 +48,7 @@ Choose a trip on the **map of Europe** (🗺️ on the title screen). Every trip
 | Trip | Where | Days |
 |---|---|---|
 | 🌲 **Ardennes** | a cabin near Pinebrook | arrival, the old railway, a Christmas market in Luxembourg, Paul's birthday (with Lego), Christmas Day, the wildlife park, the last evening, going home |
-| 🎅 **North Pole** | Santa's village | landing on the ice, the reindeer stables, Santa's workshop, building an igloo, the post office, northern lights, Christmas Eve, going home |
+| 🎅 **Lapland** | Santa's village on the Arctic Circle | landing on the ice, the reindeer stables, Santa's workshop, building an igloo, the post office, northern lights, Christmas Eve, going home |
 | ⛷️ **Tirol** | a chalet in Lindenalm | arrival, ski school, the cable car, the Christmas market in Innsbruck, the toboggan run, the mountain hut, fondue night, going home |
 | 🌌 **Norway** | a red cabin by the fjord near Fjordvik | arrival, kicksled shopping, a husky safari, the stave church, the fishing village, the troll forest, northern lights, going home |
 
