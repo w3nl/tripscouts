@@ -121,13 +121,22 @@ const REGIONS = [
     verdict: T("⭐⭐⭐⭐⭐ Geysers, whales and puffins. Twelve degrees counts as summer here!", "⭐⭐⭐⭐⭐ Geisers, walvissen en papegaaiduikers. Twaalf graden heet hier zomer!"),
     finale: [T("Bless, Iceland! 🐋⛴️", "Bless, IJsland! 🐋⛴️"),
       T("Sheep and grass roofs on the Faroes, whales from the deck, hot dogs in Reykjavík, a geyser that shot us into the sky, horses by the waterfalls, a glowing volcano, ice floes in the lagoon and puffins on the black beach.",
-        "Schapen en grasdaken op de Faeröer, walvissen vanaf het dek, hotdogs in Reykjavík, een geiser die ons de lucht in schoot, paarden bij de watervallen, een gloeiende vulkaan, ijsschotsen in het meer en papegaaiduikers op het zwarte strand.")] }
+        "Schapen en grasdaken op de Faeröer, walvissen vanaf het dek, hotdogs in Reykjavík, een geiser die ons de lucht in schoot, paarden bij de watervallen, een gloeiende vulkaan, ijsschotsen in het meer en papegaaiduikers op het zwarte strand.")] },
+  { id: "greece", name: T("Greece", "Griekenland"), icon: "🏛️", lon: 22.0, lat: 39.6, labelDy: .7, scene: "cyclades", summer: true,
+    place: "Melitaki", blurb: T("A summer week from a white island village: the Acropolis, Olympia, the oracle of Delphi, Meteora, Santorini, Poseidon's islands and Crete.",
+      "Een zomerweek vanuit een wit eilanddorpje: de Akropolis, Olympia, het orakel van Delphi, Meteora, Santorini, Poseidons eilanden en Kreta."),
+    levels: typeof GREECE_LEVELS !== "undefined" ? GREECE_LEVELS : [],
+    week: regionWeek([["🏝️", "Melitaki", "Melitaki"], ["🏛️", "Athens", "Athene"], ["🏅", "Olympia", "Olympia"], ["🔮", "Delphi", "Delphi"],
+      ["🧺", "Meteora", "Meteora"], ["🌅", "Santorini", "Santorini"], ["🔱", "Poseidon", "Poseidon"], ["🍽️", "Crete", "Kreta"]]),
+    verdict: T("⭐⭐⭐⭐⭐ Temples, olives and a basket up a mountain. Opa!", "⭐⭐⭐⭐⭐ Tempels, olijven en in een mand een berg op. Opa!"),
+    finale: [T("Antío, Greece! 🏛️🚗", "Antío, Griekenland! 🏛️🚗"),
+      T("A kitten in a white village, owls on old coins, a race in Olympia, an oracle who saw tzatziki, a basket up the rocks of Meteora, a donkey on a black beach, a wooden horse we didn't open and plates smashed for luck. Opa!",
+        "Een katje in een wit dorpje, uilen op oude munten, een race in Olympia, een orakel dat tzatziki zag, in een mand de rotsen van Meteora op, een ezeltje op een zwart strand, een houten paard dat we niet openmaakten en borden kapot voor geluk. Opa!")] }
 ].filter(r => r.levels.length); // a region whose script an older cached page did not load is left out, instead of stopping the game
 /** Places on the map that are not playable yet. */
 const SOON = [
   { name: T("Brittany", "Bretagne"), lon: -3.2, lat: 48.1 },
-  { name: T("Tuscany", "Toscane"), lon: 11.1, lat: 43.4 },
-  { name: T("Greece", "Griekenland"), lon: 22.0, lat: 39.6 }
+  { name: T("Tuscany", "Toscane"), lon: 11.1, lat: 43.4 }
 ];
 let REGION = REGIONS[0];
 /** Progress of a region: the Ardennes keep the top-level unlocked/best (old saves keep working), the others save.regions[id]. */

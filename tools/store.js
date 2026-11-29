@@ -27,7 +27,7 @@ async function open(browser, { width, height, scale = 1, char = 0, lang = 'en', 
   await page.evaluate(([KEY, char, region, HERO]) => {
     // Every region unlocked, a few days played here and there, so the map shows progress.
     const regions = { pole: { unlocked: 8, best: { 0: 3, 1: 3 } }, tirol: { unlocked: 8, best: { 0: 3 } }, norway: { unlocked: 8, best: { 0: 3, 1: 3, 2: 3 } },
-      scotland: { unlocked: 8, best: { 0: 3, 1: 3 } }, catalonia: { unlocked: 8, best: { 0: 3, 1: 3 } }, iceland: { unlocked: 8, best: { 0: 3, 1: 3, 2: 3 } },
+      scotland: { unlocked: 8, best: { 0: 3, 1: 3 } }, catalonia: { unlocked: 8, best: { 0: 3, 1: 3 } }, iceland: { unlocked: 8, best: { 0: 3, 1: 3, 2: 3 } }, greece: { unlocked: 8, best: { 0: 3, 1: 3, 2: 3, 3: 3 } },
       netherlands: { unlocked: 8, best: {} }, dalmatia: { unlocked: 8, best: { 0: 3 } } };
     localStorage.setItem(KEY, JSON.stringify({ unlocked: 8, char, best: { 0: 3, 1: 3, 2: 3, 3: 3 }, region, regions, hero: HERO }));
   }, [KEY, char, region, HERO]);
@@ -77,7 +77,7 @@ async function chromeStoreIcon(page, file) {
       ['screenshot-3-iceland.png', 'iceland', 3, 3, 0, 'geyser'],
       ['screenshot-4-catalonia.png', 'catalonia', 2, 6, 0, 'escalator'],
       ['screenshot-5-dalmatia.png', 'dalmatia', 0, 3, 0, 'swim'],
-      ['screenshot-6-tirol.png', 'tirol', 2, 6, 0, 'mover'],
+      ['screenshot-6-greece.png', 'greece', 4, 1, 0, 'escalator'],
       ['screenshot-7-christmas.png', 'ardennes', 4, 8, 900, 'slide'],
       ['screenshot-8-hero.png', 'ardennes', null, 'me', 0, 'hero'],
     ];
@@ -122,7 +122,7 @@ async function chromeStoreIcon(page, file) {
         await page.waitForTimeout(330);
       }
       if (extra === 'escalator') {
-        // Catalonia: ride the long escalator up to Park Güell
+        // Catalonia: ride the long escalator up to Park Güell (and Greece: the monks' basket up the rocks of Meteora)
         await page.evaluate(() => {
           const m = L.movers.find(m => m.y1 < m.y0); L.enemies.length = 0;
           m.x = m.x0; m.y = m.y0; m.dir = 1; m.wait = 0;
@@ -169,7 +169,7 @@ async function chromeStoreIcon(page, file) {
     };
     const levelShots = async (width, height) => ({ winter: await shot(width, height, 'ardennes', 4, 3, 1400), summer: await shot(width, height, 'dalmatia', 0, 8, 2200) });
     const art = await openArt(browser, port + 1);
-    const sub = 'Twelve trips to scout, all across Europe';
+    const sub = 'Thirteen trips to scout, all across Europe';
     // The Chrome Web Store: the store icon, the small promo tile (440×280) and the marquee (1400×560), JPEG for no alpha
     await chromeStoreIcon(art.page, path.join(chromeOut, 'store-icon.png'));
     await saveArt(art.page, path.join(chromeOut, 'small-promo-tile.jpg'), 440, 280, wide(440, 280));

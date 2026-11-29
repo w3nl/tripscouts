@@ -45,6 +45,8 @@ const SFX = {
   bad: () => tone(160, .2, "square", .04, 120),
   win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .14, "triangle", .06, 0, i * .11)),
   // a geyser erupting nearby (Iceland): a deep rumble and a rushing whoosh of water and steam
+  // a plate smashed on the taverna floor (Greece): a bright crash and a little tinkle
+  smash: () => { hiss(.35, .09, 3800, 0, .6); hiss(.2, .05, 6500, .05, 1.2); [1800, 2400, 2100].forEach((f, i) => tone(f, .06, "triangle", .025, 0, .08 + i * .05)); },
   geyser: () => { tone(70, .5, "sine", .05, 40); hiss(1, .06, 1200, 0, .5); hiss(.6, .03, 3000, .1, .7); }
 };
 
@@ -111,6 +113,8 @@ const ANIMAL_SFX = {
   "🐦": l => [0, .2].forEach((t, i) => call(1400 - i * 100, 950, .18, "triangle", .035 * l, t, 9, 25)),
   "🦔": l => [0, .07, .14].forEach(t => hiss(.04, .04 * l, 2200, t, 3)),
   "🐴": l => [0, .12, .24].forEach((t, i) => call(900 - i * 120, 700 - i * 100, .14, "sawtooth", .03 * l, t, 20, 30, 2200)),
+  "🐈": l => call(700, 520, .45, "sawtooth", .025 * l, 0, 8, 12, 2400),
+  "🫏": l => [0, .45].forEach((t, i) => call(i ? 300 : 820, i ? 260 : 700, .4, "sawtooth", .04 * l, t, 6, 10, 1600)),
   "🐢": l => call(200, 150, .12, "sine", .03 * l)
 };
 /** Knocked over: a cartoon "whee" going down, and right after the stomp the animal's own sound, loud and clear. */

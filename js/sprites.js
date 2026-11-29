@@ -534,6 +534,15 @@ function drawItem(kind, cx, cy, t) {
     blob("#ffcf3f", () => { g.rect(-1, -2, 14, 4); g.rect(8, 1, 2.8, 5); g.rect(11.5, 1, 2.6, 3.5); });
     g.fillStyle = "#fff6c0"; g.fillRect(0, -1.4, 10, 1.2); g.beginPath(); g.arc(-8, -2.5, 1.2, 0, 7); g.fill();
     g.restore();
+  } else if (kind === "plate") {
+    // a white plate with a blue Greek key border, to smash in the taverna (Greece): Opa!
+    g.save(); g.translate(cx, cy); g.rotate(Math.sin(t / 260) * .15);
+    blob("#f8f8f4", () => g.ellipse(0, 0, 13, 13, 0, 0, 7));
+    g.strokeStyle = "#2a5ad8"; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, 10, 0, 7); g.stroke();
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.beginPath(); g.moveTo(Math.cos(a) * 10, Math.sin(a) * 10); g.lineTo(Math.cos(a) * 12, Math.sin(a) * 12); g.lineTo(Math.cos(a + .2) * 12, Math.sin(a + .2) * 12); g.stroke(); }
+    g.fillStyle = "#e4e6ee"; g.beginPath(); g.ellipse(0, 0, 6, 6, 0, 0, 7); g.fill();
+    g.fillStyle = "rgba(255,255,255,.8)"; g.fillRect(-6, -8, 4, 1.5);
+    g.restore(); g.strokeStyle = OUT; g.lineWidth = 1.6;
   } else if (kind === "skyr") {
     // a pot of skyr (Icelandic yoghurt): a white pot, a blue lid with a tab, and SKYR on the label
     g.save(); g.translate(cx, cy + 1); g.rotate(Math.sin(t / 300) * .08);

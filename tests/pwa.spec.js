@@ -365,6 +365,24 @@ test('een oudere generator (zonder SEA_RIDES) naast een nieuwere game.js en worl
 test.describe('gemengde versies', () => {
   test.use({ serviceWorkers: 'block' });
 
+  test('een oudere world.js (v104, zonder marmer) naast de nieuwe Griekse levels laat het spel niet vastlopen', async ({ page }) => {
+    // The renderer of v104 knows neither the Greek scenes nor marble, and has no background for "kust" without a scene
+    // it knows. The Greek levels say theme "kust" and scene "adriatic" (which every version knows); only a newer
+    // world.js reads tiles: "marmer" and backdrop: "cyclades" and so on.
+    const old = require('fs').readFileSync(path.join(__dirname, 'fixtures', 'world-v104.js'), 'utf8'); // js/world.js as released in v104
+    await page.route('**/js/world.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: old }));
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await seed(page, { region: 'greece', unlocked: 8 });
+    for (const day of [1, 2, 6]) { // the white village (kust), Athens (marble tiles) and Santorini (black sand)
+      await startDay(page, day);
+      const f = await page.evaluate(() => frame);
+      await page.waitForTimeout(400);
+      expect(errors).toEqual([]);
+      expect(await page.evaluate(() => frame)).toBeGreaterThan(f);
+      await page.evaluate(() => toTitle());
+    }
+  });
+
   test('een oudere pagina zonder region-iceland.js naast een nieuwere regions.js laat het spel niet vastlopen', async ({ page }) => {
     // After an update a cached older index.html can load a newer regions.js, without the script of a new region:
     // the trips that are there must still work (here region-iceland.js is not served, as if the old page never asked for it).

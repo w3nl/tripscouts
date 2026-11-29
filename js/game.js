@@ -622,7 +622,9 @@ function step() {
     const cx = it.x + 16, cy = it.y + 16;
     if (it.type === "coin") { L.coins++; SFX.coin(); burst(cx, cy, "#ffd25e", 6); if (L.coins % 10 === 0) pop(cx, cy - 10, `${L.coins} ${L.d.coinName}!`, "#ffd25e"); }
     else if (it.type === "heart") { P.hearts = Math.min(3, P.hearts + 1); SFX.coin(); pop(cx, cy - 10, T("Chocolate! +1 ❤️", "Chocolade! +1 ❤️"), "#ffb0b0"); }
-    else if (it.type === "key") { L.keys++; SFX.key(); burst(cx, cy, "#fff3a0", 20); pop(cx, cy - 12, `${L.d.keyPop || L.d.keyName} ${L.keys}/3`, "#fff3a0"); }
+    else if (it.type === "key") { L.keys++; SFX.key();
+      // a plate (the Greek taverna): it smashes, Opa! White and blue shards everywhere
+      if (L.d.keyType === "plate") { if (SFX.smash) SFX.smash(); burst(cx, cy, "#ffffff", 26); burst(cx, cy, "#2a5ad8", 14); } else burst(cx, cy, "#fff3a0", 20); pop(cx, cy - 12, `${L.d.keyPop || L.d.keyName} ${L.keys}/3`, "#fff3a0"); }
     else if (it.type === "quest") { L.hasQuest = true; SFX.key(); burst(cx, cy, "#9fe8ff", 20); pop(cx, cy - 12, T(`Found the ${L.d.questName}!`, `${L.d.questName} gevonden!`), "#9fe8ff"); }
     updateHud();
   }
