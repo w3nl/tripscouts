@@ -47,7 +47,7 @@ test('beeld automatisch: komen de beelden te laat tijdens het spelen, dan een st
 
 test('de achtergrond: lucht en vignet één keer klaargezet, lagen op schermschaal en niet te veel tegelijk', async ({ page }) => {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
-  for (const region of ['ardennes', 'pole', 'tirol', 'norway', 'netherlands', 'dalmatia', 'veneto']) {
+  for (const region of ['ardennes', 'pole', 'tirol', 'norway', 'netherlands', 'dalmatia', 'veneto', 'catalonia']) {
     await seed(page, { region, unlocked: 8 });
     await startDay(page, 0);
     const r = await page.evaluate(() => {

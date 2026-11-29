@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=TripScouts
-Comment=Scout ten family trips across Europe
+Comment=Scout twelve family trips across Europe
 Exec=tripscouts
 Icon=${SNAP}/meta/gui/tripscouts.png
 Terminal=false

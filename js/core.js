@@ -103,6 +103,8 @@ const ANIMAL_SFX = {
   "🐐": l => call(470, 430, .5, "sawtooth", .03 * l, 0, 18, 40, 2200),
   "🦌": l => call(700, 520, .3, "triangle", .04 * l, 0, 10, 20),
   "🐶": l => [0, .16].forEach(t => { call(700, 460, .09, "square", .035 * l, t, 0, 0, 1800); hiss(.05, .03 * l, 1200, t); }),
+  // a puppy: three quick, high little yaps
+  "🐕": l => [0, .12, .24].forEach(t => { call(980, 720, .07, "square", .03 * l, t, 0, 0, 2400); hiss(.04, .025 * l, 1600, t); }),
   "🐮": l => call(220, 170, .9, "sawtooth", .05 * l, 0, 5, 6, 700),
   "🐔": l => [0, .12, .24, .42].forEach((t, i) => call(i === 3 ? 900 : 700, i === 3 ? 600 : 650, i === 3 ? .2 : .07, "sawtooth", .03 * l, t, 0, 0, 2400)),
   "🦩": l => [0, .2].forEach(t => call(500, 420, .16, "square", .03 * l, t, 0, 0, 1400)),

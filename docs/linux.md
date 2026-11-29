@@ -87,8 +87,8 @@ sudo snap install --dangerous ./tripscouts.snap
    ```
 5. **The store page** (snapcraft.io → *My snaps* → tripscouts → *Listing*):
    - **Title:** TripScouts
-   - **Summary:** Scout ten family trips across Europe in a cosy platform game
-   - **Description:** use the full description from `docs/play-store/README.md` (English). For example: *Two families want to go on holiday together, but they can't agree where. So you go ahead as their trip scout: try out ten trips across Europe, a week each, from the Ardennes and the North Pole to Scotland and the Veneto. Walk, jump, ski, skate and canoe, find things, help people and crack the code lock at the end of every day. No ads, nothing to buy, nothing collected.*
+   - **Summary:** Scout eleven family trips across Europe in a cosy platform game
+   - **Description:** use the full description from `docs/play-store/README.md` (English). For example: *Two families want to go on holiday together, but they can't agree where. So you go ahead as their trip scout: try out twelve trips across Europe, a week each, from the Ardennes and the North Pole to Scotland and the Veneto. Walk, jump, ski, skate and canoe, find things, help people and crack the code lock at the end of every day. No ads, nothing to buy, nothing collected.*
    - **Category:** Games
    - **Icon:** `icons/icon-512.png`
    - **Featured banner:** [snap-featured-banner.png](play-store/snap-featured-banner.png) (720 × 240 pixels). Regenerate it with `npm run store`; it uses the same TripScouts artwork as the app icons.

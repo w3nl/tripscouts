@@ -12,6 +12,7 @@ Småland (Sweden) is built now: see `js/region-smaland.js` and AGENTS.md.
 Scotland is built now: see `js/region-scotland.js` and AGENTS.md.
 The Ardèche is built now: see `js/region-ardeche.js` and AGENTS.md.
 The Veneto is built now: see `js/region-veneto.js` and AGENTS.md.
+Catalonia is built now: see `js/region-catalonia.js` and AGENTS.md.
 Iceland is built now (a summer cruise via the Faroe Islands): see `js/region-iceland.js` and AGENTS.md.
 
 ## Transport for each trip
@@ -19,7 +20,7 @@ Iceland is built now (a summer cruise via the Faroe Islands): see `js/region-ice
 Some already exist; the others are ideas rather than plans or promises.
 
 - **Ardennes:** a rail bike on the old railway: the bike stays on the rails while you jump over low ribbons and duck under branches. Built on day 2.
-- **North Pole:** a reindeer sledge through the snow, jumping over ice blocks.
+- **Lapland:** a reindeer sledge through the snow, jumping over ice blocks.
 - **Tirol:** skiing and a toboggan run. Built on days 2 and 5.
 - **Norway:** a kicksled on the way to the shop. Built on day 2.
 - **Netherlands:** skating in Giethoorn and a white bike on the Hoge Veluwe. Built on days 5 and 6.
@@ -36,5 +37,4 @@ Short notes to start from; add ideas here when they come up.
 
 - **Iceland in winter** (a second trip, maybe): the northern lights, ice caves and hot springs to swim in while it snows.
 - **Tuscany:** cypress lanes, vineyards, hill towns, olive groves; summer or autumn.
-- **Catalonia:** beaches, Barcelona's colourful buildings, mountain monasteries; summer.
 - **Greece:** white houses with blue doors, islands, olive trees, ancient temples; summer.

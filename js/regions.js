@@ -11,8 +11,9 @@ const REGIONS = [
     finale: [T("What a week! 🚗🏠", "Wat een week! 🚗🏠"),
       T("The arrival, the old railway, Luxembourg, Paul's 40th birthday, two Christmas days, raclette and all the socks back in the suitcase.",
         "De aankomst, het oude spoorpad, Luxemburg, Pauls 40e verjaardag, twee kerstdagen, raclette en alle sokken terug in de koffer.")] },
-  { id: "pole", name: T("North Pole", "Noordpool"), icon: "🎅", lon: 30, lat: 69.4, offMap: true, labelLeft: true, scene: "pole",
-    place: T("Santa's village", "het dorp van de Kerstman"), blurb: T("A week at the North Pole, in Santa's village.", "Een week op de Noordpool, in het dorp van de Kerstman."),
+  { id: "pole", name: "Lapland", icon: "🎅", lon: 25.7, lat: 66.5, scene: "pole",
+    place: T("Santa's village", "het dorp van de Kerstman"), blurb: T("A week in Lapland, in Santa's village on the Arctic Circle: reindeer, elves, igloos and the northern lights.",
+      "Een week in Lapland, in het dorp van de Kerstman op de poolcirkel: rendieren, elfjes, iglo's en het noorderlicht."),
     levels: POLE_LEVELS,
     week: regionWeek([["✈️", "Landing", "Landen"], ["🦌", "Reindeer", "Rendieren"], ["🧸", "Workshop", "Werkplaats"], ["🧊", "Igloo", "Iglo"],
       ["✉️", "Post office", "Postkantoor"], ["🌌", "Northern lights", "Noorderlicht"], ["🎅", "Christmas Eve", "Kerstavond"], ["🏠", "Home", "Naar huis"]]),
@@ -101,6 +102,16 @@ const REGIONS = [
     finale: [T("Grazie, Veneto! 🎭🚗", "Grazie, Veneto! 🎭🚗"),
       T("Flamingos on one leg, the vaporetto from island to island, glass from Murano, the colours of Burano, opera by candlelight in the Arena, pink mountains and a day at the Lido. And far too much gelato.",
         "Flamingo's op één poot, de vaporetto van eiland naar eiland, glas uit Murano, de kleuren van Burano, opera bij kaarslicht in de Arena, roze bergen en een dag op het Lido. En veel te veel gelato.")] },
+  { id: "catalonia", name: T("Catalonia", "Catalonië"), icon: "🦎", lon: 2.17, lat: 41.6, labelLeft: true, labelDy: .4, scene: "costa", summer: true,
+    place: "Roca Blava", blurb: T("A summer week at a campsite on the Costa Brava near Roca Blava: Barcelona and Gaudí, Park Güell, Montserrat, the beach, flamenco and sailing.",
+      "Een zomerweek op een camping aan de Costa Brava bij Roca Blava: Barcelona en Gaudí, Park Güell, Montserrat, het strand, flamenco en zeilen."),
+    levels: CATALONIA_LEVELS,
+    week: regionWeek([["🏕️", "Costa Brava", "Costa Brava"], ["⛪", "Sagrada Família", "Sagrada Família"], ["🦎", "Park Güell", "Park Güell"], ["⛰️", "Montserrat", "Montserrat"],
+      ["🏖️", "Beach", "Strand"], ["💃", "Flamenco", "Flamenco"], ["⛵", "Sailing", "Zeilen"], ["🏠", "Home", "Naar huis"]]),
+    verdict: T("⭐⭐⭐⭐⭐ Gaudí, the sea and dinner at nine. Molt bé!", "⭐⭐⭐⭐⭐ Gaudí, de zee en avondeten om negen uur. Molt bé (heel goed)!"),
+    finale: [T("Adéu, Catalonia! 🦎🚗", "Adéu, Catalonië! 🦎🚗"),
+      T("Little bays between the rocks, a church that is still being built, a mosaic dragon at the top of the longest escalator, a choir on a sawn mountain, a pedal boat with a slide, a red rose for the flamenco dancer and a sailing boat from bay to bay. And far too many churros.",
+        "Baaitjes tussen de rotsen, een kerk die nog steeds gebouwd wordt, een mozaïekdraak boven aan de langste roltrap, een koor op een gezaagde berg, een waterfiets met een glijbaan, een rode roos voor de flamencodanseres en een zeilboot van baai naar baai. En veel te veel churros.")] },
   { id: "iceland", name: T("Iceland", "IJsland"), icon: "🐋", lon: -19, lat: 64.9, scene: "geysir", summer: true,
     place: "MS Lundi", blurb: T("A summer cruise via the Faroe Islands to Iceland: whales, geysers, waterfalls, a volcano, ice floes and puffins.",
       "Een zomercruise via de Faeröer naar IJsland: walvissen, geisers, watervallen, een vulkaan, ijsschotsen en papegaaiduikers."),
@@ -115,7 +126,6 @@ const REGIONS = [
 /** Places on the map that are not playable yet. */
 const SOON = [
   { name: T("Tuscany", "Toscane"), lon: 11.1, lat: 43.4 },
-  { name: T("Catalonia", "Catalonië"), lon: 1.8, lat: 41.9 },
   { name: T("Greece", "Griekenland"), lon: 22.0, lat: 39.6 }
 ];
 let REGION = REGIONS[0];

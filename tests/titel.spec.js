@@ -35,14 +35,14 @@ test('the name is TripScouts, and the title tells the story: you scout the trips
   await seed(page);
   await expect(page).toHaveTitle('TripScouts');
   await expect(page.locator('#title h1')).toHaveText('TripScouts');
-  await expect(page.locator('#title .tagline')).toHaveText('Two families, eleven trips. You scout where they go!');
+  await expect(page.locator('#title .tagline')).toHaveText('Two families, twelve trips. You scout where they go!');
   await expect(page.locator('#cdWord')).toHaveText('winter days to scout');
   const manifest = await (await page.request.get('/manifest.webmanifest')).json();
   expect([manifest.name, manifest.short_name]).toEqual(['TripScouts', 'TripScouts']);
   // every trip has a scout's verdict, in both languages
   expect(await page.evaluate(() => REGIONS.filter(r => !r.verdict || !r.verdict.startsWith('⭐')).map(r => r.id))).toEqual([]);
   await seed(page, { lang: 'nl' });
-  await expect(page.locator('#title .tagline')).toHaveText('Twee gezinnen, elf reizen. Jij verkent waar ze heen gaan!');
+  await expect(page.locator('#title .tagline')).toHaveText('Twee gezinnen, twaalf reizen. Jij verkent waar ze heen gaan!');
   await expect(page.locator('#cdWord')).toHaveText('winterdagen om te verkennen');
 });
 
