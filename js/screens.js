@@ -37,6 +37,7 @@ function setScreen(s) {
     $("helpWrap").hidden = s !== "help";
   }
   $("mapWrap").hidden = s !== "map";
+  if (s === "map") fitMapLabels();
   $("heroWrap").hidden = s !== "hero";
   $("saveWrap").hidden = s !== "save";
   $("cardWrap").hidden = !(s === "intro" || s === "card");
@@ -298,6 +299,7 @@ function buildMap() {
     const [x, y] = mapXY(r.lon, r.lat), done = regionDone(r.id), total = r.levels.length;
     const b = document.createElement("button"); b.type = "button"; b.className = "pin" + (r.id === REGION.id ? " here" : "") + (r.labelLeft ? " left" : "");
     b.style.left = (x / MAP_W * 100).toFixed(2) + "%"; b.style.top = (y / MAP_H * 100).toFixed(2) + "%";
+    b.dataset.x = x; b.dataset.y = y; // the real place, in map units (the compact map may move the pin a little)
     // labelDy: nudge a label up (−) or down (+), as a share of its height, where places are close together (Tirol, Veneto, Dalmatia)
     if (r.labelDy) b.style.transform = `translate(${r.labelLeft ? "calc(-100% + 14px)" : "-14px"}, ${(-50 + r.labelDy * 100).toFixed(0)}%)`;
     b.dataset.region = r.id;
@@ -305,13 +307,66 @@ function buildMap() {
     b.querySelector("b").textContent = (r.offMap ? "↑ " : "") + r.name;
     b.querySelector("small").textContent = done >= total ? T("✓ all done", "✓ alles gehaald") : done ? `${done}/${total}` : T(`${total} days`, `${total} dagen`);
     b.setAttribute("aria-label", `${r.name}: ${r.blurb}`);
-    b.onclick = () => { setRegion(r.id, true); tone(660, .06, "triangle", .05); toTitle(); };
-    b.onfocus = b.onmouseenter = () => mapInfo(r);
+    // On a compact map (icons only) a tap first shows which trip it is, a second tap chooses it; a mouse or the keyboard
+    // already showed it on hover or focus, so there the first click chooses
+    b.onpointerdown = e => { mapPointer = e.pointerType; mapPointerT = performance.now(); };
+    b.onclick = () => {
+      if (box.classList.contains("compact") && box.dataset.peek !== r.id) { mapPeek(r); return; }
+      setRegion(r.id, true); tone(660, .06, "triangle", .05); toTitle();
+    };
+    // (a tap also gives focus and a mouseenter: those must not count as the first tap)
+    const touched = () => mapPointer === "touch" && performance.now() - mapPointerT < 800;
+    b.onfocus = b.onmouseenter = () => { if (!touched()) mapPeek(r); };
     box.appendChild(b);
   });
-  mapInfo(REGION);
-  $("mapSoon").textContent = T(`Coming later: ${SOON.map(p => p.name).join(", ")}.`, `Later erbij: ${SOON.map(p => p.name).join(", ")}.`);
+  mapPeek(REGION);
+  // (once every trip is built, there is nothing "coming later")
+  $("mapSoon").textContent = SOON.length ? T(`Coming later: ${SOON.map(p => p.name).join(", ")}.`, `Later erbij: ${SOON.map(p => p.name).join(", ")}.`) : "";
+  $("mapSoon").hidden = !SOON.length;
+  if (state === "map") fitMapLabels();
 }
+let mapPointer = "", mapPointerT = 0;
+/** Show a region in the text beside the map, and mark its pin (on a compact map, the next tap on it chooses it). */
+function mapPeek(r) {
+  const box = $("mapBox"); box.dataset.peek = r.id; mapInfo(r);
+  box.querySelectorAll(".pin").forEach(p => p.classList.toggle("peek", p.dataset.region === r.id));
+}
+/** The compact map: when the names of the trips would overlap (a phone, a small TV window), show only the round pins
+    with their icons; the name and the blurb of the pin with focus are in the text beside the map. Measured, not
+    guessed from the screen size, so a big screen keeps its names. */
+function fitMapLabels() {
+  const box = $("mapBox"); if (!box || $("mapWrap").hidden) return;
+  const pins = [...box.querySelectorAll(".pin")], svg = box.querySelector("svg");
+  box.classList.remove("compact");
+  pins.forEach(p => { p.style.left = (p.dataset.x / MAP_W * 100).toFixed(2) + "%"; p.style.top = (p.dataset.y / MAP_H * 100).toFixed(2) + "%"; });
+  const old = svg && svg.querySelector(".leaders"); if (old) old.remove();
+  const overlap = rs => rs.some((a, i) => rs.some((b, j) => j > i && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1));
+  if (!overlap(pins.map(p => p.getBoundingClientRect()))) return;
+  box.classList.add("compact");
+  // Places close together (Tirol, the Veneto, Tuscany) would still cover each other's icons: push the pins apart a
+  // little, and draw a thin line from each moved pin to a small dot at its real place.
+  const W = box.clientWidth, H = box.clientHeight, k = W / MAP_W, d = Math.max(22, ...pins.map(p => p.getBoundingClientRect().width)) + 3; // round pins: centres a pin width apart
+  const pos = pins.map(p => ({ x: +p.dataset.x * k, y: +p.dataset.y * k }));
+  for (let it = 0; it < 300; it++) {
+    let moved = false;
+    for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) {
+      const a = pos[i], b = pos[j], dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || .01;
+      if (dist >= d) continue;
+      const push = (d - dist) / 2 + .2, ux = dx / dist, uy = dy / dist;
+      a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push; moved = true;
+    }
+    pos.forEach(q => { q.x = Math.min(W - d / 2, Math.max(d / 2, q.x)); q.y = Math.min(H - d / 2, Math.max(d / 2, q.y)); });
+    if (!moved) break;
+  }
+  let lines = "";
+  pins.forEach((p, i) => {
+    p.style.left = (pos[i].x / W * 100).toFixed(2) + "%"; p.style.top = (pos[i].y / H * 100).toFixed(2) + "%";
+    const tx = +p.dataset.x, ty = +p.dataset.y, px = pos[i].x / k, py = pos[i].y / k;
+    if (Math.hypot(px - tx, py - ty) > 2) lines += `<line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="2.2"/>`;
+  });
+  if (svg && lines) svg.insertAdjacentHTML("beforeend", `<g class="leaders">${lines}</g>`);
+}
+addEventListener("resize", () => { if (state === "map") fitMapLabels(); });
 /** The text next to the map: the region that has focus (or the one you are in). */
 function mapInfo(r) { $("mapInfo").innerHTML = `<b>${r.icon} ${r.name}</b><br>${r.blurb}`; }
 function openMap() { hideDialog(); dialog = null; buildMap(); setScreen("map"); }

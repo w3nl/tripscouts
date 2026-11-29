@@ -338,6 +338,15 @@ html.wide .sheet.map .cta .btn { padding-inline: 12px; white-space: nowrap; }
 .pin.here .dot { background: var(--gold); }
 .pin:hover, .pin:focus-visible { border-color: var(--gold); }
 .sheet.map .soon { margin: 8px 0 4px; font-size: 13px; color: var(--muted); }
+/* The compact map (fitMapLabels()): only the round pins with their icons, centred on their place; the name is in the
+   text beside the map. The pin that is shown there (peek) and the trip you are on (here) are ringed. */
+.mapbox.compact .pin, .mapbox.compact .pin.left { transform: translate(-50%, -50%) !important; padding: 2px; gap: 0; }
+.mapbox.compact .pin .lbl { display: none; }
+.mapbox.compact .pin .dot { width: 22px; height: 22px; font-size: 13px; }
+.mapbox.compact .pin.peek { border-color: var(--snow); z-index: 1; }
+.mapbox.compact .pin.here { border-color: var(--gold); }
+.mapbox .leaders line { stroke: var(--gold); stroke-width: 1.2; opacity: .8; }
+.mapbox .leaders circle { fill: var(--gold); }
 .sheet.map .cta { justify-content: center; margin-top: 6px; }
 
 /* ---------- Your own hero: the tile on the title screen and the creator ---------- */

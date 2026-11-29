@@ -129,6 +129,48 @@ for (const [w, h, what] of [[960, 540, 'tv'], [740, 360, 'phone turned'], [412, 
   });
 }
 
+for (const [w, h, what] of [[412, 839, 'phone upright'], [740, 360, 'phone turned'], [960, 540, 'tv'], [1280, 800, 'laptop']]) {
+  test(`the map: no pin covers another (${what})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await seed(page, { lang: 'nl' });
+    await page.locator('#regionBtn').click();
+    await expect(page.locator('#mapWrap')).toBeVisible();
+    const r = await page.evaluate(() => {
+      const box = document.getElementById('mapBox'), m = box.getBoundingClientRect(), compact = box.classList.contains('compact');
+      const pins = [...box.querySelectorAll('.pin')], rs = pins.map(p => p.getBoundingClientRect()), hits = [];
+      // compact pins are round: their centres must be a pin apart; pins with a name must not overlap as boxes
+      rs.forEach((a, i) => rs.forEach((b, j) => {
+        if (j <= i) return;
+        const hit = compact ? Math.hypot((a.left + a.right - b.left - b.right) / 2, (a.top + a.bottom - b.top - b.bottom) / 2) < (a.width + b.width) / 2 - 1
+          : a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+        if (hit) hits.push(pins[i].dataset.region + '/' + pins[j].dataset.region);
+      }));
+      const outside = rs.filter(a => a.left < m.left - 1 || a.right > m.right + 1 || a.top < m.top - 1 || a.bottom > m.bottom + 1).length;
+      return { compact, hits, outside };
+    });
+    expect(r.hits).toEqual([]);
+    expect(r.outside).toBe(0);
+    // a big screen keeps the names; a phone shows only the icons
+    expect(r.compact).toBe(w < 1000);
+  });
+}
+
+test.describe('the compact map on a touch screen', () => {
+  test.use({ viewport: { width: 412, height: 839 }, hasTouch: true, isMobile: true });
+  test('the first tap on a pin shows the trip, the second tap chooses it', async ({ page }) => {
+    await seed(page, { lang: 'en' });
+    await page.locator('#regionBtn').tap();
+    await expect(page.locator('#mapBox')).toHaveClass(/compact/);
+    const pin = page.locator('#mapBox .pin[data-region="tirol"]');
+    await pin.tap();
+    await expect(page.locator('#mapInfo')).toContainText('Tirol');
+    await expect(page.locator('#mapWrap')).toBeVisible();
+    await pin.tap();
+    await expect(page.locator('#title')).toBeVisible();
+    await expect(page.locator('#regionName')).toHaveText('Tirol');
+  });
+});
+
 test('every region plays differently: hills, movers, ice, water and darkness where they belong', async ({ page }) => {
   await seed(page);
   const f = await page.evaluate(() => Object.fromEntries(REGIONS.map(r => [r.id, {
