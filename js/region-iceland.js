@@ -7,7 +7,7 @@
 const ICE = { summer: true, cool: true };
 const ICELAND_LEVELS = [
   genLevel({ ...ICE,
-    seed: 12101, w: 215, day: dayLabel(0), name: T("The Green Faroe Islands", "De groene Faeröer"), theme: "bos", scene: "faroe",
+    seed: 13101, w: 215, day: dayLabel(0), name: T("The Green Faroe Islands", "De groene Faeröer"), theme: "bos", scene: "faroe",
     hills: [12, 10], water: true, movers: "boat", islands: 2, spikeKind: "thistles",
     sub: T("Two days and a night on the cruise ship from the Netherlands, and here are the Faroe Islands: steep, green and full of sheep. Find three umbrellas: it rains here almost every day.",
       "Twee dagen en een nacht met het cruiseschip vanuit Nederland, en daar zijn de Faeröer: steil, groen en vol schapen. Zoek drie paraplu's: het regent hier bijna elke dag."),
@@ -32,7 +32,7 @@ const ICELAND_LEVELS = [
     doneMsg: T("Three umbrellas, one happy lamb and a lot of sheep. Back on board: next stop Iceland!", "Drie paraplu's, één blij lammetje en heel veel schapen. Terug aan boord: volgende halte IJsland!")
   }),
   genLevel({ ...ICE,
-    seed: 12202, w: 205, day: dayLabel(1), name: T("A Day at Sea", "Een dag op zee"), theme: "dek", scene: "ocean",
+    seed: 13202, w: 205, day: dayLabel(1), name: T("A Day at Sea", "Een dag op zee"), theme: "dek", scene: "ocean",
     hills: [12, 10], ladders: true, spikes: false,
     sub: T("A whole day at sea on the way to Iceland. Climb from deck to deck, look out for whales, and find the three life jackets of the kids' club.",
       "Een hele dag op zee, op weg naar IJsland. Klim van dek naar dek, kijk uit naar walvissen, en zoek de drie zwemvesten van de kinderclub."),
@@ -56,7 +56,7 @@ const ICELAND_LEVELS = [
     doneMsg: T("Three life jackets, five whales and land on the horizon. Iceland, here we come!", "Drie zwemvesten, vijf walvissen en land aan de horizon. IJsland, daar komen we!")
   }),
   genLevel({ ...ICE,
-    seed: 12303, w: 210, day: dayLabel(2), name: T("Reykjavík", "Reykjavík"), theme: "straat", scene: "reykjavik",
+    seed: 13303, w: 210, day: dayLabel(2), name: T("Reykjavík", "Reykjavík"), theme: "straat", scene: "reykjavik",
     hills: [12, 10], spikeKind: "thistles",
     sub: T("The capital of Iceland: colourful houses, a church like a rocket, and a street painted in rainbow colours. The paint has faded: find three pots of paint.",
       "De hoofdstad van IJsland: kleurige huizen, een kerk als een raket, en een straat in regenboogkleuren. De verf is verbleekt: zoek drie potten verf."),
@@ -82,7 +82,7 @@ const ICELAND_LEVELS = [
     doneMsg: T("Three pots of paint, a rainbow street and a warm jumper. Reykjavík, takk!", "Drie potten verf, een regenboogstraat en een warme trui. Reykjavík, takk (dank je)!")
   }),
   genLevel({ ...ICE,
-    seed: 12404, w: 215, day: dayLabel(3), name: T("Geysers of the Golden Circle", "Geisers van de Gouden Cirkel"), theme: "lava", scene: "geysir",
+    seed: 13404, w: 215, day: dayLabel(3), name: T("Geysers of the Golden Circle", "Geisers van de Gouden Cirkel"), theme: "lava", scene: "geysir",
     hills: [12, 10], water: true, swim: true, geysers: [.14, .42, .8],
     sub: T("Hot water bubbles up from deep under the ground here. Stand on a geyser when it blows, and it shoots you up high! Find three loaves of bread that were baked in the hot ground.",
       "Hier borrelt heet water op van diep onder de grond. Sta op een geiser als hij spuit, en hij schiet je hoog de lucht in! Zoek drie broden die in de hete grond gebakken zijn."),
@@ -107,7 +107,7 @@ const ICELAND_LEVELS = [
     doneMsg: T("Three loaves of bread, three valves and one big Whoosh. What a day!", "Drie broden, drie kranen en één grote Woesj. Wat een dag!")
   }),
   genLevel({ ...ICE,
-    seed: 12505, w: 210, day: dayLabel(4), name: T("Waterfalls and Horses", "Watervallen en paarden"), theme: "bos", scene: "fossar",
+    seed: 13505, w: 210, day: dayLabel(4), name: T("Waterfalls and Horses", "Watervallen en paarden"), theme: "bos", scene: "fossar",
     water: true, spikeKind: "thistles",
     sub: T("The south coast: waterfalls fall off the green cliffs, and you can even walk behind one. Catch three rainbows in the spray, and find the lost foal.",
       "De zuidkust: watervallen vallen van de groene kliffen, en achter één kun je zelfs langs lopen. Vang drie regenbogen in het opspattende water, en zoek het verdwaalde veulen."),
@@ -131,31 +131,31 @@ const ICELAND_LEVELS = [
     doneMsg: T("Three rainbows, a foal back home and wet socks. Totally worth it.", "Drie regenbogen, een veulen weer thuis en natte sokken. Helemaal waard.")
   }),
   genLevel({ ...ICE,
-    seed: 12606, w: 215, day: dayLabel(5), name: T("The Volcano", "De vulkaan"), theme: "zwart", scene: "volcano",
+    seed: 13606, w: 215, day: dayLabel(5), name: T("The Volcano", "De vulkaan"), theme: "zwart", scene: "volcano",
     hills: [12, 9], water: true, lava: true, spikeKind: "hot",
-    sub: T("A volcano is erupting, at a safe distance! The trail crosses fresh black lava, still glowing in the cracks. Find three pieces of lava for the geologist, and don't fall in.",
-      "Er barst een vulkaan uit, op veilige afstand! Het pad gaat over verse zwarte lava, die in de spleten nog gloeit. Zoek drie stukjes lava voor de geologe, en val er niet in."),
-    keyType: "🪨", keyHud: "🪨", keyName: T("pieces of lava", "stukjes lava"),
+    sub: T("A volcano is erupting, at a safe distance! The trail crosses fresh black lava, still glowing in the cracks. It's a long climb: find three pots of skyr, for enough protein to make it to the top. And don't fall in.",
+      "Er barst een vulkaan uit, op veilige afstand! Het pad gaat over verse zwarte lava, die in de spleten nog gloeit. Het is een lange klim: zoek drie bekertjes skyr, voor genoeg eiwitten om boven te komen. En val er niet in."),
+    keyType: "skyr", keyHud: "🥣", keyName: T("pots of skyr", "bekertjes skyr"), keyPop: T("Protein! 💪", "Eiwitten! 💪"),
     questType: "⛑️", questHud: "⛑️", questName: T("hard hat", "helm"),
     coin: "🍬", coinName: T("liquorice sweets", "dropjes"), enemy: "poolvos", spikeMsg: T("Ouch, hot!", "Au, heet!"),
     pits: true, enemies: true, spikes: true, exitStyle: "arch", exitLabel: T("Viewpoint →", "Uitkijkpunt →"),
     intro: T(["Iceland sits on top of a crack in the Earth: hot rock comes up from deep below and becomes a volcano.", "Lava is about a thousand degrees. Jump over it, never in it!"],
       ["IJsland ligt boven op een scheur in de aarde: heet gesteente komt van diep beneden omhoog en wordt een vulkaan.", "Lava is ongeveer duizend graden. Spring eroverheen, nooit erin!"]),
     npcs: [T(["Fresh lava cools down and turns into black rock. This ground is younger than you!"], ["Verse lava koelt af en wordt zwart gesteente. Deze grond is jonger dan jij!"]),
-           T(["Icelanders love liquorice. In chocolate, in ice cream, everywhere."], ["IJslanders zijn dol op drop. In chocolade, in ijs, overal."]),
+           T(["The Vikings already ate skyr. Lots of protein: just what your legs need on a volcano."], ["De Vikingen aten al skyr. Vol eiwitten: precies wat je benen nodig hebben op een vulkaan."]),
            T(["The arctic foxes don't mind the volcano. They mind us eating sweets without sharing."], ["De poolvossen vinden de vulkaan prima. Ze vinden het niet leuk dat we snoepen zonder te delen."])],
     quest: {
       need: T(["I'm the geologist. Nobody goes further without a hard hat.", "Mine rolled off down the trail. Could you bring it back?"],
         ["Ik ben de geologe. Niemand gaat verder zonder helm.", "De mijne is van het pad gerold. Wil je hem terugbrengen?"]),
       done: T(["Hard hat on, safety first. The trail to the viewpoint is open."], ["Helm op, veiligheid voorop. Het pad naar het uitkijkpunt is open."]),
       after: T(["Follow the signposts. The lava doesn't."], ["Volg de wegwijzers. De lava doet dat niet."]) },
-    code: { kind: "arrows", answer: "↑→↓→", title: T("Gate to the viewpoint", "Hek naar het uitkijkpunt"),
+    code: { kind: "arrows", answer: "→↑→↓", title: T("Gate to the viewpoint", "Hek naar het uitkijkpunt"),
       riddle: T("The numbered signposts on the lava show the safe way. Enter the arrows in order.", "De genummerde wegwijzers op de lava wijzen de veilige weg. Voer de pijlen op volgorde in.") },
     decoKinds: ["cairn", "steam", "basalt", "cairn"],
-    doneMsg: T("Three pieces of lava, one hard hat and a volcano glowing in the night. Unforgettable.", "Drie stukjes lava, één helm en een vulkaan die gloeit in de nacht. Onvergetelijk.")
+    doneMsg: T("Three pots of skyr, one hard hat and a volcano glowing in the night. Strong legs, unforgettable view.", "Drie bekertjes skyr, één helm en een vulkaan die gloeit in de nacht. Sterke benen, onvergetelijk uitzicht.")
   }),
   genLevel({ ...ICE,
-    seed: 12707, w: 225, day: dayLabel(6), name: T("The Glacier Lagoon", "Het gletsjermeer"), theme: "zwart", scene: "glacier",
+    seed: 13707, w: 225, day: dayLabel(6), name: T("The Glacier Lagoon", "Het gletsjermeer"), theme: "zwart", scene: "glacier",
     water: true, movers: "floe", floes: 2, spikeKind: undefined,
     sub: T("Big chunks of ice break off the glacier and float in the lagoon. Jump from ice floe to ice floe, and find three ice diamonds on the black beach.",
       "Grote brokken ijs breken van de gletsjer af en drijven in het meer. Spring van ijsschots naar ijsschots, en zoek drie ijsdiamanten op het zwarte strand."),
@@ -179,7 +179,7 @@ const ICELAND_LEVELS = [
     doneMsg: T("Three ice diamonds, dry feet and a polar bear far, far away. Cool!", "Drie ijsdiamanten, droge voeten en een ijsbeer heel ver weg. Ijskoud gaaf!")
   }),
   genLevel({ ...ICE,
-    seed: 12808, w: 210, day: dayLabel(7), name: T("Going Home", "Naar huis"), theme: "zwart", scene: "blackbeach",
+    seed: 13808, w: 210, day: dayLabel(7), name: T("Going Home", "Naar huis"), theme: "zwart", scene: "blackbeach",
     water: true, spikeKind: undefined,
     sub: T("The last day: the black beach near Vík, with its basalt columns and puffins. Then back on board the MS Lundi. Find three cuddly puffins to take home.",
       "De laatste dag: het zwarte strand bij Vík, met zijn basaltzuilen en papegaaiduikers. Dan terug aan boord van de MS Lundi. Zoek drie knuffelpapegaaiduikers om mee naar huis te nemen."),

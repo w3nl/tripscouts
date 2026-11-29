@@ -382,6 +382,8 @@ test('Iceland: a cool summer cruise with geysers that shoot you up, ice floes to
   expect(r.missing).toEqual([]);
   expect(r.geysers).toBe(1); expect(r.lava).toBe(1);
   expect([r.whales, r.horses]).toEqual([5, 4]); // exactly as many as the counting locks ask
+  // skyr on the volcano: three pots, drawn by the game itself, for enough protein to climb
+  expect(await page.evaluate(() => [LEVELS[5].keyType, drawItem.toString().includes('kind === "skyr"'), LEVELS[5].keyPop])).toEqual(['skyr', true, 'Protein! 💪']);
 
   // a geyser: stand on it when it erupts, and it shoots you up much higher than a jump
   await startDay(page, 3);

@@ -68,7 +68,7 @@ TripScouts
 **Korte beschrijving**
 
 ```text
-Verken elf vakanties voor het gezin: elke dag een level, met puzzels en codes.
+Verken 12 vakanties voor het gezin: elke dag een level, met puzzels en codes.
 ```
 
 **Volledige beschrijving**

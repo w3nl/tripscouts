@@ -534,6 +534,16 @@ function drawItem(kind, cx, cy, t) {
     blob("#ffcf3f", () => { g.rect(-1, -2, 14, 4); g.rect(8, 1, 2.8, 5); g.rect(11.5, 1, 2.6, 3.5); });
     g.fillStyle = "#fff6c0"; g.fillRect(0, -1.4, 10, 1.2); g.beginPath(); g.arc(-8, -2.5, 1.2, 0, 7); g.fill();
     g.restore();
+  } else if (kind === "skyr") {
+    // a pot of skyr (Icelandic yoghurt): a white pot, a blue lid with a tab, and SKYR on the label
+    g.save(); g.translate(cx, cy + 1); g.rotate(Math.sin(t / 300) * .08);
+    blob("#f6f6f2", () => { g.moveTo(-9, -8); g.lineTo(9, -8); g.lineTo(7, 10); g.lineTo(-7, 10); g.closePath(); });
+    g.fillStyle = "#3a6ad8"; g.fillRect(-8.2, -1, 16.2, 6.5);
+    g.fillStyle = "#fff"; g.font = "800 5.5px Fredoka, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SKYR", -.2, 2.4);
+    blob("#2a4aa8", () => { g.ellipse(0, -9, 10.5, 3.2, 0, 0, 7); });
+    blob("#2a4aa8", () => { g.ellipse(11, -10.5, 3, 1.8, -.4, 0, 7); });
+    g.fillStyle = "rgba(255,255,255,.6)"; g.fillRect(-6.5, -6, 2, 4.5);
+    g.restore();
   } else if (kind === "charger") {
     g.strokeStyle = "#f2f2f2"; g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx, cy + 6); g.bezierCurveTo(cx, cy + 15, cx + 13, cy + 11, cx + 11, cy + 2); g.stroke();
     g.strokeStyle = OUT; g.lineWidth = 1.6;

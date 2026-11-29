@@ -2166,6 +2166,8 @@ function drawDeco(kind, x, theme, far) {
   } else if (kind === "whale") {
     // A humpback whale in the sea: its back comes up now and then and it blows a spout; sometimes its tail shows.
     const cx = px + 32, t = ((frame / 260 + H) % 1), up = .3 + .7 * Math.max(0, Math.sin(Math.min(1, t / .55) * Math.PI));
+    // twice as big as the other scenery animals: they are far out at sea, and you have to be able to count them
+    g.save(); g.translate(cx, by); g.scale(2, 2); g.translate(-cx, -by);
     if (H > .5 && t > .55 && t < .9) {
       // the tail, lifted out of the water
       const k = Math.sin((t - .55) / .35 * Math.PI);
@@ -2178,6 +2180,7 @@ function drawDeco(kind, x, theme, far) {
       if (t > .1 && t < .3) { const s = (t - .1) / .2; g.fillStyle = `rgba(240,248,255,${.85 * (1 - s)})`; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(cx - 24 + (i - 2) * 5 * s, by - 24 - s * 50 - (i % 2) * 6, 5 + s * 6, 0, 7); g.fill(); } }
     }
     g.fillStyle = "rgba(240,248,255,.6)"; g.beginPath(); g.ellipse(cx, by, 54, 3, 0, 0, 7); g.fill();
+    g.restore();
   } else if (kind === "flamingo") {
     // a flamingo on one leg, its neck in an S
     const f = H < .5 ? 1 : -1;
