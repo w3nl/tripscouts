@@ -40,6 +40,10 @@ function genLevel(o) {
   //   movers: "floe" | "gondola" | "boat" – wide gaps (too wide to jump) with something that carries you across.
   //     A gondola rides on a slanted cable: up the mountain (2 or 3 rows), or down where the ground is already high.
   //   islands: n – with movers "boat": n boat crossings spread over the level (Venice: hop from island to island).
+//   floes: n – n fields of ice floes (Iceland's glacier lagoon): a gap of 13 tiles of icy water with three small floes
+//     that drift a tile back and forth; you jump from floe to floe (never more than 3 tiles of water between them).
+//   geysers: [fractions] – geysers on flat ground (Iceland): every few seconds one erupts, and standing on it then
+//     shoots you up high (game.js), towards a few coins in the air.
   //   river: { len } – a stretch of river to canoe down, near the start (the Ardèche): you sit in a canoe, the current
   //     carries you, rocks stick out of the water to jump over, and the river drops down two small waterfalls,
   //     each followed by rapids. Gives the level a `river` ({ x0, x1, surf, rapids }) and `rocks`.
@@ -55,7 +59,7 @@ function genLevel(o) {
   const gated = !!(o.quest || o.task), gateX = gated ? Math.round(w * .6) : -99, codeX = o.code ? w - 14 : -99;
   const ground = [], plats = [], blocks = [], spikes = [], ents = [], slots = [], bad = new Set(), used = new Set();
   const coin = (x, y) => { if (o.coins !== false) ents.push(["coin", x, y]); };
-  let cur = 0, x = 12, towerDone = !o.quest, gy = 12, ferries = o.movers ? (o.islands || 1) : 0, fi = 0, lofts = 0, riverDone = !o.river, river = null, rideDone = !o.ride, ride = null;
+  let cur = 0, x = 12, towerDone = !o.quest, gy = 12, ferries = o.movers ? (o.islands || 1) : 0, fi = 0, floeFields = 0, lofts = 0, riverDone = !o.river, river = null, rideDone = !o.ride, ride = null;
   const rocks = [], riverDeco = [];
   const ladderCols = [], ladderSigns = [];
   const [hLow, hHigh] = o.hills || [12, 12];
@@ -68,13 +72,16 @@ function genLevel(o) {
     else if (!towerDone && x > w * .3) type = "tower";
     // islands (Venice): several boat crossings spread over the level, so you hop from island to island
     else if (fi < ferries && x > w * (o.islands ? .1 + .8 * fi / ferries : .12)) type = "ferry";
+    // ice floes to jump across (Iceland): the first early on, the last well after the gate (so a bell before the gate
+    // never has to stand right behind a field of floes)
+    else if (floeFields < (o.floes || 0) && x > w * (o.floes > 1 ? .15 + .55 * floeFields / (o.floes - 1) : .2)) type = "floes";
     // ladders: a loft too high to jump onto, with a ladder up (twice per level: before and after the gate)
     else if (o.ladders && lofts < 2 && x > w * (lofts ? .66 : .2)) type = "loft";
     else { const r = R(); type = r < .22 && o.pits ? "pit" : r < .3 && o.movers ? "ferry" : r < .45 ? "plat2" : r < .6 ? "steps" : r < .72 ? "tower" : "run"; }
-    const width = { pit: 8, plat2: 10, steps: 9, tower: 10, run: 11, ferry: (o.ferryGap || 7) + 4, loft: 10, river: o.river ? o.river.len + 6 : 0, ride: o.ride ? o.ride.len + 12 : 0 }[type];
+    const width = { pit: 8, plat2: 10, steps: 9, tower: 10, run: 11, ferry: (o.ferryGap || 7) + 4, floes: 17, loft: 10, river: o.river ? o.river.len + 6 : 0, ride: o.ride ? o.ride.len + 12 : 0 }[type];
     if (x + width > limit || (gated && x <= gateX - 9 && x + width > gateX - 9)) { x += 3; continue; }
     // Hills: before a piece the ground may go up (at most 2 rows, so you can always jump it) or down.
-    if (o.hills && type !== "ferry" && type !== "river" && type !== "ride") {
+    if (o.hills && type !== "ferry" && type !== "floes" && type !== "river" && type !== "ride") {
       let ny = gy + [-2, -1, 0, 1, 2][Math.floor(R() * 5)];
       ny = Math.max(hHigh, Math.min(hLow, ny));
       if (ny !== gy) { ground.push([cur, x, gy]); cur = x + 1; gy = ny; bad.add(x); bad.add(x + 1); }
@@ -196,6 +203,15 @@ function genLevel(o) {
       for (let i = 3; i <= gap; i += gap > 7 ? 3 : 2) coin(x + i, 8 + (gy - 12) + Math.round(rise * (i - 2) / (gap - 1)));
       cur = x + gap + 2; fi++;
       gy += rise;
+    } else if (type === "floes") {
+      // A field of ice floes on icy water: 13 tiles wide, with three floes of 2 tiles that each drift one tile back and
+      // forth, out of step. However they lie, there are never more than 3 tiles of water between two of them.
+      if (gy < 12) { ground.push([cur, x, gy]); cur = x + 1; bad.add(x); bad.add(x + 1); gy = 12; }
+      ground.push([cur, x + 1, gy]);
+      for (let i = 0; i < 13; i++) bad.add(x + 2 + i);
+      bad.add(x + 1); bad.add(x + 15);
+      [2, 6, 10].forEach((dx, i) => { ents.push(["mover", x + dx, gy, { range: 1, n: 2, flip: i === 1, wait: 12 + i * 22 }]); coin(x + dx + 1, 9); });
+      cur = x + 15; floeFields++;
     } else if (type === "loft") {
       // a loft (a plank 6 rows up, too high to jump onto) with a ladder from the floor; one of the things may be up there
       const top = 6 + d;
@@ -326,6 +342,15 @@ function genLevel(o) {
   // moose (Småland): big friendly obstacles on flat ground; their back is a springboard
   (o.moose || []).forEach(f => { let c = free(w * f); for (let k = 0; k < 4 && [0, 1, 2].some(d => topAt[c + d] !== topAt[c]); k++) c = free(w * f + 3 * (k + 1)); ents.push(["moose", c, yAt(c)]); });
 
+  // geysers (Iceland): on flat ground, with room around them and coins high up in the air above them
+  (o.geysers || []).forEach(f => {
+    let c = free(w * f);
+    for (let k = 0; k < 6 && [-1, 0, 1].some(d => topAt[c + d] !== topAt[c] || bad.has(c + d)); k++) c = free(w * f + 3 * (k + 1));
+    room(c); bad.add(c);
+    ents.push(["geyser", c, yAt(c)]);
+    [6, 7, 8].forEach(dy => { if (yAt(c) - dy >= 1) coin(c, yAt(c) - dy); });
+  });
+
   // A counting lock: things to count are placed in exact numbers, and never as random decoration.
   const counted = o.code && o.code.kind === "count" ? o.code.count.map(c => c[0]) : [];
   const kinds = o.decoKinds.filter(k => !counted.includes(k));
@@ -395,7 +420,8 @@ const DECO_FOOT = {
   clogs: [-1, 1], column: [-1, 1], cow: [0, 1], dalahorse: [0, 1], deuche: [0, 3], dune: [-1, 2], fika: [0, 1], fire: [-1, 1], flamenco: [-1, 2], gablehouse: [-1, 1], gaudihouse: [-1, 2],
   gelatocart: [0, 1], glassshop: [-1, 2], gondola: [-1, 3], heather: [-1, 1], highlandhouse: [-1, 2], igloo: [-1, 2], kicksled: [-1, 1],
   kitchen: [-1, 4], larch: [-1, 1], lavender: [0, 1], lizard: [-1, 1], legoset: [-1, 3], lighthouse: [-1, 1], mas: [-1, 3], maypole: [0, 1], moosedeco: [0, 1],
-  muskox: [0, 1], palazzo: [-1, 2], parasol: [0, 2], pedalodeco: [-1, 2], polarbear: [0, 1], presents: [-1, 1], redhouse: [-1, 2], rifugio: [-1, 2], rorbu: [-1, 2],
+  muskox: [0, 1], basalt: [-1, 1], deckchair: [0, 1], funnel: [-1, 2], grasshouse: [-1, 2], greenhouse: [-1, 2], icechunk: [0, 1],
+  icehouse: [-1, 2], icehorse: [0, 1], lifeboat: [-1, 2], puffins: [0, 1], seal: [0, 1], sheep: [0, 1], sunvoyager: [-1, 2], whale: [-1, 2], palazzo: [-1, 2], parasol: [0, 2], pedalodeco: [-1, 2], polarbear: [0, 1], presents: [-1, 1], redhouse: [-1, 2], rifugio: [-1, 2], rorbu: [-1, 2],
   saab900: [0, 4], saab93: [0, 4], saab96: [0, 3], sauna: [-1, 3], scania: [0, 5], skis: [0, 1], sleigh: [-1, 2], sofa: [-1, 2], stalagmite: [-1, 1],
   stall: [-1, 3], stave: [-1, 3], stonehouse: [-1, 2], stove: [-1, 1], sunflowers: [0, 1], table: [-1, 4], tartan: [-1, 2], tent: [-1, 2],
   thatch: [-1, 3], tulips: [-1, 1], vespa: [0, 1], vines: [0, 2], volvo: [0, 4], walrus: [0, 1], waterfall: [-1, 1], windmill: [0, 1]
@@ -403,7 +429,7 @@ const DECO_FOOT = {
 /** The number of rows and the tile size (canvas.js has ROWS and TS, but that file loads after this one). */
 const ROWS_GEN = 15, TS_GEN = 32;
 /** The scenery animals that stand in the background (the same as BG_ANIMALS in world.js, which loads later). */
-const BG_KINDS = new Set(["moosedeco", "polarbear", "walrus", "muskox", "deer", "cow", "flamingo"]);
+const BG_KINDS = new Set(["moosedeco", "polarbear", "walrus", "muskox", "deer", "cow", "flamingo", "icehorse", "whale"]);
 
 const DAY22 = genLevel({
   seed: 2212, w: 280, ride: { kind: "railbike", len: 120 }, day: dayLabel(1), name: T("Forest & Old Railway", "Bos & oude spoorlijn"), theme: "bos",

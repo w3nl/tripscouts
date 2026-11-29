@@ -111,11 +111,21 @@ const REGIONS = [
     verdict: T("⭐⭐⭐⭐⭐ Gaudí, the sea and dinner at nine. Molt bé!", "⭐⭐⭐⭐⭐ Gaudí, de zee en avondeten om negen uur. Molt bé (heel goed)!"),
     finale: [T("Adéu, Catalonia! 🦎🚗", "Adéu, Catalonië! 🦎🚗"),
       T("Little bays between the rocks, a church that is still being built, a mosaic dragon at the top of the longest escalator, a choir on a sawn mountain, a pedal boat with a slide, a red rose for the flamenco dancer and a sailing boat from bay to bay. And far too many churros.",
-        "Baaitjes tussen de rotsen, een kerk die nog steeds gebouwd wordt, een mozaïekdraak boven aan de langste roltrap, een koor op een gezaagde berg, een waterfiets met een glijbaan, een rode roos voor de flamencodanseres en een zeilboot van baai naar baai. En veel te veel churros.")] }
-];
+        "Baaitjes tussen de rotsen, een kerk die nog steeds gebouwd wordt, een mozaïekdraak boven aan de langste roltrap, een koor op een gezaagde berg, een waterfiets met een glijbaan, een rode roos voor de flamencodanseres en een zeilboot van baai naar baai. En veel te veel churros.")] },
+  { id: "iceland", name: T("Iceland", "IJsland"), icon: "🐋", lon: -19, lat: 64.9, scene: "geysir", summer: true,
+    place: "MS Lundi", blurb: T("A summer cruise via the Faroe Islands to Iceland: whales, geysers, waterfalls, a volcano, ice floes and puffins.",
+      "Een zomercruise via de Faeröer naar IJsland: walvissen, geisers, watervallen, een vulkaan, ijsschotsen en papegaaiduikers."),
+    levels: typeof ICELAND_LEVELS !== "undefined" ? ICELAND_LEVELS : [],
+    week: regionWeek([["⛴️", "Faroe Islands", "Faeröer"], ["🐋", "At sea", "Op zee"], ["⛪", "Reykjavík", "Reykjavík"], ["♨️", "Geysers", "Geisers"],
+      ["🐴", "Waterfalls", "Watervallen"], ["🌋", "Volcano", "Vulkaan"], ["🧊", "Glacier lagoon", "Gletsjermeer"], ["🏠", "Home", "Naar huis"]]),
+    verdict: T("⭐⭐⭐⭐⭐ Geysers, whales and puffins. Twelve degrees counts as summer here!", "⭐⭐⭐⭐⭐ Geisers, walvissen en papegaaiduikers. Twaalf graden heet hier zomer!"),
+    finale: [T("Bless, Iceland! 🐋⛴️", "Bless, IJsland! 🐋⛴️"),
+      T("Sheep and grass roofs on the Faroes, whales from the deck, hot dogs in Reykjavík, a geyser that shot us into the sky, horses by the waterfalls, a glowing volcano, ice floes in the lagoon and puffins on the black beach.",
+        "Schapen en grasdaken op de Faeröer, walvissen vanaf het dek, hotdogs in Reykjavík, een geiser die ons de lucht in schoot, paarden bij de watervallen, een gloeiende vulkaan, ijsschotsen in het meer en papegaaiduikers op het zwarte strand.")] }
+].filter(r => r.levels.length); // a region whose script an older cached page did not load is left out, instead of stopping the game
 /** Places on the map that are not playable yet. */
 const SOON = [
-  { name: T("Iceland", "IJsland"), lon: -19, lat: 64.9 },
+  { name: T("Brittany", "Bretagne"), lon: -3.2, lat: 48.1 },
   { name: T("Tuscany", "Toscane"), lon: 11.1, lat: 43.4 },
   { name: T("Greece", "Griekenland"), lon: 22.0, lat: 39.6 }
 ];

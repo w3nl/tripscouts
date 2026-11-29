@@ -390,6 +390,25 @@ function drawEnemy(e, t) {
     g.fillStyle = "#e88a3a"; g.beginPath(); g.arc(11.5 + bob, -22, 1.2, 0, 7); g.fill();
     g.fillStyle = "#5a5a5a"; g.beginPath(); g.moveTo(14 + bob, -21); g.lineTo(18 + bob, -20); g.lineTo(14 + bob, -19); g.fill();
     g.fillStyle = "#c8a0a8"; g.fillRect(-6, -12, 7, 1.5); g.fillRect(-6, -9, 7, 1.5);
+  } else if (e.kind === "papegaaiduiker") {
+    // a puffin (Iceland, the Faroes): black back, white face and belly, orange feet and a big striped beak; it waddles
+    const ph = e.x * .5, sway = Math.sin(ph) * .12;
+    [[-3, 0], [3, Math.PI]].forEach(([x, o]) => walkLeg(x, -5, 5, 3, ph + o, .5, "#f2782a"));
+    g.rotate(sway); g.translate(0, stepBob(ph));
+    blob("#1d1d26", () => g.ellipse(-1, -13, 9, 11, 0, 0, 7));
+    blob("#f4f4f0", () => g.ellipse(2, -11, 6, 8, 0, 0, 7), false);
+    // a little wing, flapping now and then
+    const flap = Math.sin(frame / 4) * (Math.sin(frame / 50 + e.x) > .6 ? 5 : .8);
+    blob("#2a2a34", () => { g.moveTo(-6, -18); g.quadraticCurveTo(-14, -14 - flap, -12, -6); g.quadraticCurveTo(-7, -9, -6, -18); g.closePath(); });
+    // the head: black cap, white cheeks
+    blob("#1d1d26", () => g.arc(3, -26, 7, 0, 7));
+    blob("#f4f4f0", () => g.ellipse(5, -25, 4.5, 4.5, 0, 0, 7), false);
+    g.fillStyle = "#1d1d26"; g.beginPath(); g.arc(6, -26.5, 1.3, 0, 7); g.fill();
+    g.strokeStyle = "#e8423a"; g.lineWidth = .8; g.beginPath(); g.arc(6, -26.5, 2, 0, 7); g.stroke(); g.strokeStyle = OUT; g.lineWidth = 1.6;
+    // the beak: a tall triangle, grey-blue at the base, then yellow and red-orange
+    blob("#f2782a", () => { g.moveTo(9, -30); g.quadraticCurveTo(17, -27, 17, -23); g.lineTo(9, -21); g.closePath(); });
+    g.fillStyle = "#5a6a8a"; g.beginPath(); g.moveTo(9, -30); g.lineTo(11, -29.4); g.lineTo(11, -21.4); g.lineTo(9, -21); g.fill();
+    g.fillStyle = "#f5d23a"; g.fillRect(11.5, -28.6, 1.4, 7);
   } else if (e.kind === "bever") {
     // a beaver from the lake, with a flat tail and big orange teeth
     const ph = e.x * .4;
@@ -514,6 +533,16 @@ function drawItem(kind, cx, cy, t) {
     blob("#ffcf3f", () => { g.arc(-6, 0, 6, 0, 7); g.moveTo(-3.5, 0); g.arc(-6, 0, 2.5, 0, 7, true); });
     blob("#ffcf3f", () => { g.rect(-1, -2, 14, 4); g.rect(8, 1, 2.8, 5); g.rect(11.5, 1, 2.6, 3.5); });
     g.fillStyle = "#fff6c0"; g.fillRect(0, -1.4, 10, 1.2); g.beginPath(); g.arc(-8, -2.5, 1.2, 0, 7); g.fill();
+    g.restore();
+  } else if (kind === "skyr") {
+    // a pot of skyr (Icelandic yoghurt): a white pot, a blue lid with a tab, and SKYR on the label
+    g.save(); g.translate(cx, cy + 1); g.rotate(Math.sin(t / 300) * .08);
+    blob("#f6f6f2", () => { g.moveTo(-9, -8); g.lineTo(9, -8); g.lineTo(7, 10); g.lineTo(-7, 10); g.closePath(); });
+    g.fillStyle = "#3a6ad8"; g.fillRect(-8.2, -1, 16.2, 6.5);
+    g.fillStyle = "#fff"; g.font = "800 5.5px Fredoka, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("SKYR", -.2, 2.4);
+    blob("#2a4aa8", () => { g.ellipse(0, -9, 10.5, 3.2, 0, 0, 7); });
+    blob("#2a4aa8", () => { g.ellipse(11, -10.5, 3, 1.8, -.4, 0, 7); });
+    g.fillStyle = "rgba(255,255,255,.6)"; g.fillRect(-6.5, -6, 2, 4.5);
     g.restore();
   } else if (kind === "charger") {
     g.strokeStyle = "#f2f2f2"; g.lineWidth = 2.2; g.beginPath(); g.moveTo(cx, cy + 6); g.bezierCurveTo(cx, cy + 15, cx + 13, cy + 11, cx + 11, cy + 2); g.stroke();

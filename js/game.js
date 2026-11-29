@@ -26,7 +26,7 @@ function buildLevel(idx) {
   const others = CHARS.filter((_, i) => i !== save.char);
   let npcN = 0;
   const lv = { idx, d, w, grid, items: [], enemies: [], movers: [], npcs: [], signs: [], checks: [], exit: null, lantern: null,
-    switches: [], clues: [], bell: null, animal: null, timer: 0,
+    switches: [], clues: [], bell: null, animal: null, timer: 0, geysers: [],
     keys: 0, coins: 0, coinTotal: 0, hasQuest: false, questDone: !d.gate, gateOpen: !d.gate, codeOpen: !d.code,
     gateFade: d.gate ? 1 : 0, codeFade: d.code ? 1 : 0, need: d.keysNeeded ?? 3, respawn: null, time: 0, codeTries: 0 };
   for (const [type, x, y, extra] of d.ents) {
@@ -34,7 +34,7 @@ function buildLevel(idx) {
     if (type === "coin" || type === "key" || type === "heart" || type === "quest") {
       lv.items.push({ type, x: px, y: py, w: TS, h: TS, taken: false });
       if (type === "coin") lv.coinTotal++;
-    } else if (type === "enemy") lv.enemies.push({ kind: d.enemy, x: px, y: py + TS - 22, w: 30, h: 22, vx: { robot: -1.4, geit: -1.3, pinguin: -.8, gans: -1.2, meeuw: -1.5, krab: -1.3, marmot: -1.2, speelgoed: -.9, pakje: -1.1, poolvos: -1.5, lemming: -1.7, mygga: -1.3, wesp: -1.5, duif: -1.1, bever: -1 }[d.enemy] || -1, dead: 0 });
+    } else if (type === "enemy") lv.enemies.push({ kind: d.enemy, x: px, y: py + TS - 22, w: 30, h: 22, vx: { robot: -1.4, geit: -1.3, pinguin: -.8, gans: -1.2, meeuw: -1.5, krab: -1.3, marmot: -1.2, speelgoed: -.9, pakje: -1.1, poolvos: -1.5, lemming: -1.7, mygga: -1.3, wesp: -1.5, duif: -1.1, bever: -1, papegaaiduiker: -1.2 }[d.enemy] || -1, dead: 0 });
     else if (type === "npc") lv.npcs.push({ x: px + 5, y: py, who: others[(idx * 3 + npcN++) % others.length], ...extra, talked: false });
     else if (type === "sign") lv.signs.push({ x: px, y: py, lines: extra });
     else if (type === "check") lv.checks.push({ x: px, y: py, on: false });
@@ -50,8 +50,11 @@ function buildLevel(idx) {
     else if (type === "clue") lv.clues.push({ x: px, y: py, ...extra, heard: false, ring: 0 });
     // Something that carries you across a wide gap: an ice floe, a gondola or a boat. It goes back and forth, and waits a bit at each end.
     // A gondola can go up or down the mountain (rise: rows, negative is up): then it rides on a slanted cable.
-    else if (type === "mover") lv.movers.push({ x: px, y: py, w: extra.n * TS, x0: px, x1: px + extra.range * TS, y0: py, y1: py + (extra.rise || 0) * TS,
-      dir: 1, wait: 40, speed: d.moverSpeed || 1.1, dx: 0, dy: 0 });
+    // Ice floes in a field (Iceland) start out of step: one at the far end going back (flip), each waiting a different time.
+    else if (type === "mover") lv.movers.push({ x: px + (extra.flip ? extra.range * TS : 0), y: py, w: extra.n * TS, x0: px, x1: px + extra.range * TS, y0: py, y1: py + (extra.rise || 0) * TS,
+      dir: extra.flip ? -1 : 1, wait: extra.wait ?? 40, speed: d.moverSpeed || 1.1, dx: 0, dy: 0 });
+    // A geyser (Iceland): it erupts every few seconds, each one at its own moment
+    else if (type === "geyser") lv.geysers.push({ x: px, y: py + TS, off: Math.floor(hash(x * 3.1) * GEYSER.period), fired: false });
   }
   lv.pad = d.code ? { x: d.code.pad * TS, y: d.code.y2 * TS } : null;
   return lv;
@@ -213,6 +216,9 @@ function burst(x, y, color, n = 12) {
   for (let i = 0; i < n; i++) particles.push({ x, y, vx: (Math.random() - .5) * 5, vy: Math.random() * -5 - 1, life: 40 + Math.random() * 20, c: color, s: 2 + Math.random() * 3 });
 }
 
+/** Geysers (Iceland): every `period` steps one erupts for `len` steps, starting at `erupt`; it bubbles just before. */
+const GEYSER = { period: 260, erupt: 200, len: 60, warn: 120 };
+function geyserPhase(gs) { return (L.time + gs.off) % GEYSER.period; }
 function hurt(msg) {
   if (P.inv > 0) return;
   P.hearts--; P.inv = 90; P.vy = -7; P.vx = -P.face * 4; P.slide = 0; SFX.hurt(); gpRumble();
@@ -488,7 +494,9 @@ function step() {
   P.coyote = P.onGround ? 7 : P.coyote - 1;
   if (P.buffer > 0 && P.coyote > 0) { P.vy = -11.6; P.buffer = 0; P.coyote = 0; P.onGround = false; SFX.jump(); }
   P.buffer--;
-  if (!P.climb) { P.vy += (P.vy < 0 && !jumpHeld) ? 1.1 : .55; P.vy = Math.min(P.vy, 12); }
+  // (shot up by a geyser, you fly the whole way up, also without holding jump: P.boost)
+  if (P.boost > 0) P.boost--;
+  if (!P.climb) { P.vy += (P.vy < 0 && !jumpHeld && !P.boost) ? 1.1 : .55; P.vy = Math.min(P.vy, 12); }
 
   // movers (ice floes, gondolas, boats): move, and take along whoever stands on them
   for (const m of L.movers) {
@@ -575,8 +583,20 @@ function step() {
   if (P.inv > 0) P.inv--;
   P.anim += Math.abs(P.vx) * .09;
 
-  // pits
-  if (P.y > VIEW_H + 60) { P.inv = 0; hurt(T("Splash!", "Plons!")); respawn(); }
+  // geysers (Iceland): stand on one when it erupts and it shoots you up high
+  for (const gs of L.geysers || []) {
+    const ph = geyserPhase(gs);
+    if (ph < GEYSER.erupt || ph >= GEYSER.erupt + GEYSER.len) { gs.fired = false; continue; }
+    if (!gs.fired) { gs.fired = true; if (Math.abs(gs.x - P.x) < 12 * TS) SFX.geyser(); }
+    if (Math.abs(P.x + P.w / 2 - (gs.x + TS / 2)) < 20 && P.y + P.h >= gs.y - 6 && P.y + P.h <= gs.y + 2 && P.vy >= 0 && !P.ride) {
+      P.vy = -16; P.boost = 40; P.onGround = false; P.coyote = 0; P.slide = 0; P.mover = null;
+      pop(gs.x + 16, gs.y - 50, T("Whoosh!", "Woesj!"), "#e8fbff");
+      for (let i = 0; i < 14; i++) particles.push({ x: gs.x + 16 + (Math.random() - .5) * 24, y: gs.y - 4, vx: (Math.random() - .5) * 3, vy: -2 - Math.random() * 3, life: 30, c: "#e8fbff", s: 3 });
+    }
+  }
+
+  // pits (on the volcano: lava)
+  if (P.y > VIEW_H + 60) { P.inv = 0; hurt(L.d.lava ? T("Too hot!", "Veel te heet!") : T("Splash!", "Plons!")); respawn(); }
 
   // spikes
   // Landing on an animal that walks through the spikes: you touch the animal, not the spikes. Your feet sink a few
@@ -602,7 +622,7 @@ function step() {
     const cx = it.x + 16, cy = it.y + 16;
     if (it.type === "coin") { L.coins++; SFX.coin(); burst(cx, cy, "#ffd25e", 6); if (L.coins % 10 === 0) pop(cx, cy - 10, `${L.coins} ${L.d.coinName}!`, "#ffd25e"); }
     else if (it.type === "heart") { P.hearts = Math.min(3, P.hearts + 1); SFX.coin(); pop(cx, cy - 10, T("Chocolate! +1 ❤️", "Chocolade! +1 ❤️"), "#ffb0b0"); }
-    else if (it.type === "key") { L.keys++; SFX.key(); burst(cx, cy, "#fff3a0", 20); pop(cx, cy - 12, `${L.d.keyName} ${L.keys}/3`, "#fff3a0"); }
+    else if (it.type === "key") { L.keys++; SFX.key(); burst(cx, cy, "#fff3a0", 20); pop(cx, cy - 12, `${L.d.keyPop || L.d.keyName} ${L.keys}/3`, "#fff3a0"); }
     else if (it.type === "quest") { L.hasQuest = true; SFX.key(); burst(cx, cy, "#9fe8ff", 20); pop(cx, cy - 12, T(`Found the ${L.d.questName}!`, `${L.d.questName} gevonden!`), "#9fe8ff"); }
     updateHud();
   }
@@ -636,11 +656,11 @@ function step() {
       // Glijdend gaan beesten omver (je raakt zelf niets kwijt); stekels en ravijnen blijven gevaarlijk.
       if (P.slide) {
         e.dead = 1; SFX.stomp(); animalDefeat(e.kind); burst(e.x + 15, e.y + 10, "#ffffff", 14);
-        pop(e.x + 15, e.y - 10, { zwijn: T("Pfff!", "Pfff!"), robot: "Bzzt...", sneeuwpop: T("Poof!", "Plof!"), pinguin: T("Wrong pole!", "Verkeerde pool!"), geit: T("Meh!", "Mèèh!"), troll: T("Hmpf!", "Hmpf!"), gans: T("Honk!", "Gak!"), meeuw: T("My chips!", "Mijn patat!"), krab: T("Click clack!", "Knip knap!"), marmot: T("Eeek!", "Piep!"), speelgoed: T("Clank!", "Klonk!"), pakje: T("Return to sender!", "Retour afzender!"), poolvos: T("Yip!", "Kef!"), lemming: T("Squeak!", "Piep!"), mygga: T("Bzz... splat!", "Bzz... pats!"), wesp: T("Bzz... pop!", "Bzz... plop!"), duif: T("Coo... flap!", "Roekoe... fladder!"), bever: T("Slap!", "Klets!") }[e.kind], "#fff");
+        pop(e.x + 15, e.y - 10, { zwijn: T("Pfff!", "Pfff!"), robot: "Bzzt...", sneeuwpop: T("Poof!", "Plof!"), pinguin: T("Wrong pole!", "Verkeerde pool!"), geit: T("Meh!", "Mèèh!"), troll: T("Hmpf!", "Hmpf!"), gans: T("Honk!", "Gak!"), meeuw: T("My chips!", "Mijn patat!"), krab: T("Click clack!", "Knip knap!"), marmot: T("Eeek!", "Piep!"), speelgoed: T("Clank!", "Klonk!"), pakje: T("Return to sender!", "Retour afzender!"), poolvos: T("Yip!", "Kef!"), lemming: T("Squeak!", "Piep!"), mygga: T("Bzz... splat!", "Bzz... pats!"), wesp: T("Bzz... pop!", "Bzz... plop!"), duif: T("Coo... flap!", "Roekoe... fladder!"), bever: T("Slap!", "Klets!"), papegaaiduiker: T("Puff... flap!", "Poef... fladder!") }[e.kind], "#fff");
       } else if (P.vy > 0 && prevBottom <= e.y + 12) {
         e.dead = 1; P.vy = jumpHeld ? -11 : -8; SFX.stomp(); animalDefeat(e.kind); burst(e.x + 15, e.y + 10, "#ffffff", 14);
-        pop(e.x + 15, e.y - 10, { zwijn: T("Pfff!", "Pfff!"), robot: "Bzzt...", sneeuwpop: T("Poof!", "Plof!"), pinguin: T("Wrong pole!", "Verkeerde pool!"), geit: T("Meh!", "Mèèh!"), troll: T("Hmpf!", "Hmpf!"), gans: T("Honk!", "Gak!"), meeuw: T("My chips!", "Mijn patat!"), krab: T("Click clack!", "Knip knap!"), marmot: T("Eeek!", "Piep!"), speelgoed: T("Clank!", "Klonk!"), pakje: T("Return to sender!", "Retour afzender!"), poolvos: T("Yip!", "Kef!"), lemming: T("Squeak!", "Piep!"), mygga: T("Bzz... splat!", "Bzz... pats!"), wesp: T("Bzz... pop!", "Bzz... plop!"), duif: T("Coo... flap!", "Roekoe... fladder!"), bever: T("Slap!", "Klets!") }[e.kind], "#fff");
-      } else animalSound(e.kind), hurt({ zwijn: "Oink!", robot: T("Bleep!", "Bliep!"), sneeuwpop: "Brrr!", pinguin: T("Squawk!", "Kwaak!"), geit: T("Baa!", "Bèèh!"), troll: T("Grr!", "Grr!"), gans: T("Hiss!", "Sssss!"), meeuw: T("Squawk!", "Krijs!"), krab: T("Pinch!", "Knijp!"), marmot: T("Whistle!", "Fluit!"), speelgoed: T("Tick tick!", "Tik tik!"), pakje: T("Bump!", "Bonk!"), poolvos: T("Snap!", "Hap!"), lemming: T("Nibble!", "Knabbel!"), mygga: T("Itchy!", "Jeuk!"), wesp: T("Sting!", "Steek!"), duif: T("Peck!", "Pik!"), bever: T("Gnaw!", "Knaag!") }[e.kind]);
+        pop(e.x + 15, e.y - 10, { zwijn: T("Pfff!", "Pfff!"), robot: "Bzzt...", sneeuwpop: T("Poof!", "Plof!"), pinguin: T("Wrong pole!", "Verkeerde pool!"), geit: T("Meh!", "Mèèh!"), troll: T("Hmpf!", "Hmpf!"), gans: T("Honk!", "Gak!"), meeuw: T("My chips!", "Mijn patat!"), krab: T("Click clack!", "Knip knap!"), marmot: T("Eeek!", "Piep!"), speelgoed: T("Clank!", "Klonk!"), pakje: T("Return to sender!", "Retour afzender!"), poolvos: T("Yip!", "Kef!"), lemming: T("Squeak!", "Piep!"), mygga: T("Bzz... splat!", "Bzz... pats!"), wesp: T("Bzz... pop!", "Bzz... plop!"), duif: T("Coo... flap!", "Roekoe... fladder!"), bever: T("Slap!", "Klets!"), papegaaiduiker: T("Puff... flap!", "Poef... fladder!") }[e.kind], "#fff");
+      } else animalSound(e.kind), hurt({ zwijn: "Oink!", robot: T("Bleep!", "Bliep!"), sneeuwpop: "Brrr!", pinguin: T("Squawk!", "Kwaak!"), geit: T("Baa!", "Bèèh!"), troll: T("Grr!", "Grr!"), gans: T("Hiss!", "Sssss!"), meeuw: T("Squawk!", "Krijs!"), krab: T("Pinch!", "Knijp!"), marmot: T("Whistle!", "Fluit!"), speelgoed: T("Tick tick!", "Tik tik!"), pakje: T("Bump!", "Bonk!"), poolvos: T("Snap!", "Hap!"), lemming: T("Nibble!", "Knabbel!"), mygga: T("Itchy!", "Jeuk!"), wesp: T("Sting!", "Steek!"), duif: T("Peck!", "Pik!"), bever: T("Gnaw!", "Knaag!"), papegaaiduiker: T("Nip!", "Hap!") }[e.kind]);
     }
   }
   L.enemies = L.enemies.filter(e => e.dead < 30);

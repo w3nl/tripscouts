@@ -318,8 +318,16 @@ test('de privacypagina (voor Google Play) bestaat, staat op de site en zegt dat 
   // Google Play wants the policy to name the app as in the store listing: its name and its package name, in both languages
   await expect(page.locator('main')).toContainText('Which app this policy is for');
   await expect(page.locator('main')).toContainText('Voor welke app dit beleid geldt');
-  await expect(page.locator('main strong', { hasText: 'TripScouts' }).first()).toBeVisible();
-  expect(await page.locator('main code', { hasText: 'nl.w3nl.cabinweek' }).count()).toBe(2);
+  // in each language on its own: the English part (directly in main) and the Dutch part (section#nl), the exact package name once each
+  await expect(page.locator('main > ul code')).toHaveText(['nl.w3nl.cabinweek']);
+  await expect(page.locator('#nl ul code')).toHaveText(['nl.w3nl.cabinweek']);
+  await expect(page.locator('main > p strong', { hasText: /^TripScouts$/ })).toHaveCount(1);
+  await expect(page.locator('#nl p strong', { hasText: /^TripScouts$/ })).toHaveCount(1);
+  // and the developer and the support email, exactly as on Google Play, in each language
+  await expect(page.locator('main > p strong', { hasText: /^W3news$/ })).toHaveCount(1);
+  await expect(page.locator('#nl p strong', { hasText: /^W3news$/ })).toHaveCount(1);
+  await expect(page.locator('main > p a[href="mailto:tripscouts@w3news.org"]')).toHaveCount(1);
+  await expect(page.locator('#nl p a[href="mailto:tripscouts@w3news.org"]')).toHaveCount(1);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(overflow).toBe(false);
 });
@@ -350,4 +358,37 @@ test('een oudere generator (zonder SEA_RIDES) naast een nieuwere game.js en worl
     expect(await page.evaluate(() => frame)).toBeGreaterThan(0);
   }
   expect(errors).toEqual([]);
+});
+
+// These two serve a different file with page.route(): the service worker must not answer from its cache instead
+// (a request it handles never reaches page.route, and in CI it is often installed before the reload).
+test.describe('gemengde versies', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('een oudere pagina zonder region-iceland.js naast een nieuwere regions.js laat het spel niet vastlopen', async ({ page }) => {
+    // After an update a cached older index.html can load a newer regions.js, without the script of a new region:
+    // the trips that are there must still work (here region-iceland.js is not served, as if the old page never asked for it).
+    await page.route('**/js/region-iceland.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await seed(page, { region: 'veneto', unlocked: 8 });
+    expect(await page.evaluate(() => [REGION.id, REGIONS.some(r => r.id === 'iceland'), REGIONS.every(r => r.levels.length === 8)])).toEqual(['veneto', false, true]);
+    await startDay(page, 0);
+    await page.waitForTimeout(300);
+    expect(errors).toEqual([]);
+  });
+
+  test('een oudere game.js (zonder geisers) naast een nieuwere world.js laat het spel niet vastlopen', async ({ page }) => {
+    // An older game.js builds levels without L.geysers; the newer world.js must still draw them.
+    const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8').replace('geysers: [],', '').replace(/of L\.geysers\b[^)]*\)/g, 'of [])');
+    await page.route('**/js/game.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: src }));
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await seed(page, { unlocked: 8 });
+    await startDay(page, 0);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => L.geysers)).toBeUndefined();
+    const f = await page.evaluate(() => frame);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => frame)).toBeGreaterThan(f);
+    expect(errors).toEqual([]);
+  });
 });
