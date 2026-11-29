@@ -70,7 +70,7 @@ function genLevel(o) {
     // ladders: a loft too high to jump onto, with a ladder up (twice per level: before and after the gate)
     else if (o.ladders && lofts < 2 && x > w * (lofts ? .66 : .2)) type = "loft";
     else { const r = R(); type = r < .22 && o.pits ? "pit" : r < .3 && o.movers ? "ferry" : r < .45 ? "plat2" : r < .6 ? "steps" : r < .72 ? "tower" : "run"; }
-    const width = { pit: 8, plat2: 10, steps: 9, tower: 10, run: 11, ferry: 11, loft: 10, river: o.river ? o.river.len + 6 : 0, ride: o.ride ? o.ride.len + 12 : 0 }[type];
+    const width = { pit: 8, plat2: 10, steps: 9, tower: 10, run: 11, ferry: (o.ferryGap || 7) + 4, loft: 10, river: o.river ? o.river.len + 6 : 0, ride: o.ride ? o.ride.len + 12 : 0 }[type];
     if (x + width > limit || (gated && x <= gateX - 9 && x + width > gateX - 9)) { x += 3; continue; }
     // Hills: before a piece the ground may go up (at most 2 rows, so you can always jump it) or down.
     if (o.hills && type !== "ferry" && type !== "river" && type !== "ride") {
@@ -178,19 +178,22 @@ function genLevel(o) {
       bad.add(x + 1); bad.add(x + 2 + gw);
       cur = x + 2 + gw;
     } else if (type === "ferry") {
-      // a gap of 7 tiles: too wide to jump, so you ride across on an ice floe, a gondola or a boat
+      // a gap of 7 tiles (or ferryGap: the sailing boats of Catalonia sail four times as far): too wide to jump,
+      // so you ride across on an ice floe, a gondola or a boat
       // A boat or an ice floe floats on the water (row 12): on high ground the bank first steps down to the water.
       if (o.movers !== "gondola" && gy < 12) { ground.push([cur, x, gy]); cur = x + 1; bad.add(x); bad.add(x + 1); gy = 12; }
       // An escalator always goes up the hill: on high ground the path first steps down to the foot of the hill.
       if (o.moverLook === "escalator" && gy - hHigh < 2) { ground.push([cur, x, gy]); cur = x + 1; bad.add(x); bad.add(x + 1); gy = hLow; }
+      const gap = o.ferryGap || 7;
       ground.push([cur, x + 1, gy]);
-      for (let i = 0; i < 7; i++) bad.add(x + 2 + i);
-      bad.add(x + 1); bad.add(x + 9);
+      for (let i = 0; i < gap; i++) bad.add(x + 2 + i);
+      bad.add(x + 1); bad.add(x + gap + 2);
       let rise = 0;
       if (o.movers === "gondola") { const up = gy - hHigh, down = hLow - gy; rise = up >= 2 ? -Math.min(3, up) : down >= 2 ? Math.min(3, down) : 0; }
-      ents.push(["mover", x + 2, gy, { range: 5, n: 2, rise }]);
-      [3, 5, 7].forEach(i => coin(x + i, 8 + (gy - 12) + Math.round(rise * (i - 2) / 6)));
-      cur = x + 9; fi++;
+      ents.push(["mover", x + 2, gy, { range: gap - 2, n: 2, rise }]);
+      // coins in an arc over the crossing: three over a short one, one every three tiles over a long one
+      for (let i = 3; i <= gap; i += gap > 7 ? 3 : 2) coin(x + i, 8 + (gy - 12) + Math.round(rise * (i - 2) / (gap - 1)));
+      cur = x + gap + 2; fi++;
       gy += rise;
     } else if (type === "loft") {
       // a loft (a plank 6 rows up, too high to jump onto) with a ladder from the floor; one of the things may be up there

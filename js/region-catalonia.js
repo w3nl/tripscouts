@@ -153,8 +153,8 @@ const CATALONIA_LEVELS = [
     doneMsg: T("Three guitar strings, one red rose, a lot of stamping and the last croqueta. Olé!", "Drie gitaarsnaren, één rode roos, veel gestamp en de laatste kroket. Olé!")
   }),
   genLevel({ ...CAT,
-    seed: 12707, w: 230, day: dayLabel(6), name: T("Sailing the Costa Brava", "Zeilen langs de Costa Brava"), scene: "costa",
-    water: true, swim: true, movers: "boat", boatLook: "sailboat", islands: 3,
+    seed: 12707, w: 300, day: dayLabel(6), name: T("Sailing the Costa Brava", "Zeilen langs de Costa Brava"), scene: "costa",
+    water: true, swim: true, movers: "boat", boatLook: "sailboat", islands: 3, ferryGap: 28, moverSpeed: 1.8,
     sub: T("A day on a sailing boat, from bay to bay along the rocky coast. Jump on board, swim to the beach and collect three shells.",
       "Een dag op een zeilboot, van baai naar baai langs de rotskust. Spring aan boord, zwem naar het strand en verzamel drie schelpen."),
     keyType: "🐚", keyHud: "🐚", keyName: T("shells", "schelpen"),
