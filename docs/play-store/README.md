@@ -45,7 +45,7 @@ Every trip plays differently:
 • Catalonia in summer: the Sagrada Família and Gaudí's houses in Barcelona, the long escalators up to Park Güell, the monastery on Montserrat, pedal boats on the beach, a flamenco evening and sailing along the Costa Brava
 • Iceland in summer: a cruise via the green Faroe Islands, whales from the deck, a geyser that shoots you into the sky, a glowing volcano and ice floes in the glacier lagoon
 • Greece in summer: a white village with blue domes, the Acropolis, a race in Olympia, a basket up the rocks of Meteora and plates to smash in a Cretan taverna
-• Tuscany in summer: hold up the leaning tower of Pisa, gelato in Florence, a bike on the walls of Lucca, the Palio in Siena, a Vespa through the golden hills, warm pools in Saturnia and a last pizza
+• Tuscany in spring: hold up the leaning tower of Pisa, gelato in Florence, a bike on the walls of Lucca, a practice race for the Palio in Siena, a Vespa through green hills and poppies, warm pools in Saturnia and a last pizza
 
 • Play as one of the nine, or make your own hero: height, hair, coat, glasses, hat and scarf
 • Locks of every kind: codes, tunes, colours, arrows, words and clocks, with hints if you get stuck
@@ -97,7 +97,7 @@ Elke reis speelt anders:
 • Catalonië in de zomer: de Sagrada Família en de huizen van Gaudí in Barcelona, de lange roltrappen naar Park Güell, het klooster op Montserrat, waterfietsen op het strand, een flamenco-avond en zeilen langs de Costa Brava
 • IJsland in de zomer: een cruise via de groene Faeröer, walvissen vanaf het dek, een geiser die je de lucht in schiet, een gloeiende vulkaan en ijsschotsen in het gletsjermeer
 • Griekenland in de zomer: een wit dorpje met blauwe koepels, de Akropolis, een race in Olympia, in een mand de rotsen van Meteora op en borden kapotgooien in een Kretenzische taverna
-• Toscane in de zomer: de scheve toren van Pisa tegenhouden, gelato in Florence, fietsen op de muren van Lucca, de Palio in Siena, met de Vespa door de gouden heuvels, warme badjes in Saturnia en een laatste pizza
+• Toscane in het voorjaar: de scheve toren van Pisa tegenhouden, gelato in Florence, fietsen op de muren van Lucca, een oefenrace voor de Palio in Siena, met de Vespa door groene heuvels en klaprozen, warme badjes in Saturnia en een laatste pizza
 
 • Speel als een van de negen, of maak je eigen held: lengte, haar, jas, bril, muts en sjaal
 • Allerlei sloten: codes, melodietjes, kleuren, pijlen, woorden en klokken, met tips als je vastzit
@@ -134,7 +134,7 @@ When you replace the screenshots in Play Console, delete the old five first (Sto
 |---|---|---|
 | App icon | [`icons/icon-512.png`](../../icons/icon-512.png) | 512 × 512 |
 | Feature graphic | [`feature-graphic.png`](feature-graphic.png) | 1024 × 500 |
-| Phone screenshots (min. 2, max. 8) | `screenshot-1` to `screenshot-8`: the title screen (Iceland), the map of Europe, a geyser shooting you up in Iceland, the long escalator to Park Güell in Catalonia, a Vespa through the golden hills of Tuscany, the monks' basket up the rocks of Meteora in Greece, belly-sliding on Christmas Day, and making your own hero. When uploading, remove the old screenshots in Play Console first (the Netherlands, the North Pole and the Tirol cable car are gone) | 1920 × 1080 |
+| Phone screenshots (min. 2, max. 8) | `screenshot-1` to `screenshot-8`: the title screen (Iceland), the map of Europe, a geyser shooting you up in Iceland, the long escalator to Park Güell in Catalonia, a Vespa through the green spring hills of Tuscany, the monks' basket up the rocks of Meteora in Greece, belly-sliding on Christmas Day, and making your own hero. When uploading, remove the old screenshots in Play Console first (the Netherlands, the North Pole and the Tirol cable car are gone) | 1920 × 1080 |
 | Tablet screenshots (7" and 10", optional) | the same eight | 1920 × 1080 |
 | **Android TV:** banner | [`tv-banner.png`](tv-banner.png) | 1280 × 720 |
 | **Android TV:** screenshots (min. 1) | the same eight | 1920 × 1080 |

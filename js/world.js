@@ -575,6 +575,12 @@ function tuscanOlive(x, y, k) {
   g.fillStyle = "#8a9a6a"; g.beginPath(); g.ellipse(x, y - 18 * k, 16 * k, 10 * k, 0, 0, 7); g.fill();
   g.fillStyle = "#a4b284"; g.beginPath(); g.ellipse(x - 4 * k, y - 21 * k, 8 * k, 5 * k, 0, 0, 7); g.fill();
 }
+/** Tuscany in spring: a little fruit tree in blossom, white or pink. */
+function tuscanBlossom(x, y, col) {
+  g.fillStyle = "#6a5040"; g.fillRect(x - 2, y - 14, 4, 14);
+  g.fillStyle = col; g.beginPath(); g.arc(x - 7, y - 20, 9, 0, 7); g.arc(x + 6, y - 22, 10, 0, 7); g.arc(x, y - 29, 9, 0, 7); g.fill();
+  g.fillStyle = "rgba(220,120,150,.55)"; for (let i = 0; i < 6; i++) g.fillRect(x - 10 + i * 4, y - 30 + (i % 3) * 6, 2, 2);
+}
 /** Tuscany: an umbrella pine, a flat green crown on a long bare trunk. */
 function tuscanPine(x, y, h) {
   g.fillStyle = "#6a4a32"; g.fillRect(x - 2, y - h, 4, h);
@@ -1703,8 +1709,9 @@ function getSceneLayers(scene) {
     });
   }
   else if (scene === "chianti" || scene === "orcia") {
-    // The Chianti: soft green hills with rows of vines, stone farms with a cypress lane, and San Gimignano's towers far
-    // away. The Val d'Orcia: golden waves of wheat, a lonely farm on a hilltop, round hay bales and Pienza on a hill.
+    // In spring. The Chianti: soft green hills with rows of young vines, stone farms with a cypress lane, trees in
+    // blossom and San Gimignano's towers far away. The Val d'Orcia: green waves of young wheat full of red poppies, a
+    // lonely farm on a hilltop, round bales of the first hay and Pienza on a hill.
     const orc = scene === "orcia";
     out.far = layerCanvas(() => {
       fillRidge(262, [[22, 2, 1], [10, 5, 2]], orc ? "#a8b0b8" : "#93a8a0");
@@ -1715,10 +1722,11 @@ function getSceneLayers(scene) {
     });
     out.mid = layerCanvas(() => {
       const a = orc ? [[18, 2, 1], [9, 5, 2]] : [[16, 3, 1], [8, 7, 2]], base = 332;
-      fillRidge(base, a, orc ? "#d6b45a" : "#88a64a", orc ? "#ecd07c" : "#a6c060");
+      fillRidge(base, a, orc ? "#86b84a" : "#88a64a", orc ? "#a8d466" : "#a6c060");
       if (orc) {
-        // waves of wheat: lighter bands along the hills
-        g.fillStyle = "rgba(255,240,180,.35)"; for (let x = 0; x < LW; x += 4) for (let k = 1; k < 4; k++) g.fillRect(x, ridge(base, a, x) + k * 14 + Math.sin(x / 40 + k) * 3, 4, 2);
+        // waves of young wheat: lighter bands along the hills, and fields of red poppies
+        g.fillStyle = "rgba(230,250,180,.35)"; for (let x = 0; x < LW; x += 4) for (let k = 1; k < 4; k++) g.fillRect(x, ridge(base, a, x) + k * 14 + Math.sin(x / 40 + k) * 3, 4, 2);
+        g.fillStyle = "#d8342a"; for (let x = 0; x < LW; x += 160 + R() * 120) for (let i = 0; i < 40; i++) g.fillRect(x + R() * 90, ridge(base, a, x) + 8 + R() * 40, 2, 2);
       } else {
         // rows of vines along the slopes
         g.fillStyle = "#4e7a32"; for (let x = 0; x < LW; x += 7) for (let k = 1; k < 5; k++) { const y = ridge(base, a, x) + k * 11; if ((x / 7 + k * 3) % 9 < 6) g.fillRect(x, y, 5, 3); }
@@ -1729,15 +1737,16 @@ function getSceneLayers(scene) {
         tuscanHouse(x, y, w, 24, orc ? "#e2c89a" : "#d8b888", true);
         for (let i = 1; i < 7; i++) tuscanCypress(x - 8 - i * 11 + Math.sin(i * 1.3) * 6, ridge(base, a, x - 8 - i * 11) + 6 + i * 4, 26 - i);
       }
-      if (orc) for (let x = 40; x < LW; x += 50 + R() * 70) { const y = ridge(base, a, x) + 20 + R() * 16; g.fillStyle = "#c89a4a"; g.beginPath(); g.arc(x, y - 5, 5, 0, 7); g.fill(); g.fillStyle = "#a87a3a"; g.beginPath(); g.arc(x, y - 5, 2, 0, 7); g.fill(); }
+      if (orc) for (let x = 40; x < LW; x += 90 + R() * 110) { const y = ridge(base, a, x) + 20 + R() * 16; g.fillStyle = "#c8b25a"; g.beginPath(); g.arc(x, y - 5, 5, 0, 7); g.fill(); g.fillStyle = "#a87a3a"; g.beginPath(); g.arc(x, y - 5, 2, 0, 7); g.fill(); }
     });
     out.near = layerCanvas(() => {
       const a = [[10, 4, 2], [6, 9, 1]];
-      fillRidge(392, a, orc ? "#c8a85a" : "#78a048", orc ? "#e0c070" : "#94b860");
+      fillRidge(392, a, orc ? "#78a844" : "#78a048", orc ? "#94c45a" : "#94b860");
       for (let x = 0; x < LW; x += 70 + R() * 70) {
-        const y = ridge(392, a, x) + 3;
-        if (R() < .5) tuscanCypress(x, y, 40 + R() * 16);
-        else if (orc) { g.fillStyle = "#d8342a"; for (let i = 0; i < 5; i++) g.fillRect(x + i * 6, y - 4 - (i % 2) * 3, 3, 3); }
+        const y = ridge(392, a, x) + 3, r = R();
+        if (r < .4) tuscanCypress(x, y, 40 + R() * 16);
+        else if (orc) { g.fillStyle = "#d8342a"; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(x + i * 6, y - 4 - (i % 2) * 3, 2, 0, 7); g.fill(); } }
+        else if (r < .7) tuscanBlossom(x, y, R() < .5 ? "#f6d8e4" : "#fbf4f4");
         else tuscanOlive(x, y, 1);
       }
     });
@@ -1750,22 +1759,16 @@ function getSceneLayers(scene) {
       // the old city wall behind the square, with red roofs peeping over it
       g.fillStyle = "#c89a6a"; g.fillRect(0, base - 40, LW, 40);
       for (let x = 0; x < LW; x += 40) { g.fillStyle = "#b8865a"; g.fillRect(x, base - 46, 22, 6); }
-      for (const cx of [260, 1030]) {
-        // the Baptistery: a round building with a dome
-        const bx = cx - 380 < 0 ? cx + 520 : cx - 380;
+      // one cathedral and one Baptistery; the leaning tower is not here: there is only one, and it stands in the level
+      {
+        const cx = 820, bx = 380;
         g.fillStyle = "#f2eee4"; g.fillRect(bx - 50, base - 90, 100, 90); g.beginPath(); g.ellipse(bx, base - 90, 50, 42, 0, Math.PI, 0); g.fill();
         g.fillStyle = "#c8443a"; g.beginPath(); g.ellipse(bx, base - 120, 24, 14, 0, Math.PI, 0); g.fill();
         g.fillStyle = "#d8d2c4"; for (let i = 0; i < 7; i++) g.fillRect(bx - 44 + i * 14, base - 60, 5, 20);
-        // the cathedral: a long white church with grey stripes, arches on the front and a little dome
         g.fillStyle = "#f4f0e8"; g.fillRect(cx - 120, base - 80, 240, 80); g.beginPath(); g.moveTo(cx - 130, base - 80); g.lineTo(cx - 60, base - 120); g.lineTo(cx, base - 80); g.fill();
         g.fillStyle = "#c8c2b4"; for (let k = 0; k < 5; k++) g.fillRect(cx - 120, base - 76 + k * 15, 240, 2);
         g.fillStyle = "#b8b0a0"; for (let i = 0; i < 9; i++) g.fillRect(cx - 120 + i * 27 + 8, base - 40, 10, 40);
         g.fillStyle = "#c8443a"; g.beginPath(); g.ellipse(cx + 70, base - 80, 26, 22, 0, Math.PI, 0); g.fill();
-        // the leaning tower: eight floors of white arches, leaning to the right
-        g.save(); g.translate(cx + 220, base); g.rotate(.07);
-        g.fillStyle = "#f6f2ea"; g.fillRect(-20, -150, 40, 150); g.fillRect(-15, -164, 30, 14);
-        g.fillStyle = "#cfc8b8"; for (let k = 0; k < 8; k++) { g.fillRect(-20, -150 + k * 18, 40, 2); for (let i = 0; i < 4; i++) g.fillRect(-16 + i * 10, -146 + k * 18, 4, 12); }
-        g.restore();
       }
       fillRidge(base, a, "#5aa040", "#78b858");
     });
@@ -1782,7 +1785,8 @@ function getSceneLayers(scene) {
       const a = [[6, 3, 1], [4, 7, 2]], base = 336;
       fillRidge(base + 6, a, "#c8a070");
       for (let x = 0; x < LW; x += 20 + R() * 14) { const w = 22 + R() * 14, h = 20 + R() * 26, y = groundUnder(xx => ridge(base + 6, a, xx), x, w) + 4; tuscanHouse(x, y, w, h, ["#e8c890", "#e0b880", "#f0d8a8", "#d8a878"][Math.floor(R() * 4)]); }
-      for (const dx of [520, 1300]) {
+      // one Duomo, one bell tower and one Palazzo Vecchio (a layer is wider than the screen, so never two at once)
+      for (const dx of [820]) {
         const y = base - 30;
         // the Duomo: an octagonal drum and the great red dome with white ribs and a lantern on top
         g.fillStyle = "#f2ece0"; g.fillRect(dx - 90, y - 40, 180, 40); g.fillStyle = "#6a9a6a"; for (let i = 0; i < 8; i++) g.fillRect(dx - 86 + i * 22, y - 36, 3, 32);
@@ -1803,7 +1807,7 @@ function getSceneLayers(scene) {
       // the Arno, and the Ponte Vecchio with its little coloured shops
       g.fillStyle = "#6a8a6a"; g.fillRect(0, 380, LW, VIEW_H - 380);
       g.fillStyle = "rgba(255,255,255,.35)"; for (let x = 0; x < LW; x += 18) g.fillRect(x + R() * 10, 388 + R() * 30, 10, 1.5);
-      for (const bx of [200, 980]) {
+      for (const bx of [620]) {
         g.fillStyle = "#c8a070"; g.fillRect(bx, 350, 300, 22);
         for (let i = 0; i < 3; i++) { g.fillStyle = "#6a8a6a"; g.beginPath(); g.ellipse(bx + 50 + i * 100, 372, 38, 18, 0, Math.PI, 0); g.fill(); }
         g.fillStyle = "#c8a070"; for (let i = 0; i < 4; i++) g.fillRect(bx + i * 100 - 6, 372, 12, 30);
@@ -1823,7 +1827,7 @@ function getSceneLayers(scene) {
       const a = [[4, 3, 1], [3, 7, 2]], base = 330;
       fillRidge(base + 6, a, "#c09068");
       for (let x = 0; x < LW; x += 22 + R() * 14) { const w = 22 + R() * 14, h = 18 + R() * 22, y = groundUnder(xx => ridge(base + 6, a, xx), x, w) + 4; tuscanHouse(x, y, w, h, ["#e8c090", "#e0b07a", "#f0d0a0"][Math.floor(R() * 3)]); }
-      for (const tx of [380, 1120]) {
+      for (const tx of [560]) {
         // the Guinigi tower with its little wood of oaks on the roof
         const y = base - 10; g.fillStyle = "#a8603a"; g.fillRect(tx, y - 150, 30, 150); g.fillStyle = "#8a4a2a"; for (let k = 0; k < 6; k++) g.fillRect(tx + 10, y - 140 + k * 24, 8, 10);
         g.fillStyle = "#3e6a2e"; [[-6, -162, 14], [12, -170, 16], [30, -160, 13]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(tx + dx, y + dy, r, 0, 7); g.fill(); });
@@ -1846,7 +1850,7 @@ function getSceneLayers(scene) {
       const a = [[22, 3, 1], [8, 6, 2]], base = 330;
       fillRidge(base, a, "#a8683e");
       for (let x = 0; x < LW; x += 20 + R() * 14) { const w = 22 + R() * 12, h = 18 + R() * 26, y = groundUnder(xx => ridge(base, a, xx), x, w) + 4; tuscanHouse(x, y, w, h, ["#c07a4a", "#b86a3e", "#d08a58", "#a85e36"][Math.floor(R() * 4)]); }
-      for (const tx of [300, 1060]) {
+      for (const tx of [520]) {
         const y = groundUnder(xx => ridge(base, a, xx), tx - 10, 30);
         // the Torre del Mangia: very tall and thin, with a white stone crown
         g.fillStyle = "#a05a34"; g.fillRect(tx, y - 200, 18, 200); g.fillStyle = "#f0e8d8"; g.fillRect(tx - 4, y - 214, 26, 14); battlements(tx - 4, tx + 22, y - 214, 4);
@@ -1882,7 +1886,7 @@ function getSceneLayers(scene) {
           g.fillStyle = "#dcd0b4"; g.fillRect(x + 4, y + 6, 64, 2);
         }
       }
-      for (const mx of [240, 1000]) {
+      for (const mx of [620]) {
         // the old mill: a stone house with a red roof and a little waterfall beside it
         const y = ridge(base, a, mx) + 4; tuscanHouse(mx, y, 50, 30, "#c8b496", true);
         g.fillStyle = "rgba(220,245,250,.8)"; g.fillRect(mx + 54, y - 4, 8, 34);
@@ -2517,8 +2521,9 @@ function drawDeco(kind, x, theme, far) {
     for (const wx of [8, 70]) { g.fillStyle = "#3a6a3a"; g.fillRect(x0 + wx - 4, by - h + 10, 4, 14); g.fillRect(x0 + wx + 10, by - h + 10, 4, 14); g.fillStyle = "#2a2a30"; g.fillRect(x0 + wx, by - h + 10, 10, 14); }
     g.fillStyle = "#6a4a2a"; g.beginPath(); rp(x0 + 40, by - 30, 18, 30, 3); g.fill(); g.stroke();
     g.strokeStyle = "#8a6a4a"; g.lineWidth = 3; g.beginPath(); g.moveTo(x0 + w, by); g.lineTo(x0 + w, by - 36); g.moveTo(x0 + w + 30, by); g.lineTo(x0 + w + 30, by - 36); g.moveTo(x0 + w - 2, by - 36); g.lineTo(x0 + w + 32, by - 36); g.stroke(); g.strokeStyle = OUT; g.lineWidth = 2;
-    g.fillStyle = "#5a8a3a"; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(x0 + w + 2 + i * 7, by - 36 + (i % 2) * 2, 5, 0, 7); g.fill(); }
-    g.fillStyle = "#6a3a6a"; g.beginPath(); g.arc(x0 + w + 12, by - 30, 2.5, 0, 7); g.arc(x0 + w + 24, by - 31, 2.5, 0, 7); g.fill();
+    // wisteria in bloom over the pergola: young leaves and hanging purple flowers
+    g.fillStyle = "#6a9a3a"; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(x0 + w + 2 + i * 7, by - 36 + (i % 2) * 2, 5, 0, 7); g.fill(); }
+    for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? "#b090d8" : "#9070c0"; g.beginPath(); g.moveTo(x0 + w + 2 + i * 9, by - 34); g.lineTo(x0 + w + 8 + i * 9, by - 34); g.lineTo(x0 + w + 5 + i * 9, by - 22 - (i % 2) * 3); g.fill(); }
   } else if (kind === "well") {
     // an old stone well with a little roof and a bucket on a rope
     shadowAt(px + 16, by, 22);
@@ -3033,7 +3038,7 @@ function drawDeco(kind, x, theme, far) {
     });
     g.strokeStyle = OUT; g.lineWidth = 2;
   } else if (kind === "vines") {
-    // a row of grapevines on wires, with bunches of purple grapes
+    // a row of grapevines on wires, with bunches of purple grapes (in spring only young leaves)
     shadowAt(px + 46, by, 48);
     g.fillStyle = "#7a5a3a"; g.fillRect(px + 2, by - 46, 4, 46); g.fillRect(px + 86, by - 46, 4, 46);
     g.strokeStyle = "#8a8a80"; g.lineWidth = 1; [-40, -26].forEach(dy => { g.beginPath(); g.moveTo(px + 4, by + dy); g.lineTo(px + 88, by + dy); g.stroke(); });
@@ -3041,7 +3046,9 @@ function drawDeco(kind, x, theme, far) {
       const vx = px + 14 + i * 21;
       g.strokeStyle = "#5a3e24"; g.lineWidth = 3; g.beginPath(); g.moveTo(vx, by); g.quadraticCurveTo(vx - 3, by - 14, vx + 1, by - 26); g.stroke();
       [[-7, -36], [6, -34], [0, -44], [-4, -26], [8, -24]].forEach(([dx, dy], k) => { g.fillStyle = k % 2 ? "#5a8a32" : "#4a7a2a"; g.beginPath(); g.ellipse(vx + dx, by + dy, 7, 5, 0, 0, 7); g.fill(); });
-      g.fillStyle = "#5a2a6a"; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(vx - 2 + (k % 3) * 3 - (k > 2 ? -1.5 : 0), by - 22 + Math.floor(k / 3) * 3 + (k === 5 ? 3 : 0), 2, 0, 7); g.fill(); }
+      // (in spring the vines only have young leaves and tiny green flower buds: no grapes yet)
+      if (L && L.d && L.d.spring) { g.fillStyle = "#b8d070"; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(vx - 2 + k * 3, by - 22, 1.4, 0, 7); g.fill(); } }
+      else { g.fillStyle = "#5a2a6a"; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(vx - 2 + (k % 3) * 3 - (k > 2 ? -1.5 : 0), by - 22 + Math.floor(k / 3) * 3 + (k === 5 ? 3 : 0), 2, 0, 7); g.fill(); } }
     }
     g.strokeStyle = OUT; g.lineWidth = 2;
   } else if (kind === "barrel") {

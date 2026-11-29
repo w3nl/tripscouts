@@ -6,6 +6,8 @@
 - **Lucca's bike** gets its own sign (`ride.sign: "lucca"`: bikes for hire, instead of the white bike of the Hoge Veluwe).
 - **On a phone,** the Tuscany label touches Catalonia's on the map. No spot is free; see the compact-map note in `docs/ideas.md`.
 - **Saturnia's rubber ducks** are 🐤 (there is no rubber-duck emoji).
+- **Spring, not summer** (the owner's idea after the first build): green wheat with poppies, blossom, wisteria, vines without grapes, jackets on, birds instead of cicadas, "spring days" on the title. Lucca's Luminara (September) became the spring flower fair Verde Mura, the Palio (July) a practice race, and the sea on day 8 is too cold to swim.
+- **One leaning tower:** only in the level, never in the background, with the tourists right beside it. Other landmarks are drawn once per background layer.
 
 This is a plan for the fourteenth trip. It follows the checklist "Een regio toevoegen" in [blueprint.md](blueprint.md) §16 and the notes in [AGENTS.md](../AGENTS.md). When the region is built, this file can go: the solutions then live in `AGENTS.md`.
 

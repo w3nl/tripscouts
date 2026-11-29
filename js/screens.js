@@ -201,7 +201,7 @@ function buildTitle() {
   $("regionName").textContent = REGION.name;
   if (done === 0) {
     $("cdNum").textContent = LEVELS.length;
-    $("cdWord").textContent = REGION.summer ? T("summer days to scout", "zomerdagen om te verkennen") : T("winter days to scout", "winterdagen om te verkennen");
+    $("cdWord").textContent = REGION.spring ? T("spring days to scout", "lentedagen om te verkennen") : REGION.summer ? T("summer days to scout", "zomerdagen om te verkennen") : T("winter days to scout", "winterdagen om te verkennen");
     $("cdSub").textContent = REGION.blurb;
   } else if (done < LEVELS.length) {
     $("cdNum").textContent = `${done}/${LEVELS.length}`;

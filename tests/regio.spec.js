@@ -515,19 +515,25 @@ test('Greece: white villages and temples, a basket up the rocks of Meteora, and 
   expect(opa).toEqual(['Opa! 💥 1/3', 1]);
 });
 
-test('Tuscany: hill towns and cypresses, a Vespa through the Val d\'Orcia, warm pools and a last pizza', async ({ page }) => {
+test('Tuscany in spring: hill towns and cypresses, one leaning tower, a Vespa through the Val d\'Orcia, warm pools and a last pizza', async ({ page }) => {
   await seed(page, { unlocked: 8, region: 'tuscany' });
   const r = await page.evaluate(() => {
     const src = drawDeco.toString();
     const missing = [...new Set(LEVELS.flatMap(l => l.deco.map(d => d[0])))].filter(k => !src.includes(`kind === "${k}"`));
     const signs = i => LEVELS[i].ents.filter(e => e[0] === 'sign').flatMap(e => e[3]).join(' ');
-    return { summer: LEVELS.every(l => l.summer && !l.cool), themes: [...new Set(LEVELS.map(l => l.theme))], tiles: LEVELS.map(l => l.tiles || ''), missing,
+    return { spring: LEVELS.every(l => l.spring && l.summer && l.cool), themes: [...new Set(LEVELS.map(l => l.theme))], tiles: LEVELS.map(l => l.tiles || ''), missing,
+      towers: LEVELS[1].deco.filter(d => d[0] === 'pisatower').length, poses: LEVELS[1].deco.filter(d => d[0] === 'pisapose').map(d => d[1]), towerAt: (LEVELS[1].deco.find(d => d[0] === 'pisatower') || [])[1],
       shown: LEVELS.map(l => sceneOf(l)), fallback: [...new Set(LEVELS.map(l => l.scene))],
       counted: ['fiat500', 'vespa', 'deckchair'].map(k => LEVELS[6].deco.filter(d => d[0] === k).length), answer: LEVELS[6].code.answer,
       vespa: LEVELS[5].ride, lucca: LEVELS[3].ride, luccaSign: signs(3), vespaSign: signs(5), tower: LEVELS[1].deco.some(d => d[0] === 'pisatower') };
   });
-  expect(r.summer).toBe(true);
+  // spring: no snow, the world of summer, but everyone keeps a jacket on
+  expect(r.spring).toBe(true);
   expect(r.themes).not.toContain('stad'); expect(r.themes).not.toContain('sneeuw');
+  // there is one leaning tower: once in the level (not in the background), with the tourists holding it up right beside it
+  expect(r.towers).toBe(1);
+  expect(r.poses.length).toBeGreaterThan(0);
+  expect(r.poses.every(x => Math.abs(x - r.towerAt) < 14)).toBe(true);
   // the new looks are only beside what older versions know: travertine as tiles, the Tuscan scenes as backdrop
   expect(r.themes).not.toContain('travertino'); expect(r.tiles[6]).toBe('travertino');
   expect(r.shown).toEqual(['chianti', 'pisa', 'firenze', 'lucca', 'siena', 'orcia', 'saturnia', 'maremma']);
@@ -570,7 +576,7 @@ test('Tuscany: hill towns and cypresses, a Vespa through the Val d\'Orcia, warm 
   expect(pop).toBe('Mamma mia! 🍕 1/3');
 });
 
-test('a summer region says "summer days" on the title screen', async ({ page }) => {
+test('a summer or spring region says so on the title screen', async ({ page }) => {
   await seed(page, { region: 'dalmatia' });
   await expect(page.locator('#cdWord')).toHaveText('summer days to scout');
   await seed(page, { region: 'scotland' });
@@ -584,7 +590,9 @@ test('a summer region says "summer days" on the title screen', async ({ page }) 
   await seed(page, { region: 'greece' });
   await expect(page.locator('#cdWord')).toHaveText('summer days to scout');
   await seed(page, { region: 'tuscany' });
-  await expect(page.locator('#cdWord')).toHaveText('summer days to scout');
+  await expect(page.locator('#cdWord')).toHaveText('spring days to scout');
+  await seed(page, { region: 'tuscany', lang: 'nl' });
+  await expect(page.locator('#cdWord')).toHaveText('lentedagen om te verkennen');
   await seed(page);
   await expect(page.locator('#cdWord')).toHaveText('winter days to scout');
 });
