@@ -19,7 +19,7 @@ Catalonia is built now: see `js/region-catalonia.js` and AGENTS.md.
 Some already exist; the others are ideas rather than plans or promises.
 
 - **Ardennes:** a rail bike on the old railway: the bike stays on the rails while you jump over low ribbons and duck under branches. Built on day 2.
-- **North Pole:** a reindeer sledge through the snow, jumping over ice blocks.
+- **Lapland:** a reindeer sledge through the snow, jumping over ice blocks.
 - **Tirol:** skiing and a toboggan run. Built on days 2 and 5.
 - **Norway:** a kicksled on the way to the shop. Built on day 2.
 - **Netherlands:** skating in Giethoorn and a white bike on the Hoge Veluwe. Built on days 5 and 6.

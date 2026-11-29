@@ -33,7 +33,7 @@ Walk, jump, slide and swim your way through every day. Find the three lost thing
 
 Every trip plays differently:
 • The Ardennes: a Christmas week in a cabin in the woods, a birthday with Lego and a Saab with a Christmas tree on the roof
-• The North Pole: ice floes, slippery ice, Santa's workshop and a dark night lit only by lanterns and the northern lights
+• Lapland: Santa's village on the Arctic Circle, ice floes, slippery ice, Santa's workshop and a dark night lit only by lanterns and the northern lights
 • Tirol: climb the mountain, ride the cable car, ski school and the toboggan run
 • Norway: cliffs by the fjord, huskies, a kicksled, the stave church and a troll forest by torchlight
 • The Netherlands: windmills, dikes and a headwind, canal boats in Amsterdam, Gouda by candlelight and skating in Giethoorn
@@ -82,7 +82,7 @@ Loop, spring, glij en zwem je een weg door elke dag. Vind de drie verdwenen ding
 
 Elke reis speelt anders:
 • De Ardennen: een kerstweek in een huisje in het bos, een verjaardag met Lego en een Saab met een kerstboom op het dak
-• De Noordpool: ijsschotsen, glad ijs, de werkplaats van de Kerstman en een donkere nacht met alleen lantaarns en het noorderlicht
+• Lapland: het dorp van de Kerstman op de poolcirkel, ijsschotsen, glad ijs, de werkplaats van de Kerstman en een donkere nacht met alleen lantaarns en het noorderlicht
 • Tirol: de berg op, met de kabelbaan, naar skiles en de rodelbaan
 • Noorwegen: kliffen bij het fjord, husky's, een schopslee, de staafkerk en een trollenbos bij zaklamplicht
 • Nederland: molens, dijken en tegenwind, rondvaartboten in Amsterdam, Gouda bij kaarslicht en schaatsen in Giethoorn
