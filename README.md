@@ -61,7 +61,7 @@ Choose a trip on the **map of Europe** (🗺️ on the title screen). Every trip
 | 🦎 **Catalonia** (summer!) | Camping Cala Brisa near the fictional village of Roca Blava, on the Costa Brava, Spain | arrival in a little bay, Barcelona and the Sagrada Família, Park Güell up the long outdoor escalators, the monastery on Montserrat by cable car, pedal boats on the beach, a flamenco evening and sailing from bay to bay |
 | 🐋 **Iceland** (summer!) | on board the fictional cruise ship MS Lundi | the green Faroe Islands, a day at sea with whales, Reykjavík, geysers that shoot you into the air, waterfalls and Icelandic horses, a volcano with rivers of lava, the glacier lagoon (jump from ice floe to ice floe), the black beach with puffins and home by ship |
 
-Coming later: Tuscany and Greece (ideas in [docs/ideas.md](docs/ideas.md)).
+Coming later: Brittany, Tuscany and Greece (ideas in [docs/ideas.md](docs/ideas.md)).
 
 ## Contributing
 

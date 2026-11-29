@@ -125,6 +125,7 @@ const REGIONS = [
 ].filter(r => r.levels.length); // a region whose script an older cached page did not load is left out, instead of stopping the game
 /** Places on the map that are not playable yet. */
 const SOON = [
+  { name: T("Brittany", "Bretagne"), lon: -3.2, lat: 48.1 },
   { name: T("Tuscany", "Toscane"), lon: 11.1, lat: 43.4 },
   { name: T("Greece", "Griekenland"), lon: 22.0, lat: 39.6 }
 ];

@@ -11,6 +11,7 @@ test('the map shows the regions; choosing one switches the days, and the choice 
   await expect(page.locator('#mapBox .pin')).toHaveCount(12);
   await expect(page.locator('#mapBox .pin.here')).toHaveAttribute('data-region', 'ardennes');
   await expect(page.locator('#mapSoon')).toContainText('Tuscany');
+  await expect(page.locator('#mapSoon')).toContainText('Brittany');
   await expect(page.locator('#mapSoon')).toContainText('Greece');
   await expect(page.locator('#mapSoon')).not.toContainText('Scotland'); // Scotland is playable now
   await expect(page.locator('#mapSoon')).not.toContainText('Ardèche'); // and the Ardèche too
@@ -18,7 +19,7 @@ test('the map shows the regions; choosing one switches the days, and the choice 
   await expect(page.locator('#mapSoon')).not.toContainText('Catalonia'); // and Catalonia
   await expect(page.locator('#mapSoon')).not.toContainText('Iceland'); // and Iceland
   await expect(page.locator('#mapSoon')).not.toContainText('Småland'); // Småland is playable now
-  await expect(page.locator('#mapBox .soon-dot')).toHaveCount(2);
+  await expect(page.locator('#mapBox .soon-dot')).toHaveCount(3);
   await page.locator('#mapBox .pin[data-region="tirol"]').click();
   await expect(page.locator('#title')).toBeVisible();
   await expect(page.locator('#regionName')).toHaveText('Tirol');

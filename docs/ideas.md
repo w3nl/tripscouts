@@ -36,5 +36,6 @@ Some already exist; the others are ideas rather than plans or promises.
 Short notes to start from; add ideas here when they come up.
 
 - **Iceland in winter** (a second trip, maybe): the northern lights, ice caves and hot springs to swim in while it snows.
+- **Brittany:** lighthouses on rocks, the tide (a path across the mudflats that floods when the tide comes in: a timer, but with water), Mont-Saint-Michel, crêpes and galettes, the standing stones of Carnac, the pink granite coast, a fishing harbour with boats, Breton stripes. Summer. On a phone the map is already full around northern France: the label would cover the Ardennes and the Ardèche (measured at 412×839, 740×360 and 960×540; only 1280×800 has room). So before building it, make the map compact on small screens: only the round pins with their icons, and the name in the text panel beside the map when a pin has focus (as it already is).
 - **Tuscany:** cypress lanes, vineyards, hill towns, olive groves; summer or autumn.
 - **Greece:** white houses with blue doors, islands, olive trees, ancient temples; summer.

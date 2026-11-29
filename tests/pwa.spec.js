@@ -323,6 +323,11 @@ test('de privacypagina (voor Google Play) bestaat, staat op de site en zegt dat 
   await expect(page.locator('#nl ul code')).toHaveText(['nl.w3nl.cabinweek']);
   await expect(page.locator('main > p strong', { hasText: /^TripScouts$/ })).toHaveCount(1);
   await expect(page.locator('#nl p strong', { hasText: /^TripScouts$/ })).toHaveCount(1);
+  // and the developer and the support email, exactly as on Google Play, in each language
+  await expect(page.locator('main > p strong', { hasText: /^W3news$/ })).toHaveCount(1);
+  await expect(page.locator('#nl p strong', { hasText: /^W3news$/ })).toHaveCount(1);
+  await expect(page.locator('main > p a[href="mailto:tripscouts@w3news.org"]')).toHaveCount(1);
+  await expect(page.locator('#nl p a[href="mailto:tripscouts@w3news.org"]')).toHaveCount(1);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(overflow).toBe(false);
 });
