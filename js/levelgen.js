@@ -25,6 +25,8 @@ const RIDE_SIGNS = {
   pedalo: [T("Pedal boats for hire! Pedal with ← and →: it takes a moment to get going, and the boat glides on.", "Waterfietsen te huur! Trap met ← en →: op gang komen duurt even, en de waterfiets glijdt door."),
     T("Jump over the buoys: the whole pedal boat hops. Bump into a rock and you fall in: splash, a heart less, back to the last flag!", "Spring over de boeien: de hele waterfiets wipt mee. Bots je tegen een rots, dan val je in het water: plons, een hartje minder, terug naar de laatste vlag!"),
     T("Pedalling at sea: a bike that can't get a flat tyre.", "Fietsen op zee: een fiets die nooit een lekke band krijgt.")],
+  vespa: [T("A Vespa! Ride with ← and →: it goes faster than a bike, and it takes a moment to stop.", "Een Vespa! Rijd met ← en →: hij gaat harder dan een fiets, en stoppen duurt even."),
+    T("Jump over the hay bales. Helmet on, and say ciao to every cypress.", "Spring over de hooibalen. Helm op, en zeg ciao tegen elke cipres.")],
   railbike: [T("A rail bike! Pedal with ← and →. The bike stays on the rails.", "Een spoorfiets! Trap met ← en →. De fiets blijft op de rails."),
     T("Jump over the low ribbons; hold ↓, 💬 or X/B on a controller to duck under branches.", "Spring over de lage linten; houd ↓, 💬 of X/B op een controller vast om onder takken te bukken."),
     T("Some branches are high enough for a small rider to pass without ducking.", "Onder sommige takken passen kleine rijders zonder te bukken."),
@@ -114,7 +116,8 @@ function genLevel(o) {
       riverDone = true;
     } else if (type === "ride") {
       // Down a slope (skis, a sledge): first up to row 9, at most 2 rows a step, then down a row three times to 12.
-      const kind = o.ride.kind, len = o.ride.len, down = kind === "ski" || kind === "sled";
+      // look: "vespa" rides like a bike for older cached files (kind "bike"), but gets hay bales and rocks, no branches
+      const kind = o.ride.kind, look = o.ride.look, len = o.ride.len, down = kind === "ski" || kind === "sled";
       let sx = x;
       if (down) while (gy > 9) { ground.push([cur, sx, gy]); cur = sx + 1; bad.add(sx); bad.add(sx + 1); gy = Math.max(9, gy - 2); sx += 2; }
       const x0 = sx + 3, x1 = x0 + len - 1, drops = down ? 12 - gy : 0, top = gy;
@@ -137,7 +140,7 @@ function genLevel(o) {
             hazards.push({ x: x0 + i, kind: "branch", clearance: choice < .5 ? 55 : 58, canopy: choice < .25 || choice >= .75 });
           }
         }
-      } else if (kind === "bike") {
+      } else if (kind === "bike" && !look) {
         let bag = [];
         for (let i = 9; i < len - 8; i += 12 + Math.floor(R() * 8)) {
           if (!bag.length) {
@@ -175,7 +178,7 @@ function genLevel(o) {
         const mid = Math.floor(len / 2) + 4;
         slots.push([x0 + mid, rowAt(mid) - 3, "river"]);
       }
-      ride = { kind, x0, x1, ...(["railbike", "bike"].includes(kind) ? { hazards, row: top } : {}) };
+      ride = { kind, x0, x1, ...(["railbike", "bike"].includes(kind) ? { hazards, row: top } : {}), ...(look ? { look } : {}) };
       gy = rowAt(len - 1); cur = x1 + 1; bad.add(x1 + 1); bad.add(x1 + 2);
       rideDone = true;
       x = x1 + 3; continue;
@@ -302,7 +305,7 @@ function genLevel(o) {
   } else if (ride) {
     // a ride gets a sign at the start that says how it works, and a flag where you get off again
     const c = free(ride.x0 - 6, 3, ride.x0 - 2);
-    const lines = ["railbike", "husky", ...SEA_RIDES].includes(ride.kind) ? RIDE_SIGNS[ride.kind] : [...RIDE_SIGNS[ride.kind],
+    const lines = ["railbike", "husky", ...SEA_RIDES].includes(ride.kind) ? RIDE_SIGNS[ride.kind] : [...RIDE_SIGNS[ride.look || ride.kind],
       T("Small bumps stop you. Hit a tall rock and you fall: back to the last flag!", "Kleine hindernissen stoppen je. Raak je een hoge rots, dan val je: terug naar de laatste vlag!")];
     ents.push(["sign", c, yAt(c), lines]);
     if (["railbike", "bike", "husky", ...SEA_RIDES].includes(ride.kind)) {

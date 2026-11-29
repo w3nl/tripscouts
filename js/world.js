@@ -3494,6 +3494,7 @@ const FLAGS = {
   ardennes: [3, (i, r) => ["#1d1d1d", "#fdda24", "#ef3340"][fl(i / 4)]],
   ardeche: [3, (i, r) => ["#002395", "#ffffff", "#ed2939"][fl(i / 4)]],
   veneto: [3, (i, r) => ["#009246", "#ffffff", "#ce2b37"][fl(i / 4)]],
+  tuscany: [3, (i, r) => ["#009246", "#ffffff", "#ce2b37"][fl(i / 4)]],
   // the Senyera of Catalonia: four red stripes on yellow
   catalonia: [9, (i, r) => r % 2 ? "#da121a" : "#fcdd09"],
   // Greece: nine blue and white stripes, and a white cross on blue in the corner

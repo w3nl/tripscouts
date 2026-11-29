@@ -132,11 +132,21 @@ const REGIONS = [
     finale: [T("Antío, Greece! 🏛️🚗", "Antío, Griekenland! 🏛️🚗"),
       T("A kitten in a white village, owls on old coins, a race in Olympia, an oracle who saw tzatziki, a basket up the rocks of Meteora, a donkey on a black beach, a wooden horse we didn't open and plates smashed for luck. Opa!",
         "Een katje in een wit dorpje, uilen op oude munten, een race in Olympia, een orakel dat tzatziki zag, in een mand de rotsen van Meteora op, een ezeltje op een zwart strand, een houten paard dat we niet openmaakten en borden kapot voor geluk. Opa!")] }
+,
+  { id: "tuscany", name: T("Tuscany", "Toscane"), icon: "🍕", lon: 11.1, lat: 43.4, scene: "chianti", summer: true,
+    place: "Collebello", blurb: T("A summer week on a farm in the Chianti hills: the leaning tower of Pisa, Florence, the walls of Lucca, the Palio of Siena, a Vespa, hot springs and pizza.",
+      "Een zomerweek op een boerderij in de heuvels van de Chianti: de scheve toren van Pisa, Florence, de muren van Lucca, de Palio van Siena, een Vespa, warme bronnen en pizza."),
+    levels: typeof TUSCANY_LEVELS !== "undefined" ? TUSCANY_LEVELS : [],
+    week: regionWeek([["🌳", "Le Lucciole", "Le Lucciole"], ["🗼", "Pisa", "Pisa"], ["🎨", "Florence", "Florence"], ["🚲", "Lucca", "Lucca"],
+      ["🏇", "Siena", "Siena"], ["🛵", "Val d'Orcia", "Val d'Orcia"], ["♨️", "Saturnia", "Saturnia"], ["🍕", "Pizza", "Pizza"]]),
+    verdict: T("⭐⭐⭐⭐⭐ Pizza four times, gelato eleven times, and leaning like the tower in every photo!", "⭐⭐⭐⭐⭐ Vier keer pizza, elf keer gelato, en op elke foto scheef als de toren!"),
+    finale: [T("Arrivederci, Toscana! 🍕🚗", "Arrivederci, Toscana! 🍕🚗"),
+      T("A truffle dog in the vineyards, a tower we held up, a gelato for a painter in Florence, candles on the walls of Lucca, the Palio in Siena, a Vespa through the golden hills, warm pools in Saturnia and a last pizza by the sea. Grazie mille!",
+        "Een truffelhond tussen de wijnranken, een toren die we tegenhielden, een gelato voor een schilder in Florence, kaarsjes op de muren van Lucca, de Palio in Siena, een Vespa door de gouden heuvels, warme badjes in Saturnia en een laatste pizza aan zee. Grazie mille!")] }
 ].filter(r => r.levels.length); // a region whose script an older cached page did not load is left out, instead of stopping the game
 /** Places on the map that are not playable yet. */
 const SOON = [
-  { name: T("Brittany", "Bretagne"), lon: -3.2, lat: 48.1 },
-  { name: T("Tuscany", "Toscane"), lon: 11.1, lat: 43.4 }
+  { name: T("Brittany", "Bretagne"), lon: -3.2, lat: 48.1 }
 ];
 let REGION = REGIONS[0];
 /** Progress of a region: the Ardennes keep the top-level unlocked/best (old saves keep working), the others save.regions[id]. */
