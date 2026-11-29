@@ -156,8 +156,12 @@ const REGIONS = [
         "Een zeehondje terug in zee, een race tegen het getij naar Mont-Saint-Michel, boter voor de crêpebakker, duizenden stenen die niemand kan verklaren, roze rotsen, een vuurtoren in de storm, de stadsmuren van Saint-Malo en een lange ketting dansers op de fest-noz.")] }
 ].filter(r => r.levels.length); // a region whose script an older cached page did not load is left out, instead of stopping the game
 /** Places on the map that are not playable yet. */
-const SOON = [ // every trip is built now (Brittany was the last grey dot)
-
+const SOON = [ // ideas for later (docs/ideas.md); built one by one, only when the owner asks
+  { name: T("Slovenia", "Slovenië"), lon: 14.1, lat: 46.4 },
+  { name: T("Czechia", "Tsjechië"), lon: 14.6, lat: 49.8 },
+  { name: T("Black Forest", "Zwarte Woud"), lon: 8.1, lat: 48.0 },
+  { name: T("Switzerland", "Zwitserland"), lon: 8.2, lat: 46.7 },
+  { name: T("Denmark", "Denemarken"), lon: 9.6, lat: 55.9 }
 ];
 let REGION = REGIONS[0];
 /** Progress of a region: the Ardennes keep the top-level unlocked/best (old saves keep working), the others save.regions[id]. */

@@ -18,9 +18,10 @@ test('the map shows the regions; choosing one switches the days, and the choice 
   await expect(page.locator('#mapSoon')).not.toContainText('Greece'); // and Greece
   await expect(page.locator('#mapSoon')).not.toContainText('Tuscany'); // and Tuscany
   await expect(page.locator('#mapSoon')).not.toContainText('Småland'); // Småland is playable now
-  // every trip is built now: no grey dots, and no "coming later"
-  await expect(page.locator('#mapBox .soon-dot')).toHaveCount(0);
-  await expect(page.locator('#mapSoon')).toBeHidden();
+  // the ideas for later: grey dots and a line "coming later" (Brittany is built now)
+  await expect(page.locator('#mapBox .soon-dot')).toHaveCount(5);
+  await expect(page.locator('#mapSoon')).toHaveText('Coming later: Slovenia, Czechia, Black Forest, Switzerland, Denmark.');
+  await expect(page.locator('#mapSoon')).not.toContainText('Brittany');
   await page.locator('#mapBox .pin[data-region="tirol"]').click();
   await expect(page.locator('#title')).toBeVisible();
   await expect(page.locator('#regionName')).toHaveText('Tirol');

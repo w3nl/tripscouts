@@ -1,5 +1,12 @@
 # Plan: Brittany (trip 15)
 
+**Status: built** (PR #74). What turned out differently while building:
+- **The tide twice:** on day 2 (Mont-Saint-Michel) and on day 7, where you walk to Fort National at Saint-Malo at low tide (the owner's idea), instead of the ferry.
+- **No bell on the tide day:** day 2 has no gate, because the tide is the challenge there. The bell gate moved to the pink granite coast (day 5).
+- **Boardwalks:** the places to wait for the tide are wooden boardwalks (planks), not sandbanks, and the texts say so.
+- **New decorations:** `menhirs` (a row of standing stones), `dolmen`, `pinkrock`, `breizhhouse`, `lobsterpots`, `creperie`, `ciderpress` and `appletree`; the lighthouse is the existing one.
+- **The compact map** came first, in its own commit. After Brittany, the owner added five new grey dots: Slovenia, Czechia, the Black Forest, Switzerland and Denmark (ideas in `docs/ideas.md`).
+
 This is a plan for the fifteenth trip. It follows the checklist "Een regio toevoegen" in [blueprint.md](blueprint.md) §16 and the notes in [AGENTS.md](../AGENTS.md). When the region is built, this file gets a short status at the top (what turned out differently), as for Tuscany.
 
 ## The story

@@ -1957,6 +1957,13 @@ function getSceneLayers(scene) {
       g.fillStyle = "#4a7a98"; g.fillRect(0, 300, LW, 200);
       for (let x = 80; x < LW; x += 260 + R() * 200) { const w = 40 + R() * 70; g.fillStyle = "#5a6a6a"; g.beginPath(); g.moveTo(x, 304); g.quadraticCurveTo(x + w / 2, 282 - R() * 10, x + w, 304); g.fill(); }
       g.fillStyle = "rgba(255,255,255,.4)"; for (let x = 0; x < LW; x += 18) g.fillRect(x + R() * 10, 308 + R() * 34, 10, 1.5);
+      if (sm) {
+        // Fort National on its rock out at sea (once): at low tide you walk there across the sand
+        const fx = 1180; g.fillStyle = "#5a5a5c"; g.beginPath(); g.ellipse(fx, 304, 70, 16, 0, Math.PI, 0); g.fill();
+        g.fillStyle = "#7a7874"; g.fillRect(fx - 50, 270, 100, 26); g.fillStyle = "#6a6864"; battlements(fx - 50, fx + 50, 270, 6);
+        g.fillRect(fx - 14, 252, 28, 18); battlements(fx - 14, fx + 14, 252, 5);
+        g.fillStyle = "#3a3a42"; g.fillRect(fx - 1, 232, 2, 20); g.fillStyle = "#1d1d1d"; g.fillRect(fx + 1, 232, 12, 8); g.fillStyle = "#f4f0e6"; g.fillRect(fx + 1, 234, 12, 2); g.fillRect(fx + 1, 238, 12, 2);
+      }
     });
     out.mid = layerCanvas(() => {
       const a = sm ? [[3, 2, 1], [2, 6, 2]] : [[14, 3, 1], [7, 7, 2]], base = sm ? 330 : 336;

@@ -64,7 +64,7 @@ Choose a trip on the **map of Europe** (🗺️ on the title screen). Every trip
 | 🍕 **Tuscany** (spring!) | the fictional agriturismo Podere Le Lucciole near the fictional village of Collebello, Italy | a truffle dog in the Chianti, the leaning tower of Pisa, the Duomo of Florence, by bike on the walls of Lucca, a practice race for the Palio in Siena, by Vespa through the green Val d'Orcia, the hot springs of Saturnia, and a last pizza on the coast |
 | ⚓ **Brittany** (autumn!) | Gîte Ti Krampouezh near the fictional fishing village of Plouminou, France | a seal pup in the harbour, a race against the tide to Mont-Saint-Michel, crêpes in Locronan, the standing stones of Carnac, the pink granite coast, a lighthouse in a storm at the Pointe du Raz, the ramparts of Saint-Malo, and a fest-noz |
 
-Every grey dot on the map is a trip now. More ideas are in [docs/ideas.md](docs/ideas.md).
+Coming later: Slovenia, Czechia, the Black Forest, Switzerland and Denmark (grey dots on the map; ideas in [docs/ideas.md](docs/ideas.md)).
 
 ## Contributing
 
