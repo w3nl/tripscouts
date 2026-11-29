@@ -34,8 +34,11 @@ function ambKind(d) {
     // (Tuscany in spring: birds everywhere, and a crowd at the practice race in Siena)
     if (sc === "siena") k.events.push("chatter");
     // (no cicadas in spring: in Tuscany the birds sing instead)
-    if (!d.spring && (/ardeche|adriatic|verona|athens|olympia|delphi|meteora|crete/.test(sc) || (th === "kust" && !/laguna|duinen/.test(sc)))) k.beds.push("cicadas");
+    if (!d.spring && !d.autumn && (/ardeche|adriatic|verona|athens|olympia|delphi|meteora|crete/.test(sc) || (th === "kust" && !/laguna|duinen/.test(sc)))) k.beds.push("cicadas");
     if (d.spring) k.events.push("bird", "bird");
+    // (Brittany in autumn: no cicadas either; the storm at the Pointe du Raz howls, and the fest-noz is full of people)
+    if (d.autumn && d.wind) k.beds.push("wind");
+    if (sc === "festnoz") k.events.push("chatter", "bells");
     if (sc === "meteora") k.events.push("bells");
     if (k.beds.includes("waves")) k.events.push("gull");
     if (/dolomiti|highlands/.test(sc)) k.events.push("cowbell");

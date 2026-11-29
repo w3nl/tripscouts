@@ -96,7 +96,7 @@ function genLevel(o) {
     const d = gy - 12; // everything in a piece is placed relative to the ground here
     if (type === "tide") {
       // The tide (Brittany, Mont-Saint-Michel): a wide, flat bay of sand at row 12. game.js lets the sea come in over it
-      // and go out again (tideLevel()); sandbanks of planks every 15 tiles stay above the water, to wait on. Without
+      // and go out again (tideSurface()); wooden boardwalks (planks) every 15 tiles stay above the water, to wait on. Without
       // the tide (an older cached game.js) it is just a beach, so the level always plays.
       if (gy !== 12) { ground.push([cur, x, gy]); cur = x + 1; bad.add(x); bad.add(x + 1); gy = 12; }
       const len = o.tide.len, x0 = x + 3, x1 = x0 + len - 1;
@@ -337,7 +337,7 @@ function genLevel(o) {
     // the bay of the tide: a sign at the start that says how it works, a flag before the sand and one after it
     const c = free(tide.x0 - 4, 3, tide.x0 - 1);
     ents.push(["sign", c, yAt(c), [T("The bay at low tide: walk across! But the sea comes back fast, and goes out again. Watch the bar at the top of the screen.", "De baai bij eb: loop erover! Maar de zee komt snel terug, en gaat weer weg. Let op de balk bovenaan het scherm."),
-      T("When the water comes, wait on a sandbank. Deeper than your head? Splash: back to the flag!", "Komt het water, wacht dan op een zandbank. Dieper dan je hoofd? Plons: terug naar de vlag!")]]);
+      T("When the water comes, wait on one of the wooden boardwalks. Deeper than your head? Swept away: back to the flag!", "Komt het water, wacht dan op een van de houten vlonders. Dieper dan je hoofd? Meegesleurd: terug naar de vlag!")]]);
     const start = free(tide.x0 - 2, 3, tide.x0 - 1); ents.push(["check", start, yAt(start)]);
     const f = free(tide.x1 + 4, tide.x1 + 2); ents.push(["check", f, yAt(f)]);
   } else { const c = free(w * .3); ents.push(["check", c, yAt(c)]); }
@@ -449,7 +449,7 @@ function lockKeys(c) {
 const DECO_FOOT = {
   bagpipes: [0, 1], balcony: [-1, 2], bath: [-1, 2], bed: [-1, 2], bench: [0, 1], bike: [-1, 1], boatdeco: [0, 2], buranohouse: [-1, 2],
   cake: [-1, 2], canoe: [0, 2], capanna: [0, 1], caravan: [0, 4], casone: [0, 1], castle: [-1, 2], chalet: [-1, 3], cheese: [-1, 1], church: [-1, 5],
-  clogs: [-1, 1], column: [-1, 1], cow: [0, 1], dalahorse: [0, 1], deuche: [0, 3], fiat500: [0, 2], pisatower: [-1, 2], pisapose: [0, 1], pizzaoven: [-1, 2], haybale: [0, 1], contradaflag: [0, 1], farmhouse: [-1, 4], well: [0, 1], umbrellas: [-2, 3], dune: [-1, 2], fika: [0, 1], fire: [-1, 1], flamenco: [-1, 2], gablehouse: [-1, 1], gaudihouse: [-1, 2],
+  clogs: [-1, 1], column: [-1, 1], cow: [0, 1], dalahorse: [0, 1], deuche: [0, 3], fiat500: [0, 2], pisatower: [-1, 2], pisapose: [0, 1], pizzaoven: [-1, 2], haybale: [0, 1], contradaflag: [0, 1], farmhouse: [-1, 4], well: [0, 1], umbrellas: [-2, 3], menhirs: [0, 2], dolmen: [-1, 2], pinkrock: [0, 2], breizhhouse: [-1, 3], lobsterpots: [0, 1], creperie: [-1, 2], ciderpress: [0, 2], appletree: [-1, 1], dune: [-1, 2], fika: [0, 1], fire: [-1, 1], flamenco: [-1, 2], gablehouse: [-1, 1], gaudihouse: [-1, 2],
   gelatocart: [0, 1], glassshop: [-1, 2], gondola: [-1, 3], heather: [-1, 1], highlandhouse: [-1, 2], igloo: [-1, 2], kicksled: [-1, 1],
   kitchen: [-1, 4], larch: [-1, 1], lavender: [0, 1], lizard: [-1, 1], legoset: [-1, 3], lighthouse: [-1, 1], mas: [-1, 3], maypole: [0, 1], moosedeco: [0, 1],
   muskox: [0, 1], amphora: [0, 0], bluedome: [-1, 2], cats: [0, 1], donkey: [0, 1], greekcolumn: [0, 0], greekmill: [-1, 1],

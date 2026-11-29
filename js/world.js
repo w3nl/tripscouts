@@ -23,7 +23,9 @@ const PAL = {
   dek: { base: "#e8eaee", dark: "#c8ccd4", light: "#f8f9fb", edge: "#4a5060" },
   // Greece: old marble paving, warm white with grey veins
   marmer: { base: "#e6e0d2", dark: "#cfc6b2", light: "#f4f0e6", edge: "#8a7e66" },
-  travertino: { base: "#e8dcc0", dark: "#d4c4a0", light: "#f6eedc", edge: "#9a8a68" }
+  travertino: { base: "#e8dcc0", dark: "#d4c4a0", light: "#f6eedc", edge: "#9a8a68" },
+  granit: { base: "#9a9a98", dark: "#7e7e7e", light: "#b8b8b4", edge: "#4a4a4c" },
+  rose: { base: "#d89a8a", dark: "#b87a6c", light: "#eab8aa", edge: "#6a3a34" }
 };
 function fillTex(theme, R) {
   const p = PAL[theme];
@@ -47,6 +49,13 @@ function fillTex(theme, R) {
     for (let i = 0; i < 30; i++) { g.fillStyle = R() < .55 ? p.dark : p.light; pxr(fl(R() * 16), fl(R() * 16), theme === "lava" && R() < .3 ? 2 : 1, 1); }
     if (theme === "lava") for (let i = 0; i < 4; i++) { const x = fl(R() * 14), y = fl(R() * 14); g.fillStyle = "#121116"; pxr(x, y, 2, 1); pxr(x, y + 1); }
     if (R() < .35) { g.fillStyle = "#6a4a3a"; pxr(fl(R() * 15), fl(R() * 15)); }
+  } else if (theme === "granit" || theme === "rose") {
+    // Breton granite (rose: the pink granite coast): big blocks with sparkling crystals and spots of lichen
+    g.fillStyle = p.dark; pxr(0, 7, 16, 1); pxr(6, 0, 1, 7); pxr(11, 8, 1, 8);
+    g.fillStyle = theme === "rose" ? "#f4d0c4" : "#d8d8d4"; for (let i = 0; i < 6; i++) pxr(fl(R() * 16), fl(R() * 16));
+    g.fillStyle = theme === "rose" ? "#8a4a40" : "#5a5a5c"; for (let i = 0; i < 5; i++) pxr(fl(R() * 16), fl(R() * 16));
+    if (R() < .5) { g.fillStyle = "#c8c05a"; pxr(fl(R() * 13), fl(R() * 13), 2, 1); }
+    g.fillStyle = p.light; pxr(0, 0, 6, 1); pxr(7, 0, 9, 1); pxr(0, 8, 11, 1); pxr(12, 8, 4, 1);
   } else if (theme === "travertino") {
     // travertine (Saturnia): cream stone full of little holes and wavy layers left by the warm water
     g.fillStyle = p.dark; pxr(0, 5, 16, 1); pxr(0, 11, 16, 1);
@@ -131,6 +140,12 @@ function topTex(theme, R) {
       if (R() < .18) { g.fillStyle = "#6a6a76"; pxr(x, 0); }
     }
     g.fillStyle = "#121216"; g.fillRect(0, 0, 32, 1);
+  } else if (theme === "granit" || theme === "rose") {
+    // the top of the granite: a strip of short sea grass and sea pinks, on rock
+    g.fillStyle = theme === "rose" ? "#8a5048" : "#4e4e50"; g.fillRect(0, 0, 32, 12);
+    g.fillStyle = "#6a9a4a"; pxr(0, 0, 16, 2); g.fillStyle = "#88b860"; pxr(0, 0, 16, 1);
+    g.fillStyle = "#e88aa8"; for (let i = 0; i < 3; i++) pxr(fl(R() * 15), 0);
+    g.fillStyle = theme === "rose" ? "#b87a6c" : "#7e7e7e"; pxr(0, 3, 16, 1);
   } else if (theme === "travertino") {
     // the white rim of a terrace, wet and smooth, with a thin line of blue water in it
     g.fillStyle = "#b8a680"; g.fillRect(0, 0, 32, 12);
@@ -218,7 +233,7 @@ function blockTex(theme, R) {
   g.fillStyle = "#55534c"; g.fillRect(10, 10, 2, 6); g.fillRect(12, 16, 4, 2); g.fillRect(20, 18, 2, 4);
   if (theme === "bos") { g.fillStyle = "#5c9a3e"; g.fillRect(2, 2, 12, 3); g.fillRect(4, 5, 4, 2); g.fillRect(20, 2, 8, 2); g.fillStyle = "#86c45c"; g.fillRect(4, 2, 6, 1); }
   else if (theme === "lava") { g.fillStyle = "#7f9a5e"; g.fillRect(2, 2, 14, 3); g.fillRect(22, 2, 6, 2); g.fillStyle = "#a8bc80"; g.fillRect(4, 2, 6, 1); }
-  else if (!["kust", "straat", "grot", "zwart", "dek", "marmer", "travertino"].includes(theme)) { g.fillStyle = "#f4f8ff"; g.fillRect(2, 2, 28, 3); }
+  else if (!["kust", "straat", "grot", "zwart", "dek", "marmer", "travertino", "granit", "rose"].includes(theme)) { g.fillStyle = "#f4f8ff"; g.fillRect(2, 2, 28, 3); }
 }
 function spikeTex(theme, R, kind) {
   if (kind === "cones") {
@@ -514,7 +529,7 @@ function chaletShape(x, y, s, wall, roof) {
   g.fillStyle = "#f4f8ff"; g.beginPath(); g.moveTo(x - 6 * s, y - 20 * s); g.lineTo(x + 15 * s, y - 34 * s); g.lineTo(x + 36 * s, y - 20 * s); g.lineTo(x + 15 * s, y - 30 * s); g.fill();
   g.fillStyle = "#ffd27a"; g.fillRect(x + 5 * s, y - 15 * s, 5 * s, 5 * s); g.fillRect(x + 20 * s, y - 15 * s, 5 * s, 5 * s);
 }
-const SCENES = new Set(["pole", "alps", "fjord", "polder", "grachten", "duinen", "adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "grotte", "laguna", "venezia", "burano", "verona", "dolomiti", "costa", "barcelona", "vespre", "guell", "montserrat", "faroe", "ocean", "reykjavik", "geysir", "fossar", "volcano", "glacier", "blackbeach", "cyclades", "athens", "olympia", "delphi", "meteora", "santorini", "ionian", "crete", "chianti", "pisa", "firenze", "lucca", "siena", "orcia", "saturnia", "maremma"]);
+const SCENES = new Set(["pole", "alps", "fjord", "polder", "grachten", "duinen", "adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "grotte", "laguna", "venezia", "burano", "verona", "dolomiti", "costa", "barcelona", "vespre", "guell", "montserrat", "faroe", "ocean", "reykjavik", "geysir", "fossar", "volcano", "glacier", "blackbeach", "cyclades", "athens", "olympia", "delphi", "meteora", "santorini", "ionian", "crete", "chianti", "pisa", "firenze", "lucca", "siena", "orcia", "saturnia", "maremma", "plouminou", "montstmichel", "locronan", "carnac", "granit", "pointeduraz", "saintmalo", "festnoz"]);
 /** A small windmill in the background (sails do not turn there: the layer is drawn once). */
 function farMill(x, y, s, body, sail) {
   g.fillStyle = body; g.beginPath(); g.moveTo(x - 6 * s, y); g.lineTo(x - 3 * s, y - 26 * s); g.lineTo(x + 3 * s, y - 26 * s); g.lineTo(x + 6 * s, y); g.fill();
@@ -594,9 +609,18 @@ function tuscanHouse(x, y, w, h, col, tower) {
   g.fillStyle = "#b8583a"; g.beginPath(); g.moveTo(x - 3, y - h); g.lineTo(x + w / 2, y - h - 7); g.lineTo(x + w + 3, y - h); g.fill();
   g.fillStyle = "rgba(60,40,30,.55)"; for (let i = 0; i < Math.floor(w / 12); i++) g.fillRect(x + 4 + i * 12, y - h + 5, 4, 5);
 }
+/** Brittany: a house of grey granite with a steep roof of dark slate, a chimney at each end and blue shutters; `hall` makes
+    it the long village hall of the fest-noz. */
+function bretonHouse(x, y, w, h, hall) {
+  g.fillStyle = "#8e8a82"; g.fillRect(x, y - h, w, h);
+  g.fillStyle = "#3e4450"; g.beginPath(); g.moveTo(x - 3, y - h); g.lineTo(x + w * .2, y - h - h * .6); g.lineTo(x + w * .8, y - h - h * .6); g.lineTo(x + w + 3, y - h); g.fill();
+  g.fillStyle = "#7a766e"; g.fillRect(x + 2, y - h - h * .6 - 6, 5, 8); g.fillRect(x + w - 7, y - h - h * .6 - 6, 5, 8);
+  const n = Math.max(1, Math.floor(w / (hall ? 16 : 14)));
+  for (let i = 0; i < n; i++) { const wx = x + 4 + i * (w - 8) / n; g.fillStyle = "#2a3a4a"; g.fillRect(wx + 2, y - h + 5, 5, 6); g.fillStyle = "#3a6ab0"; g.fillRect(wx, y - h + 5, 2, 6); g.fillRect(wx + 7, y - h + 5, 2, 6); }
+}
 function getSceneLayers(scene) {
   if (LAYERS[scene]) return LAYERS[scene];
-  const R = rng({ pole: 9001, alps: 9002, fjord: 9003, polder: 9004, grachten: 9005, duinen: 9006, adriatic: 9007, oldtown: 9008, falls: 9009, smaland: 9010, highlands: 9011, ardeche: 9012, grotte: 9013, laguna: 9014, venezia: 9015, burano: 9016, verona: 9017, dolomiti: 9018, costa: 9019, barcelona: 9020, guell: 9021, montserrat: 9022, vespre: 9020, faroe: 9031, ocean: 9032, reykjavik: 9033, geysir: 9034, fossar: 9035, volcano: 9036, glacier: 9037, blackbeach: 9038, cyclades: 9041, athens: 9042, olympia: 9043, delphi: 9044, meteora: 9045, santorini: 9046, ionian: 9047, crete: 9048, chianti: 9051, pisa: 9052, firenze: 9053, lucca: 9054, siena: 9055, orcia: 9056, saturnia: 9057, maremma: 9058 }[scene] || 1), out = {};
+  const R = rng({ pole: 9001, alps: 9002, fjord: 9003, polder: 9004, grachten: 9005, duinen: 9006, adriatic: 9007, oldtown: 9008, falls: 9009, smaland: 9010, highlands: 9011, ardeche: 9012, grotte: 9013, laguna: 9014, venezia: 9015, burano: 9016, verona: 9017, dolomiti: 9018, costa: 9019, barcelona: 9020, guell: 9021, montserrat: 9022, vespre: 9020, faroe: 9031, ocean: 9032, reykjavik: 9033, geysir: 9034, fossar: 9035, volcano: 9036, glacier: 9037, blackbeach: 9038, cyclades: 9041, athens: 9042, olympia: 9043, delphi: 9044, meteora: 9045, santorini: 9046, ionian: 9047, crete: 9048, chianti: 9051, pisa: 9052, firenze: 9053, lucca: 9054, siena: 9055, orcia: 9056, saturnia: 9057, maremma: 9058, plouminou: 9061, montstmichel: 9062, locronan: 9063, carnac: 9064, granit: 9065, pointeduraz: 9066, saintmalo: 9067, festnoz: 9068 }[scene] || 1), out = {};
   if (scene === "pole") {
     // ice floes and icebergs far away
     out.far = layerCanvas(() => {
@@ -1924,6 +1948,155 @@ function getSceneLayers(scene) {
       for (let x = 10; x < LW; x += 34) { const y = ridge(394, a, x) + 4; g.fillStyle = "#6a5a4a"; g.fillRect(x - 1, y - 18, 2, 18); for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? "#f4f0e6" : "#2a7ac0"; g.beginPath(); g.moveTo(x, y - 24); g.lineTo(x - 12 + i * 6, y - 16); g.lineTo(x - 6 + i * 6, y - 16); g.fill(); } }
     });
   }
+  else if (scene === "plouminou" || scene === "saintmalo") {
+    // Brittany. Plouminou: a fishing village of grey granite houses with dark slate roofs and blue shutters, a
+    // lighthouse on the rocks, and boats lying on the mud at low tide. Saint-Malo: the walled town rising out of the sea,
+    // tall granite houses behind the ramparts and the spire of the cathedral.
+    const sm = scene === "saintmalo";
+    out.far = layerCanvas(() => {
+      g.fillStyle = "#4a7a98"; g.fillRect(0, 300, LW, 200);
+      for (let x = 80; x < LW; x += 260 + R() * 200) { const w = 40 + R() * 70; g.fillStyle = "#5a6a6a"; g.beginPath(); g.moveTo(x, 304); g.quadraticCurveTo(x + w / 2, 282 - R() * 10, x + w, 304); g.fill(); }
+      g.fillStyle = "rgba(255,255,255,.4)"; for (let x = 0; x < LW; x += 18) g.fillRect(x + R() * 10, 308 + R() * 34, 10, 1.5);
+    });
+    out.mid = layerCanvas(() => {
+      const a = sm ? [[3, 2, 1], [2, 6, 2]] : [[14, 3, 1], [7, 7, 2]], base = sm ? 330 : 336;
+      if (sm) {
+        // the ramparts, with the tall houses packed behind them, and one cathedral spire
+        g.fillStyle = "#7a7a78"; g.fillRect(0, base - 34, LW, 40);
+        for (let x = 0; x < LW; x += 26 + R() * 10) { const w = 24 + R() * 8, h = 40 + R() * 30; g.fillStyle = ["#8a8884", "#7e7c78", "#9a968e"][Math.floor(R() * 3)]; g.fillRect(x, base - 34 - h, w, h); g.fillStyle = "#3e4450"; g.beginPath(); g.moveTo(x - 2, base - 34 - h); g.lineTo(x + w / 2, base - 48 - h); g.lineTo(x + w + 2, base - 34 - h); g.fill(); g.fillStyle = "#3a4a5a"; for (let k = 0; k < 3; k++) g.fillRect(x + 4 + k * 7, base - 30 - h + 6, 4, 6); g.fillStyle = "#4a3a2a"; g.fillRect(x + w / 2 - 3, base - 52 - h, 3, 8); }
+        g.fillStyle = "#6a6a68"; battlements(0, LW, base - 34, 8);
+        const sx = 760; g.fillStyle = "#6e6c68"; g.fillRect(sx - 14, base - 150, 28, 80); g.beginPath(); g.moveTo(sx - 16, base - 150); g.lineTo(sx, base - 214); g.lineTo(sx + 16, base - 150); g.fill();
+        fillRidge(base + 4, a, "#d8c8a0", "#e8dcb8");
+      } else {
+        fillRidge(base, a, "#7a8a5a", "#94a46a");
+        for (let x = 20; x < LW; x += 34 + R() * 28) { const w = 26 + R() * 12, h = 18 + R() * 12, y = groundUnder(xx => ridge(base, a, xx), x, w) + 3; bretonHouse(x, y, w, h); }
+        // the lighthouse on its rock
+        const lx = 1180, ly = ridge(base, a, lx) + 2; g.fillStyle = "#5a5a5c"; g.beginPath(); g.ellipse(lx, ly, 26, 8, 0, Math.PI, 0); g.fill();
+        g.fillStyle = "#ece8e0"; g.beginPath(); g.moveTo(lx - 9, ly - 4); g.lineTo(lx - 6, ly - 84); g.lineTo(lx + 6, ly - 84); g.lineTo(lx + 9, ly - 4); g.fill();
+        g.fillStyle = "#c83a32"; g.fillRect(lx - 8, ly - 40, 16, 12); g.fillRect(lx - 7, ly - 84, 14, 8); g.fillStyle = "#f4d46a"; g.fillRect(lx - 5, ly - 94, 10, 10); g.fillStyle = "#c83a32"; g.beginPath(); g.moveTo(lx - 7, ly - 94); g.lineTo(lx, ly - 102); g.lineTo(lx + 7, ly - 94); g.fill();
+      }
+    });
+    out.near = layerCanvas(() => {
+      const a = [[4, 3, 2], [3, 8, 1]];
+      // the mud (or the beach) at low tide, with boats lying on their side
+      fillRidge(394, a, sm ? "#d8c8a0" : "#8a7a5a", sm ? "#e8dcb8" : "#a08e6a");
+      for (let x = 60; x < LW; x += 180 + R() * 160) {
+        const y = ridge(394, a, x) + 4, c = ["#2a6ab0", "#d84a3a", "#f2c84a", "#3a8a5a"][Math.floor(R() * 4)];
+        g.save(); g.translate(x, y - 6); g.rotate(-.25); g.fillStyle = c; g.beginPath(); g.moveTo(-24, -8); g.lineTo(24, -8); g.lineTo(16, 6); g.lineTo(-18, 6); g.fill(); g.fillStyle = "#f4f0e6"; g.fillRect(-22, -10, 44, 3); g.fillStyle = "#6a5a4a"; g.fillRect(-2, -34, 3, 26); g.restore();
+      }
+    });
+  }
+  else if (scene === "montstmichel") {
+    // Mont-Saint-Michel: the rock island in the huge, flat bay of sand, with the village up its sides, the abbey on top
+    // and its spire with the golden archangel; the sea far out, a line of shining water
+    out.far = layerCanvas(() => { g.fillStyle = "#8aa0a8"; g.fillRect(0, 300, LW, 200); g.fillStyle = "rgba(255,255,255,.35)"; for (let x = 0; x < LW; x += 30) g.fillRect(x + R() * 20, 304 + R() * 8, 18, 1.5); });
+    out.mid = layerCanvas(() => {
+      const base = 336;
+      g.fillStyle = "#cbb894"; g.fillRect(0, base - 22, LW, 60);
+      const mx = 820;
+      g.fillStyle = "#7a7468"; g.beginPath(); g.moveTo(mx - 150, base - 20); g.quadraticCurveTo(mx - 110, base - 90, mx - 50, base - 120); g.lineTo(mx + 50, base - 124); g.quadraticCurveTo(mx + 120, base - 90, mx + 160, base - 20); g.fill();
+      // the village up the sides
+      for (let i = 0; i < 14; i++) { const x = mx - 130 + i * 18, h = 12 + (i % 3) * 5, y = base - 26 - Math.min(i, 13 - i) * 8; g.fillStyle = "#8e887c"; g.fillRect(x, y - h, 16, h); g.fillStyle = "#4a4a52"; g.beginPath(); g.moveTo(x - 1, y - h); g.lineTo(x + 8, y - h - 6); g.lineTo(x + 17, y - h); g.fill(); }
+      // the abbey on top, with its long roof and the tall spire
+      g.fillStyle = "#8a8478"; g.fillRect(mx - 56, base - 160, 112, 42); g.fillStyle = "#5a5a62"; g.beginPath(); g.moveTo(mx - 60, base - 160); g.lineTo(mx, base - 180); g.lineTo(mx + 60, base - 160); g.fill();
+      g.fillStyle = "#7e786c"; g.fillRect(mx - 8, base - 196, 16, 18); g.fillStyle = "#5a5a62"; g.beginPath(); g.moveTo(mx - 9, base - 196); g.lineTo(mx, base - 228); g.lineTo(mx + 9, base - 196); g.fill();
+      g.fillStyle = "#c8a040"; g.fillRect(mx - 1, base - 234, 3, 7);
+      g.fillStyle = "rgba(60,50,40,.35)"; for (let k = 0; k < 4; k++) g.fillRect(mx - 100 + k * 50, base - 60 - k * 6, 3, 40);
+    });
+    out.near = layerCanvas(() => {
+      const a = [[2, 3, 2], [1.5, 8, 1]];
+      fillRidge(394, a, "#c8b48c", "#d8c8a4");
+      // shining puddles left by the sea
+      for (let x = 30; x < LW; x += 90 + R() * 80) { const y = ridge(394, a, x) + 8 + R() * 18; g.fillStyle = "rgba(150,190,210,.75)"; g.beginPath(); g.ellipse(x, y, 20 + R() * 20, 2.5, 0, 0, 7); g.fill(); }
+    });
+  }
+  else if (scene === "locronan" || scene === "festnoz") {
+    // Locronan: an old town of grey granite around a square, with a square church tower. Fest-noz: the orchard, apple
+    // trees full of red apples, the cider press and the village hall
+    const fest = scene === "festnoz";
+    out.far = layerCanvas(() => { fillRidge(262, [[18, 2, 1], [9, 5, 2]], "#7a9078"); });
+    out.mid = layerCanvas(() => {
+      const a = [[10, 3, 1], [5, 7, 2]], base = 334;
+      fillRidge(base, a, fest ? "#6a8a44" : "#7a8a5a", fest ? "#88a858" : "#94a46a");
+      if (fest) {
+        for (let x = 20; x < LW; x += 48 + R() * 30) { const y = ridge(base, a, x) + 4; g.fillStyle = "#5a4030"; g.fillRect(x - 2, y - 20, 4, 20); g.fillStyle = "#4e7a34"; g.beginPath(); g.arc(x, y - 28, 15, 0, 7); g.fill(); g.fillStyle = "#c8342a"; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x - 9 + (k * 7) % 18, y - 34 + (k * 5) % 14, 2, 0, 7); g.fill(); } }
+        const hx = 700, hy = ridge(base, a, hx) + 4; bretonHouse(hx, hy, 90, 34, true);
+        g.fillStyle = "#f4d46a"; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(hx + 6 + k * 16, hy - 40, 2.5, 0, 7); g.fill(); }
+      } else {
+        for (let x = 0; x < LW; x += 30 + R() * 14) { const w = 28 + R() * 10, h = 26 + R() * 20, y = groundUnder(xx => ridge(base, a, xx), x, w) + 3; bretonHouse(x, y, w, h); }
+        const tx = 640, ty = groundUnder(xx => ridge(base, a, xx), tx, 40) + 3; g.fillStyle = "#7e7c76"; g.fillRect(tx, ty - 120, 40, 120); g.fillStyle = "#6a6862"; battlements(tx, tx + 40, ty - 120, 6); g.fillStyle = "#3a3a42"; g.fillRect(tx + 15, ty - 100, 10, 16);
+      }
+    });
+    out.near = layerCanvas(() => {
+      const a = [[8, 4, 2], [5, 9, 1]];
+      fillRidge(392, a, fest ? "#5e8a3e" : "#6a8a4a", fest ? "#7aa452" : "#84a45e");
+      for (let x = 0; x < LW; x += 40 + R() * 40) { const y = ridge(392, a, x) + 3; if (fest) { g.fillStyle = "#c8342a"; g.beginPath(); g.arc(x, y - 2, 2.5, 0, 7); g.fill(); } else { g.fillStyle = "#4e7034"; g.beginPath(); g.ellipse(x, y - 6, 12, 7, 0, 0, 7); g.fill(); } }
+    });
+  }
+  else if (scene === "carnac") {
+    // Carnac: low heath with heather and gorse, and long rows of standing stones running off into the distance
+    out.far = layerCanvas(() => { fillRidge(276, [[10, 2, 1], [5, 5, 2]], "#8a9478"); });
+    out.mid = layerCanvas(() => {
+      const a = [[6, 2, 1], [3, 6, 2]], base = 336;
+      fillRidge(base, a, "#8a7a5e", "#9a8a6a");
+      g.fillStyle = "rgba(150,100,150,.45)"; for (let x = 0; x < LW; x += 6) if (R() < .5) g.fillRect(x, ridge(base, a, x) + 4 + R() * 20, 5, 2);
+      // the rows of menhirs: smaller and paler further back
+      for (let row = 0; row < 3; row++) for (let x = 10 + row * 7; x < LW; x += 22 + R() * 10) {
+        const y = ridge(base, a, x) + 4 + row * 6, h = (14 + R() * 18) * (.7 + row * .15), w = h * .38;
+        g.fillStyle = ["#8a8a88", "#7a7a78", "#6a6a6a"][row]; g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x - w / 2 - 1, y - h, x, y - h - 2); g.quadraticCurveTo(x + w / 2 + 1, y - h, x + w / 2, y); g.fill();
+      }
+    });
+    out.near = layerCanvas(() => {
+      const a = [[6, 4, 2], [4, 9, 1]];
+      fillRidge(392, a, "#7a8a4a", "#94a45a");
+      for (let x = 0; x < LW; x += 40 + R() * 50) { const y = ridge(392, a, x) + 3; g.fillStyle = "#4e6a34"; g.beginPath(); g.ellipse(x, y - 6, 12, 7, 0, 0, 7); g.fill(); g.fillStyle = "#f2c42a"; for (let k = 0; k < 5; k++) g.fillRect(x - 9 + k * 4, y - 9 + (k % 2) * 3, 2, 2); }
+    });
+  }
+  else if (scene === "granit") {
+    // The pink granite coast: huge rounded pink boulders piled on each other, the Sept-Îles out at sea, and a lighthouse
+    // of pink stone
+    out.far = layerCanvas(() => {
+      g.fillStyle = "#3a78a8"; g.fillRect(0, 300, LW, 200);
+      for (let x = 120; x < LW; x += 340 + R() * 200) { const w = 50 + R() * 60; g.fillStyle = "#8a7a78"; g.beginPath(); g.moveTo(x, 304); g.quadraticCurveTo(x + w / 2, 286, x + w, 304); g.fill(); }
+      g.fillStyle = "rgba(255,255,255,.4)"; for (let x = 0; x < LW; x += 18) g.fillRect(x + R() * 10, 308 + R() * 34, 10, 1.5);
+    });
+    out.mid = layerCanvas(() => {
+      const a = [[8, 3, 1], [4, 7, 2]], base = 338;
+      fillRidge(base, a, "#7a8a5a", "#94a46a");
+      for (let x = 0; x < LW; x += 60 + R() * 90) {
+        const y = ridge(base, a, x) + 6, n = 2 + Math.floor(R() * 3);
+        for (let k = 0; k < n; k++) { const r = 14 + R() * 16; g.fillStyle = ["#c88a7a", "#b87868", "#d49a88"][k % 3]; g.beginPath(); g.ellipse(x + k * r * .8, y - r * .7 - k * 6, r, r * .75, R() - .5, 0, 7); g.fill(); g.fillStyle = "rgba(90,40,30,.25)"; g.beginPath(); g.ellipse(x + k * r * .8 + r * .3, y - r * .5 - k * 6, r * .55, r * .4, 0, 0, 7); g.fill(); }
+      }
+      const lx = 960, ly = ridge(base, a, lx) + 4; g.fillStyle = "#b87a6a"; g.fillRect(lx - 9, ly - 70, 18, 70); g.fillStyle = "#8a5448"; g.fillRect(lx - 11, ly - 74, 22, 6); g.fillStyle = "#f4d46a"; g.fillRect(lx - 5, ly - 84, 10, 10); g.fillStyle = "#4a4a52"; g.beginPath(); g.moveTo(lx - 7, ly - 84); g.lineTo(lx, ly - 92); g.lineTo(lx + 7, ly - 84); g.fill();
+    });
+    out.near = layerCanvas(() => {
+      const a = [[6, 4, 2], [4, 9, 1]];
+      fillRidge(392, a, "#b88272", "#d09a8a");
+      for (let x = 0; x < LW; x += 50 + R() * 60) { const y = ridge(392, a, x) + 6, r = 10 + R() * 12; g.fillStyle = "#c88a7a"; g.beginPath(); g.ellipse(x, y - r * .5, r, r * .7, 0, 0, 7); g.fill(); }
+    });
+  }
+  else if (scene === "pointeduraz") {
+    // The Pointe du Raz in a storm: a grey-green sea with white horses and big breakers, a lighthouse on a rock out at
+    // sea in the spray, and the dark cliffs of the point covered in heather
+    out.far = layerCanvas(() => {
+      g.fillStyle = "#4a6a78"; g.fillRect(0, 290, LW, 210);
+      g.fillStyle = "rgba(240,245,248,.7)"; for (let x = 0; x < LW; x += 14) g.fillRect(x + R() * 10, 296 + R() * 50, 8 + R() * 6, 2);
+      const lx = 520; g.fillStyle = "#3a3a40"; g.beginPath(); g.ellipse(lx, 296, 30, 10, 0, Math.PI, 0); g.fill();
+      g.fillStyle = "#d8d4cc"; g.beginPath(); g.moveTo(lx - 8, 292); g.lineTo(lx - 5, 226); g.lineTo(lx + 5, 226); g.lineTo(lx + 8, 292); g.fill(); g.fillStyle = "#2a2a30"; g.fillRect(lx - 6, 218, 12, 8);
+      g.fillStyle = "rgba(245,248,250,.75)"; g.beginPath(); g.ellipse(lx - 18, 278, 18, 16, 0, 0, 7); g.ellipse(lx + 20, 284, 14, 10, 0, 0, 7); g.fill();
+    });
+    out.mid = layerCanvas(() => {
+      const a = [[30, 2, 1], [12, 5, 2]], base = 318;
+      fillRidge(base, a, "#3e4a40", "#556a4e");
+      g.fillStyle = "rgba(140,90,130,.5)"; for (let x = 0; x < LW; x += 5) if (R() < .6) g.fillRect(x, ridge(base, a, x) + 3 + R() * 12, 4, 2);
+      g.fillStyle = "#2e3832"; for (let x = 0; x < LW; x += 8) g.fillRect(x, ridge(base, a, x) + 20 + R() * 40, 6, 30);
+    });
+    out.near = layerCanvas(() => {
+      const a = [[8, 4, 2], [5, 9, 1]];
+      fillRidge(390, a, "#4a4e4c", "#5e6460");
+      for (let x = 0; x < LW; x += 70 + R() * 60) { const y = ridge(390, a, x); g.fillStyle = "rgba(240,245,248,.6)"; g.beginPath(); g.ellipse(x, y - 4, 14, 6, 0, 0, 7); g.fill(); }
+    });
+  }
   return LAYERS[scene] = out;
 }
 /** Northern lights: a few slow, wavy green and purple curtains. They are soft and slow, so they are drawn at a quarter
@@ -1971,9 +2144,12 @@ function drawSceneSky(scene) {
     fossar: ["#3a7ac8", "#a0cceb", "#eaf4f4"], volcano: ["#1a1420", "#4a2a30", "#c8603a"], glacier: ["#4a7ab8", "#a8cce8", "#f0f6fa"], blackbeach: ["#4a6a8a", "#9ab4c8", "#e0e8ec"],
     cyclades: ["#1e6ad0", "#7ec0f2", "#eaf6fa"], athens: ["#3a7ad0", "#a8cce8", "#f6ecd8"], olympia: ["#2e78d0", "#9acaee", "#f0f0d8"], delphi: ["#3a72c0", "#a4c4e0", "#eee6d6"],
     meteora: ["#3a76c8", "#a8c8e6", "#f2e6d8"], santorini: ["#2a4aa0", "#e89a7a", "#f8cf98"], ionian: ["#1a78d8", "#7cc8f0", "#e8f8f8"], crete: ["#2a70c8", "#94c4ea", "#f6e8cc"],
+    // (Brittany in autumn: softer, paler skies; a grey storm sky over the Pointe du Raz, without sun)
+    plouminou: ["#4a78b0", "#a8c4dc", "#f0e2c8"], montstmichel: ["#5a80b0", "#b0c8dc", "#f2e0c0"], locronan: ["#4a74a8", "#a4bcd4", "#eee0c8"], carnac: ["#5a7aa8", "#aec2d6", "#f0dcb8"],
+    granit: ["#3a74b8", "#9cc4e4", "#f6dcc8"], pointeduraz: ["#3a4450", "#6a7884", "#9aa4ac"], saintmalo: ["#4a7ab4", "#a8c6e0", "#f0e4cc"], festnoz: ["#4a72a8", "#a8c0d8", "#f2dcb4"],
     chianti: ["#2a72d0", "#94c8ee", "#f6ead0"], pisa: ["#2a78d8", "#9acdf0", "#f2f0e0"], firenze: ["#3a72c8", "#e8b890", "#f8dcb0"], lucca: ["#2e76d0", "#a0cce8", "#f4e8d0"], siena: ["#2a6ac0", "#e0a880", "#f6d6a8"], orcia: ["#2a74d0", "#a0d0f0", "#f8e8c0"], saturnia: ["#2a7ad8", "#9ad0f0", "#eef6f0"], maremma: ["#1e74d6", "#7cc4f2", "#e8f6fa"], grotte: ["#0e0a08", "#1e1610", "#2e2218"] }[scene];
   const summer = ["adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "laguna", "venezia", "burano", "verona", "dolomiti", "costa", "barcelona", "vespre", "guell", "montserrat",
-    "faroe", "ocean", "reykjavik", "geysir", "fossar", "volcano", "glacier", "blackbeach", "cyclades", "athens", "olympia", "delphi", "meteora", "santorini", "ionian", "crete", "chianti", "pisa", "firenze", "lucca", "siena", "orcia", "saturnia", "maremma"].includes(scene);
+    "faroe", "ocean", "reykjavik", "geysir", "fossar", "volcano", "glacier", "blackbeach", "cyclades", "athens", "olympia", "delphi", "meteora", "santorini", "ionian", "crete", "chianti", "pisa", "firenze", "lucca", "siena", "orcia", "saturnia", "maremma", "plouminou", "montstmichel", "locronan", "carnac", "granit", "saintmalo", "festnoz"].includes(scene);
   // the sky, and in summer the sun, don't move: drawn once, then copied (screenCached())
   screenCached("sky-" + scene, () => {
     g.fillStyle = grad("sky-" + scene, () => { const gr = g.createLinearGradient(0, 0, 0, VIEW_H); gr.addColorStop(0, skies[0]); gr.addColorStop(.62, skies[1]); gr.addColorStop(1, skies[2]); return gr; });
@@ -1986,7 +2162,7 @@ function drawSceneSky(scene) {
       g.fillStyle = scene === "vespre" ? "#ffb878" : "#fff8d8"; g.beginPath(); g.arc(sx, sy, SUN_R, 0, 7); g.fill();
     }
   });
-  if (scene === "grotte" || scene === "volcano" || summer) return; // inside a cave: no sun, no stars; in summer: no stars
+  if (scene === "grotte" || scene === "volcano" || scene === "pointeduraz" || summer) return; // inside a cave: no sun, no stars; in summer: no stars
   g.fillStyle = "#fff";
   const starA = { alps: .5, polder: .15, duinen: 0 }[scene] ?? 1;
   if (starA) for (let i = 0; i < 70; i++) { g.globalAlpha = (.3 + .6 * Math.abs(Math.sin(frame / (30 + i % 13) + i))) * starA; g.fillRect(((hash(i * 3) * 3000) % viewW + viewW) % viewW, hash(i * 7) * 220, 2, 2); }
@@ -2161,6 +2337,11 @@ function drawGroundDecor(d, th) {
     else if (d.k === 2) { g.fillStyle = "#1a191e"; g.beginPath(); g.ellipse(x + 4, y - 1, 4, 2.5, 0, Math.PI, 0); g.fill(); g.fillStyle = "#4c4954"; g.fillRect(x + 2, y - 3, 2, 1); }
     else if (d.k === 3) { g.fillStyle = "#6a8a4a"; g.fillRect(x + 3, y - 4, 1.2, 4); g.fillStyle = "#b67ad0"; g.beginPath(); g.arc(x + 3.6, y - 5, 1.8, 0, 7); g.fill(); }
     else if (d.k === 4) { g.strokeStyle = "#9aa86a"; g.lineWidth = 1.1; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x + i * 3, y); g.lineTo(x + i * 3 + 1, y - 5 - (i % 2) * 2); g.stroke(); } }
+  } else if (th === "granit" || th === "rose") {
+    // a tuft of sea grass, a sea pink, or a little shell on the granite
+    if (d.k < 2) { g.strokeStyle = "#6a9a4a"; g.lineWidth = 1.1; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x + i * 2.5, y); g.lineTo(x + i * 2.5 + 1, y - 4 - (i % 2) * 2); g.stroke(); } }
+    else if (d.k === 2) { g.fillStyle = "#6a8a4a"; g.fillRect(x + 3, y - 4, 1, 4); g.fillStyle = "#e88aa8"; g.beginPath(); g.arc(x + 3.5, y - 5, 2, 0, 7); g.fill(); }
+    else if (d.k === 3) { g.fillStyle = "#f0e6d8"; g.beginPath(); g.ellipse(x + 3, y - 1, 3, 1.8, 0, Math.PI, 0); g.fill(); }
   } else if (th === "travertino") {
     // a little puddle of warm water, a wisp of steam or a tuft of grass on the travertine
     if (d.k < 2) { g.fillStyle = "rgba(110,200,214,.8)"; g.beginPath(); g.ellipse(x + 4, y - .5, 4, 1.2, 0, 0, 7); g.fill(); }
@@ -2297,8 +2478,8 @@ function drawTile(c, px, py, theme, tx, ty, T) {
     const v = fl(hash(tx * 31 + ty * 17) * 4);
     tile(T, top ? T.top[v] : T.fill[v], px, py);
     const pe = PAL[theme].edge;
-    if (cell(tx - 1, ty) !== "#") { g.fillStyle = pe; g.fillRect(px, py, 2, TS); if (top && theme !== "huis") { g.fillStyle = theme === "bos" ? "#4f9e3c" : theme === "kust" ? "#b9a95a" : theme === "straat" ? "#a89f8e" : theme === "grot" ? "#9a8a70" : theme === "lava" ? "#7f9a5e" : theme === "zwart" ? "#3a3a42" : theme === "dek" ? "#b8875a" : theme === "marmer" ? "#f2eee4" : theme === "travertino" ? "#f8f2e2" : "#f4f8ff"; g.fillRect(px - 3, py + 2, 5, 8); g.fillStyle = pe; g.fillRect(px - 3, py + 10, 5, 2); g.fillRect(px - 5, py + 2, 2, 8); } }
-    if (cell(tx + 1, ty) !== "#") { g.fillStyle = pe; g.fillRect(px + TS - 2, py, 2, TS); if (top && theme !== "huis") { g.fillStyle = theme === "bos" ? "#4f9e3c" : theme === "kust" ? "#b9a95a" : theme === "straat" ? "#a89f8e" : theme === "grot" ? "#9a8a70" : theme === "lava" ? "#7f9a5e" : theme === "zwart" ? "#3a3a42" : theme === "dek" ? "#b8875a" : theme === "marmer" ? "#f2eee4" : theme === "travertino" ? "#f8f2e2" : "#f4f8ff"; g.fillRect(px + TS - 2, py + 2, 5, 8); g.fillStyle = pe; g.fillRect(px + TS - 2, py + 10, 5, 2); g.fillRect(px + TS + 3, py + 2, 2, 8); } }
+    if (cell(tx - 1, ty) !== "#") { g.fillStyle = pe; g.fillRect(px, py, 2, TS); if (top && theme !== "huis") { g.fillStyle = theme === "bos" ? "#4f9e3c" : theme === "kust" ? "#b9a95a" : theme === "straat" ? "#a89f8e" : theme === "grot" ? "#9a8a70" : theme === "lava" ? "#7f9a5e" : theme === "zwart" ? "#3a3a42" : theme === "dek" ? "#b8875a" : theme === "marmer" ? "#f2eee4" : theme === "travertino" ? "#f8f2e2" : theme === "granit" || theme === "rose" ? "#6a9a4a" : "#f4f8ff"; g.fillRect(px - 3, py + 2, 5, 8); g.fillStyle = pe; g.fillRect(px - 3, py + 10, 5, 2); g.fillRect(px - 5, py + 2, 2, 8); } }
+    if (cell(tx + 1, ty) !== "#") { g.fillStyle = pe; g.fillRect(px + TS - 2, py, 2, TS); if (top && theme !== "huis") { g.fillStyle = theme === "bos" ? "#4f9e3c" : theme === "kust" ? "#b9a95a" : theme === "straat" ? "#a89f8e" : theme === "grot" ? "#9a8a70" : theme === "lava" ? "#7f9a5e" : theme === "zwart" ? "#3a3a42" : theme === "dek" ? "#b8875a" : theme === "marmer" ? "#f2eee4" : theme === "travertino" ? "#f8f2e2" : theme === "granit" || theme === "rose" ? "#6a9a4a" : "#f4f8ff"; g.fillRect(px + TS - 2, py + 2, 5, 8); g.fillStyle = pe; g.fillRect(px + TS - 2, py + 10, 5, 2); g.fillRect(px + TS + 3, py + 2, 2, 8); } }
   } else if (c === "=") tile(T, T.plat, px, py);
   else if (c === "|") drawLadder(px, py, theme);
   else if (c === "S") tile(T, T.block, px, py);
@@ -2553,6 +2734,87 @@ function drawDeco(kind, x, theme, far) {
       for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? "#f4f0e6" : c; g.beginPath(); g.moveTo(ux, by - 58); g.lineTo(ux - 22 + k * 7.4, by - 44); g.lineTo(ux - 22 + (k + 1) * 7.4, by - 44); g.closePath(); g.fill(); }
       g.beginPath(); g.moveTo(ux - 22, by - 44); g.quadraticCurveTo(ux, by - 64, ux + 22, by - 44); g.closePath(); g.stroke();
     }
+  } else if (kind === "menhirs") {
+    // a short row of standing stones (Carnac): grey, rough, with lichen, the tallest in the middle
+    shadowAt(px + 36, by, 44);
+    [[0, 34], [24, 52], [50, 40], [72, 26]].forEach(([dx, h], i) => {
+      const x0 = px + dx, w = 14 + (i % 2) * 4;
+      blob(["#8a8a88", "#7e7e7c"][i % 2], () => { g.moveTo(x0, by); g.quadraticCurveTo(x0 - 2, by - h, x0 + w / 2, by - h - 3); g.quadraticCurveTo(x0 + w + 2, by - h, x0 + w, by); g.closePath(); });
+      g.fillStyle = "#c8c05a"; g.beginPath(); g.ellipse(x0 + w * .3, by - h * .55, 3, 2, 0, 0, 7); g.fill();
+      g.fillStyle = "rgba(0,0,0,.15)"; g.fillRect(x0 + w * .6, by - h * .8, 2, h * .6);
+    });
+  } else if (kind === "dolmen") {
+    // a dolmen: two standing stones with a big flat stone on top
+    shadowAt(px + 30, by, 40);
+    blob("#7e7e7c", () => rp(px + 2, by - 34, 14, 34, 3)); blob("#86868a", () => rp(px + 44, by - 32, 14, 32, 3));
+    blob("#8e8e8c", () => { g.moveTo(px - 6, by - 32); g.quadraticCurveTo(px + 30, by - 46, px + 66, by - 34); g.lineTo(px + 64, by - 26); g.quadraticCurveTo(px + 30, by - 34, px - 4, by - 26); g.closePath(); });
+    g.fillStyle = "#c8c05a"; g.beginPath(); g.ellipse(px + 20, by - 36, 4, 2, 0, 0, 7); g.fill();
+  } else if (kind === "pinkrock") {
+    // a heap of rounded pink granite boulders (Ploumanac'h), one of them shaped a bit like an animal
+    shadowAt(px + 30, by, 42);
+    blob("#c88a7a", () => g.ellipse(px + 18, by - 18, 24, 18, 0, 0, 7));
+    blob("#d49a88", () => g.ellipse(px + 44, by - 14, 18, 14, 0, 0, 7));
+    blob("#b87868", () => g.ellipse(px + 28, by - 40, 16, 12, -.3, 0, 7));
+    g.fillStyle = "rgba(255,230,220,.45)"; g.beginPath(); g.ellipse(px + 12, by - 26, 8, 4, -.4, 0, 7); g.fill();
+    g.fillStyle = "#4a2a24"; g.beginPath(); g.arc(px + 36, by - 43, 1.6, 0, 7); g.fill();
+  } else if (kind === "breizhhouse") {
+    // a Breton cottage of grey granite, a steep slate roof with a chimney at each end, blue shutters and a blue door,
+    // and a big hydrangea by the door
+    const x0 = px - 18, w = 92, h = 46;
+    shadowAt(px + 28, by, 54);
+    g.fillStyle = "#8e8a82"; g.fillRect(x0, by - h, w, h); g.strokeRect(x0, by - h, w, h);
+    g.fillStyle = "#7e7a72"; for (let k = 0; k < 8; k++) g.fillRect(x0 + 4 + (k * 23) % (w - 12), by - h + 6 + (k * 11) % (h - 14), 9, 5);
+    blob("#3e4450", () => { g.moveTo(x0 - 4, by - h); g.lineTo(x0 + 16, by - h - 30); g.lineTo(x0 + w - 16, by - h - 30); g.lineTo(x0 + w + 4, by - h); g.closePath(); });
+    g.fillStyle = "#7e7a72"; g.fillRect(x0 + 6, by - h - 40, 9, 14); g.fillRect(x0 + w - 15, by - h - 40, 9, 14);
+    for (const wx of [x0 + 10, x0 + w - 30]) { g.fillStyle = "#2a3a4a"; g.fillRect(wx + 4, by - h + 12, 12, 14); g.fillStyle = "#3a6ab0"; g.fillRect(wx, by - h + 12, 4, 14); g.fillRect(wx + 16, by - h + 12, 4, 14); }
+    g.fillStyle = "#3a6ab0"; g.beginPath(); rp(x0 + 40, by - 30, 14, 30, 3); g.fill(); g.stroke();
+    const hc = ["#8aa0e0", "#e08ab8", "#b8a0e8"][Math.floor(H * 3)];
+    blob("#4e7a3a", () => g.ellipse(x0 + w + 6, by - 8, 13, 9, 0, 0, 7));
+    g.fillStyle = hc; [[0, -14], [-8, -10], [8, -11], [-3, -6], [5, -5]].forEach(([dx, dy]) => { g.beginPath(); g.arc(x0 + w + 6 + dx, by + dy, 4.5, 0, 7); g.fill(); });
+  } else if (kind === "lobsterpots") {
+    // a stack of lobster pots on the quay, with a coil of rope and an orange buoy
+    shadowAt(px + 20, by, 26);
+    // each pot: a wooden base and a rounded cage of hoops with green netting
+    for (const [dx, dy] of [[0, 0], [24, 0], [12, -18]]) {
+      const x0 = px + dx, y0 = by + dy;
+      g.fillStyle = "#7a5a3a"; g.fillRect(x0, y0 - 4, 22, 4);
+      g.fillStyle = "rgba(60,110,80,.35)"; g.beginPath(); g.moveTo(x0, y0 - 4); g.quadraticCurveTo(x0 + 11, y0 - 26, x0 + 22, y0 - 4); g.fill();
+      g.strokeStyle = "#2e5a40"; g.lineWidth = 1; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(x0 + 11 + k * 4, y0 - 4); g.lineTo(x0 + 11 + k * 2, y0 - 15); g.stroke(); }
+      g.beginPath(); g.moveTo(x0 + 3, y0 - 10); g.lineTo(x0 + 19, y0 - 10); g.stroke();
+      g.strokeStyle = "#8a6a44"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0 - 4); g.quadraticCurveTo(x0 + 11, y0 - 26, x0 + 22, y0 - 4); g.stroke();
+      g.strokeStyle = OUT; g.lineWidth = 2;
+    }
+    blob("#f2802a", () => g.arc(px + 48, by - 6, 6, 0, 7));
+  } else if (kind === "creperie") {
+    // a crêperie stall: a striped awning, the round hot plate with a crêpe on it, and a jar of salted-butter caramel
+    shadowAt(px + 28, by, 40);
+    g.fillStyle = "#8a6a44"; g.fillRect(px, by - 64, 4, 64); g.fillRect(px + 60, by - 64, 4, 64);
+    for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? "#f4f0e6" : "#2a5aa0"; g.fillRect(px - 4 + k * 9, by - 72, 9, 12); }
+    g.strokeRect(px - 4, by - 72, 72, 12);
+    blob("#c8a070", () => rp(px + 2, by - 28, 60, 28, 3));
+    g.fillStyle = "#3a3a40"; g.beginPath(); g.ellipse(px + 24, by - 30, 16, 4, 0, 0, 7); g.fill();
+    g.fillStyle = "#f2c878"; g.beginPath(); g.ellipse(px + 24, by - 31, 13, 3, 0, 0, 7); g.fill();
+    g.fillStyle = "#b8742a"; g.beginPath(); rp(px + 46, by - 40, 9, 11, 2); g.fill(); g.stroke();
+    g.fillStyle = "rgba(240,240,240,.55)"; g.beginPath(); g.arc(px + 24 + Math.sin(frame / 15) * 2, by - 42 - (frame % 40) / 5, 3, 0, 7); g.fill();
+  } else if (kind === "ciderpress") {
+    // an old wooden cider press with a big screw, a basket of apples beside it and a barrel
+    shadowAt(px + 26, by, 36);
+    blob("#7a5a3a", () => rp(px, by - 18, 40, 18, 2));
+    g.fillStyle = "#6a4a2e"; g.fillRect(px + 2, by - 58, 6, 40); g.fillRect(px + 32, by - 58, 6, 40); g.fillRect(px, by - 60, 40, 6);
+    g.strokeStyle = "#5a5a60"; g.lineWidth = 4; g.beginPath(); g.moveTo(px + 20, by - 54); g.lineTo(px + 20, by - 24); g.stroke(); g.strokeStyle = OUT; g.lineWidth = 2;
+    blob("#a8743a", () => rp(px + 10, by - 26, 20, 10, 3));
+    blob("#8a5a2e", () => g.ellipse(px + 54, by - 12, 10, 12, 0, 0, 7));
+    g.fillStyle = "#c8342a"; [[-5, -10], [0, -14], [5, -10], [-2, -6], [3, -5]].forEach(([dx, dy]) => { g.beginPath(); g.arc(px + 54 + dx, by + dy - 10, 3, 0, 7); g.fill(); });
+  } else if (kind === "appletree") {
+    // an apple tree in autumn, full of red apples, with a few fallen in the grass
+    shadowAt(px + 16, by, 34);
+    g.fillStyle = "#5a4030"; g.beginPath(); g.moveTo(px + 12, by); g.lineTo(px + 14, by - 30); g.lineTo(px + 20, by - 30); g.lineTo(px + 22, by); g.fill(); g.stroke();
+    // the crown: three outlined circles, then filled again without outline, so only the outside edge shows
+    const crown = [[4, -44, 16], [28, -46, 17], [16, -60, 16]];
+    crown.forEach(([dx, dy, r]) => blob("#5a8a3a", () => g.arc(px + dx, by + dy, r, 0, 7)));
+    crown.forEach(([dx, dy, r]) => blob("#5a8a3a", () => g.arc(px + dx, by + dy, r - 1.5, 0, 7), false));
+    g.fillStyle = "#c8342a"; [[-2, -42], [8, -54], [20, -40], [30, -52], [16, -64], [36, -44]].forEach(([dx, dy]) => { g.beginPath(); g.arc(px + dx, by + dy, 3, 0, 7); g.fill(); });
+    [[-8, -2], [40, -2]].forEach(([dx, dy]) => { g.beginPath(); g.arc(px + dx, by + dy, 3, 0, 7); g.fill(); });
   } else if (kind === "grasshouse") {
     // a Faroese or Icelandic house of tarred black wood (now and then red), with grass growing on the roof
     const wall = H < .3 ? "#a8302a" : "#26262c", x0 = px - 22, w = 104, h = 46;
@@ -3561,7 +3823,8 @@ function drawDeco(kind, x, theme, far) {
     if (theme === "sneeuw") { g.fillStyle = "#f4f8ff"; g.beginPath(); g.ellipse(px + 16, by - 27, 10, 2.5, 0, 0, 7); g.fill(); }
   } else if (kind === "bench") {
     g.fillStyle = "#6b4528"; [[px, by - 20, 46, 6], [px + 2, by - 14, 5, 14], [px + 39, by - 14, 5, 14], [px, by - 34, 46, 6], [px + 4, by - 30, 4, 10], [px + 38, by - 30, 4, 10]].forEach(r => { g.fillRect(...r); g.strokeRect(...r); });
-    g.fillStyle = "#fff"; g.fillRect(px, by - 24, 46, 4); g.fillRect(px, by - 38, 46, 4);
+    // snow on the seat and the backrest, except in summer, spring and autumn
+    if (!(L && L.d && L.d.summer)) { g.fillStyle = "#fff"; g.fillRect(px, by - 24, 46, 4); g.fillRect(px, by - 38, 46, 4); }
   } else if (kind === "sofa") {
     shadowAt(px + 40, by, 42);
     g.fillStyle = "#4f6280"; g.beginPath(); rp(px, by - 40, 84, 28, 8); g.fill(); g.stroke();
@@ -3762,7 +4025,7 @@ function drawExit(theme) {
   g.lineJoin = "round"; g.strokeStyle = OUT; g.lineWidth = 2;
   const style = L.d.exitStyle;
   if (style === "arch") {
-    const sn = !["bos", "kust", "straat", "grot", "lava", "zwart", "dek", "marmer", "travertino"].includes(theme);
+    const sn = !["bos", "kust", "straat", "grot", "lava", "zwart", "dek", "marmer", "travertino", "granit", "rose"].includes(theme);
     [x - 26, x + 50].forEach(px => { g.fillStyle = "#6b4528"; g.fillRect(px, by - 110, 10, 110); g.strokeRect(px, by - 110, 10, 110); g.fillStyle = "#8a5a32"; g.fillRect(px + 2, by - 108, 3, 106); });
     g.font = "700 14px Fredoka, sans-serif"; const w = Math.max(96, g.measureText(L.d.exitLabel).width + 24);
     g.fillStyle = "#c9955a"; g.beginPath(); rp(x + 14 - w / 2, by - 132, w, 30, 4); g.fill(); g.stroke();
@@ -4986,7 +5249,7 @@ function drawTideBar() {
   g.fillStyle = danger ? "#7ad0ff" : "#ffd25e"; g.beginPath(); rp(x + 10, y + h - 13, Math.max(6, (bw - 20) * w.f), 6, 3); g.fill();
   g.textBaseline = "middle"; g.textAlign = "left"; g.font = "700 15px Fredoka, sans-serif"; g.fillStyle = "#fff";
   emoji("🌊", x + 22, y + 17, 18);
-  const label = { low: T("Low tide: cross now!", "Eb: steek nu over!"), rise: T("The sea is coming in!", "De zee komt op!"), high: T("High tide: wait on a sandbank", "Vloed: wacht op een zandbank"), fall: T("The sea is going out", "De zee gaat weg") }[w.phase];
+  const label = { low: T("Low tide: cross now!", "Eb: steek nu over!"), rise: T("The sea is coming in!", "De zee komt op!"), high: T("High tide: wait on a boardwalk", "Vloed: wacht op een vlonder"), fall: T("The sea is going out", "De zee gaat weg") }[w.phase];
   g.fillStyle = "#fff"; g.fillText(label, x + 38, y + 17);
   g.textAlign = "right"; g.font = "700 18px Fredoka, sans-serif"; g.fillStyle = danger ? "#a8e4ff" : "#ffd25e";
   g.fillText(Math.ceil(secs) + " s", x + bw - 12, y + 17);

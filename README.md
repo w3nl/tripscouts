@@ -62,8 +62,9 @@ Choose a trip on the **map of Europe** (🗺️ on the title screen). Every trip
 | 🐋 **Iceland** (summer!) | on board the fictional cruise ship MS Lundi | the green Faroe Islands, a day at sea with whales, Reykjavík, geysers that shoot you into the air, waterfalls and Icelandic horses, a volcano with rivers of lava, the glacier lagoon (jump from ice floe to ice floe), the black beach with puffins and home by ship |
 | 🏛️ **Greece** (summer!) | apartments in the fictional island village of Melitaki | a white village with blue domes and cats, the Acropolis in Athens, a race in Olympia, the oracle of Delphi, a basket up to the monasteries of Meteora, donkeys and a black beach on Santorini, Poseidon's islands with the Trojan horse, and the gorge of Crete with a taverna where you smash plates. Opa! |
 | 🍕 **Tuscany** (spring!) | the fictional agriturismo Podere Le Lucciole near the fictional village of Collebello, Italy | a truffle dog in the Chianti, the leaning tower of Pisa, the Duomo of Florence, by bike on the walls of Lucca, a practice race for the Palio in Siena, by Vespa through the green Val d'Orcia, the hot springs of Saturnia, and a last pizza on the coast |
+| ⚓ **Brittany** (autumn!) | Gîte Ti Krampouezh near the fictional fishing village of Plouminou, France | a seal pup in the harbour, a race against the tide to Mont-Saint-Michel, crêpes in Locronan, the standing stones of Carnac, the pink granite coast, a lighthouse in a storm at the Pointe du Raz, the ramparts of Saint-Malo, and a fest-noz |
 
-Coming later: Brittany (ideas in [docs/ideas.md](docs/ideas.md)).
+Every grey dot on the map is a trip now. More ideas are in [docs/ideas.md](docs/ideas.md).
 
 ## Contributing
 
