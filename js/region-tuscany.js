@@ -77,7 +77,7 @@ const TUSCANY_LEVELS = [
     doneMsg: T("Three paintbrushes, one happy painter and a dome that took 16 years to build. We did it in one afternoon. Bravissimo!", "Drie penselen, één blije schilder en een koepel waar ze 16 jaar over deden. Wij in één middag. Bravissimo!")
   }),
   genLevel({ ...TU,
-    seed: 15404, w: 335, ride: { kind: "bike", len: 120 }, day: dayLabel(3), name: T("By Bike on the Walls of Lucca", "Fietsen op de muren van Lucca"), theme: "straat", scene: "verona", backdrop: "lucca",
+    seed: 15404, w: 335, ride: { kind: "bike", sign: "lucca", len: 120 }, day: dayLabel(3), name: T("By Bike on the Walls of Lucca", "Fietsen op de muren van Lucca"), theme: "straat", scene: "verona", backdrop: "lucca",
     sub: T("Lucca still has its old city walls, all the way round. On top there's a wide path with trees, and everyone cycles there. Find three rings of buccellato, Lucca's sweet bread.",
       "Lucca heeft nog steeds zijn oude stadsmuren, helemaal rondom. Bovenop loopt een breed pad met bomen, en daar fietst iedereen. Zoek drie ringen buccellato, het zoete brood van Lucca."),
     keyType: "🍩", keyHud: "🍩", keyName: T("rings of buccellato", "ringen buccellato"),

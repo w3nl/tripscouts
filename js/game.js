@@ -81,8 +81,12 @@ const RIDE_FEEL = {
   // a SUP board: paddling takes a while to get going, and the board glides on when you stop
   sup: { top: 5.6, back: 2.6, coast: 0, acc: .09, brake: .025 },
   // a pedal boat: a bit quicker off the mark than a SUP board, and it glides on too
-  pedalo: { top: 5.8, back: 3, coast: 0, acc: .12, brake: .03 }
+  pedalo: { top: 5.8, back: 3, coast: 0, acc: .12, brake: .03 },
+  // a Vespa (a bike ride with look "vespa"): faster than a bike, and it takes a moment to stop
+  vespa: { top: 7.8, back: 2.4, coast: 0, acc: .26, brake: .06 }
 };
+/** What you actually ride: a bike ride with look "vespa" is a Vespa (older cached files just see a bike). */
+function rideLook(kind) { const r = L.d.ride; return kind && r && r.look && RIDE_FEEL[r.look] ? r.look : kind; }
 const HUSKY_LEAD = 100;
 function rideAt(col) { const r = L.d.ride; return r && col >= r.x0 && col <= r.x1 ? r.kind : null; }
 /** The rider's bounds on either bike, including the lean and the height of a jump. */
@@ -433,7 +437,7 @@ function step() {
   if (P.slide && wantJump) P.slide = 0;
   // On a ride you move the way that thing moves (RIDE_FEEL).
   if (P.ride) {
-    const r = RIDE_FEEL[P.ride], want = ax > 0 ? r.top : ax < 0 ? -r.back : r.coast, d = want - P.vx;
+    const r = RIDE_FEEL[rideLook(P.ride)], want = ax > 0 ? r.top : ax < 0 ? -r.back : r.coast, d = want - P.vx;
     if (P.onGround) P.vx += Math.sign(d) * Math.min(Math.abs(d), d * (P.vx || d) > 0 ? r.acc : r.brake);
     else if (ax) P.vx = Math.max(-r.back, Math.min(r.top, P.vx + ax * .2));
     if (ax) P.face = ax;
@@ -477,7 +481,7 @@ function step() {
       P.railV -= jumpHeld || P.railV < 0 ? .4 : .8;
       if (!P.railJump) P.railV = 0;
     }
-  } else P.railDuck = P.ride === "bike" && goDown && P.onGround && !wantJump;
+  } else P.railDuck = P.ride === "bike" && rideLook(P.ride) === "bike" && goDown && P.onGround && !wantJump;
   const ladderCell = ty => cell(lc, ty) === "|" || (cell(lc, ty) === "=" && cell(lc, ty + 1) === "|");
   const feetRow = Math.floor((P.y + P.h - 1) / TS);
   let onLadder = false; for (let ty = Math.floor(P.y / TS); ty <= feetRow; ty++) if (ladderCell(ty)) onLadder = true;

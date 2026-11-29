@@ -373,13 +373,31 @@ test.describe('gemengde versies', () => {
     await page.route('**/js/world.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: old }));
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await seed(page, { region: 'greece', unlocked: 8 });
-    for (const day of [1, 2, 6]) { // the white village (kust), Athens (marble tiles) and Santorini (black sand)
+    for (const day of [0, 1, 5]) { // the white village (kust), Athens (marble tiles) and Santorini (black sand)
       await startDay(page, day);
       const f = await page.evaluate(() => frame);
       await page.waitForTimeout(400);
       expect(errors).toEqual([]);
       expect(await page.evaluate(() => frame)).toBeGreaterThan(f);
       await page.evaluate(() => toTitle());
+    }
+  });
+
+  test('een oudere world.js (v104) naast de nieuwe Toscaanse levels laat het spel niet vastlopen, ook niet op de Vespa', async ({ page }) => {
+    // The same pattern as Greece: scene "verona" or "costa" with the Tuscan scene as backdrop, travertine as tiles on
+    // "kust", and the Vespa as a bike ride with look "vespa" (an older world.js just draws a bike).
+    const old = require('fs').readFileSync(path.join(__dirname, 'fixtures', 'world-v104.js'), 'utf8');
+    await page.route('**/js/world.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: old }));
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await seed(page, { region: 'tuscany', unlocked: 8 });
+    for (const day of [1, 5, 6, 7]) { // Pisa, the Vespa, Saturnia (travertine) and the coast
+      await startDay(page, day);
+      if (day === 5) await page.evaluate(() => { const rd = L.d.ride; P.x = (rd.x0 + 2) * TS; P.y = groundTop(rd.x0 + 2) * TS - P.h; held.right = true; });
+      const f = await page.evaluate(() => frame);
+      await page.waitForTimeout(400);
+      expect(errors).toEqual([]);
+      expect(await page.evaluate(() => frame)).toBeGreaterThan(f);
+      await page.evaluate(() => { held.right = false; toTitle(); });
     }
   });
 

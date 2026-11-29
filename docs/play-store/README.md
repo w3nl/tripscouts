@@ -19,7 +19,7 @@ TripScouts
 **Short description** (max. 80 characters)
 
 ```text
-Scout 13 holiday trips for the family: a level a day, with puzzles and codes.
+Scout 14 holiday trips for the family: a level a day, with puzzles and codes.
 ```
 
 **Full description** (max. 4000 characters)
@@ -27,7 +27,7 @@ Scout 13 holiday trips for the family: a level a day, with puzzles and codes.
 ```text
 Two families want to go on holiday together, but they can't agree where. The snow or the sun? A cabin, a chalet or a campsite? So they send you ahead: you are the trip scout.
 
-Pick a trip on the map of Europe, try it out for a week and tell the families what you think. Every day is a new level: eight days per trip, thirteen trips, 104 levels in all.
+Pick a trip on the map of Europe, try it out for a week and tell the families what you think. Every day is a new level: eight days per trip, fourteen trips, 112 levels in all.
 
 Walk, jump, slide and swim your way through every day. Find the three lost things, help the others with a task and crack the code lock with the clues on the signs along the way.
 
@@ -43,6 +43,9 @@ Every trip plays differently:
 • The Ardèche in summer: canoe under the Pont d'Arc, explore the Chauvet Cave with its ancient paintings, market day, lavender and sunflowers, the grape harvest and a 2CV on every corner
 • The Veneto in summer: hop by vaporetto from island to island in Venice, Murano and Burano, flamingos in the lagoon, opera in Verona's Arena, the Dolomites and the Lido
 • Catalonia in summer: the Sagrada Família and Gaudí's houses in Barcelona, the long escalators up to Park Güell, the monastery on Montserrat, pedal boats on the beach, a flamenco evening and sailing along the Costa Brava
+• Iceland in summer: a cruise via the green Faroe Islands, whales from the deck, a geyser that shoots you into the sky, a glowing volcano and ice floes in the glacier lagoon
+• Greece in summer: a white village with blue domes, the Acropolis, a race in Olympia, a basket up the rocks of Meteora and plates to smash in a Cretan taverna
+• Tuscany in summer: hold up the leaning tower of Pisa, gelato in Florence, a bike on the walls of Lucca, the Palio in Siena, a Vespa through the golden hills, warm pools in Saturnia and a last pizza
 
 • Play as one of the nine, or make your own hero: height, hair, coat, glasses, hat and scarf
 • Locks of every kind: codes, tunes, colours, arrows, words and clocks, with hints if you get stuck
@@ -68,7 +71,7 @@ TripScouts
 **Korte beschrijving**
 
 ```text
-Verken 13 vakanties voor het gezin: elke dag een level, met puzzels en codes.
+Verken 14 vakanties voor het gezin: elke dag een level, met puzzels en codes.
 ```
 
 **Volledige beschrijving**
@@ -76,7 +79,7 @@ Verken 13 vakanties voor het gezin: elke dag een level, met puzzels en codes.
 ```text
 Twee gezinnen willen samen op vakantie, maar ze kunnen niet kiezen waarheen. De sneeuw of de zon? Een huisje, een chalet of een camping? Dus sturen ze jou vooruit: jij bent de reisverkenner.
 
-Kies een reis op de kaart van Europa, probeer hem een week uit en vertel de gezinnen wat je ervan vindt. Elke dag is een nieuw level: acht dagen per reis, dertien reizen, 104 levels in totaal.
+Kies een reis op de kaart van Europa, probeer hem een week uit en vertel de gezinnen wat je ervan vindt. Elke dag is een nieuw level: acht dagen per reis, veertien reizen, 112 levels in totaal.
 
 Loop, spring, glij en zwem je een weg door elke dag. Vind de drie verdwenen dingen, help de anderen met een opdracht en kraak het codeslot met de aanwijzingen die onderweg op bordjes staan.
 
@@ -92,6 +95,9 @@ Elke reis speelt anders:
 • De Ardèche in de zomer: met de kano onder de Pont d'Arc door, de grot van Chauvet met eeuwenoude schilderingen, marktdag, lavendel en zonnebloemen, de druivenoogst en op elke hoek een 2CV
 • Veneto in de zomer: met de vaporetto van eiland naar eiland in Venetië, Murano en Burano, flamingo's in de lagune, opera in de Arena van Verona, de Dolomieten en het Lido
 • Catalonië in de zomer: de Sagrada Família en de huizen van Gaudí in Barcelona, de lange roltrappen naar Park Güell, het klooster op Montserrat, waterfietsen op het strand, een flamenco-avond en zeilen langs de Costa Brava
+• IJsland in de zomer: een cruise via de groene Faeröer, walvissen vanaf het dek, een geiser die je de lucht in schiet, een gloeiende vulkaan en ijsschotsen in het gletsjermeer
+• Griekenland in de zomer: een wit dorpje met blauwe koepels, de Akropolis, een race in Olympia, in een mand de rotsen van Meteora op en borden kapotgooien in een Kretenzische taverna
+• Toscane in de zomer: de scheve toren van Pisa tegenhouden, gelato in Florence, fietsen op de muren van Lucca, de Palio in Siena, met de Vespa door de gouden heuvels, warme badjes in Saturnia en een laatste pizza
 
 • Speel als een van de negen, of maak je eigen held: lengte, haar, jas, bril, muts en sjaal
 • Allerlei sloten: codes, melodietjes, kleuren, pijlen, woorden en klokken, met tips als je vastzit

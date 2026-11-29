@@ -25,6 +25,10 @@ const RIDE_SIGNS = {
   pedalo: [T("Pedal boats for hire! Pedal with ← and →: it takes a moment to get going, and the boat glides on.", "Waterfietsen te huur! Trap met ← en →: op gang komen duurt even, en de waterfiets glijdt door."),
     T("Jump over the buoys: the whole pedal boat hops. Bump into a rock and you fall in: splash, a heart less, back to the last flag!", "Spring over de boeien: de hele waterfiets wipt mee. Bots je tegen een rots, dan val je in het water: plons, een hartje minder, terug naar de laatste vlag!"),
     T("Pedalling at sea: a bike that can't get a flat tyre.", "Fietsen op zee: een fiets die nooit een lekke band krijgt.")],
+  // a hired bike on the walls of Lucca: the bike ride with its own sign (ride.sign)
+  lucca: [T("Bikes for hire on the walls! Pedal with ← and →, and jump over the obstacles.", "Fietsen te huur op de muren! Trap met ← en → en spring over de hindernissen."),
+    T("Hold ↓, 💬 or X/B on a controller to duck under the branches of the plane trees.", "Houd ↓, 💬 of X/B op een controller vast om onder de takken van de platanen te bukken."),
+    T("Ring your bell at the walkers. Everyone does.", "Bel naar de wandelaars. Dat doet iedereen.")],
   vespa: [T("A Vespa! Ride with ← and →: it goes faster than a bike, and it takes a moment to stop.", "Een Vespa! Rijd met ← en →: hij gaat harder dan een fiets, en stoppen duurt even."),
     T("Jump over the hay bales. Helmet on, and say ciao to every cypress.", "Spring over de hooibalen. Helm op, en zeg ciao tegen elke cipres.")],
   railbike: [T("A rail bike! Pedal with ← and →. The bike stays on the rails.", "Een spoorfiets! Trap met ← en →. De fiets blijft op de rails."),
@@ -178,7 +182,7 @@ function genLevel(o) {
         const mid = Math.floor(len / 2) + 4;
         slots.push([x0 + mid, rowAt(mid) - 3, "river"]);
       }
-      ride = { kind, x0, x1, ...(["railbike", "bike"].includes(kind) ? { hazards, row: top } : {}), ...(look ? { look } : {}) };
+      ride = { kind, x0, x1, ...(["railbike", "bike"].includes(kind) ? { hazards, row: top } : {}), ...(look ? { look } : {}), ...(o.ride.sign ? { sign: o.ride.sign } : {}) };
       gy = rowAt(len - 1); cur = x1 + 1; bad.add(x1 + 1); bad.add(x1 + 2);
       rideDone = true;
       x = x1 + 3; continue;
@@ -305,7 +309,7 @@ function genLevel(o) {
   } else if (ride) {
     // a ride gets a sign at the start that says how it works, and a flag where you get off again
     const c = free(ride.x0 - 6, 3, ride.x0 - 2);
-    const lines = ["railbike", "husky", ...SEA_RIDES].includes(ride.kind) ? RIDE_SIGNS[ride.kind] : [...RIDE_SIGNS[ride.look || ride.kind],
+    const lines = ["railbike", "husky", ...SEA_RIDES].includes(ride.kind) ? RIDE_SIGNS[ride.kind] : [...RIDE_SIGNS[ride.sign || ride.look || ride.kind],
       T("Small bumps stop you. Hit a tall rock and you fall: back to the last flag!", "Kleine hindernissen stoppen je. Raak je een hoge rots, dan val je: terug naar de laatste vlag!")];
     ents.push(["sign", c, yAt(c), lines]);
     if (["railbike", "bike", "husky", ...SEA_RIDES].includes(ride.kind)) {
@@ -421,7 +425,7 @@ function lockKeys(c) {
 const DECO_FOOT = {
   bagpipes: [0, 1], balcony: [-1, 2], bath: [-1, 2], bed: [-1, 2], bench: [0, 1], bike: [-1, 1], boatdeco: [0, 2], buranohouse: [-1, 2],
   cake: [-1, 2], canoe: [0, 2], capanna: [0, 1], caravan: [0, 4], casone: [0, 1], castle: [-1, 2], chalet: [-1, 3], cheese: [-1, 1], church: [-1, 5],
-  clogs: [-1, 1], column: [-1, 1], cow: [0, 1], dalahorse: [0, 1], deuche: [0, 3], dune: [-1, 2], fika: [0, 1], fire: [-1, 1], flamenco: [-1, 2], gablehouse: [-1, 1], gaudihouse: [-1, 2],
+  clogs: [-1, 1], column: [-1, 1], cow: [0, 1], dalahorse: [0, 1], deuche: [0, 3], fiat500: [0, 2], pisatower: [-1, 2], pisapose: [0, 1], pizzaoven: [-1, 2], haybale: [0, 1], contradaflag: [0, 1], farmhouse: [-1, 4], well: [0, 1], umbrellas: [-2, 3], dune: [-1, 2], fika: [0, 1], fire: [-1, 1], flamenco: [-1, 2], gablehouse: [-1, 1], gaudihouse: [-1, 2],
   gelatocart: [0, 1], glassshop: [-1, 2], gondola: [-1, 3], heather: [-1, 1], highlandhouse: [-1, 2], igloo: [-1, 2], kicksled: [-1, 1],
   kitchen: [-1, 4], larch: [-1, 1], lavender: [0, 1], lizard: [-1, 1], legoset: [-1, 3], lighthouse: [-1, 1], mas: [-1, 3], maypole: [0, 1], moosedeco: [0, 1],
   muskox: [0, 1], amphora: [0, 0], bluedome: [-1, 2], cats: [0, 1], donkey: [0, 1], greekcolumn: [0, 0], greekmill: [-1, 1],

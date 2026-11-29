@@ -133,7 +133,7 @@ const REGIONS = [
       T("A kitten in a white village, owls on old coins, a race in Olympia, an oracle who saw tzatziki, a basket up the rocks of Meteora, a donkey on a black beach, a wooden horse we didn't open and plates smashed for luck. Opa!",
         "Een katje in een wit dorpje, uilen op oude munten, een race in Olympia, een orakel dat tzatziki zag, in een mand de rotsen van Meteora op, een ezeltje op een zwart strand, een houten paard dat we niet openmaakten en borden kapot voor geluk. Opa!")] }
 ,
-  { id: "tuscany", name: T("Tuscany", "Toscane"), icon: "🍕", lon: 11.1, lat: 43.4, scene: "chianti", summer: true,
+  { id: "tuscany", name: T("Tuscany", "Toscane"), icon: "🍕", lon: 11.1, lat: 43.4, labelLeft: true, labelDy: .9, scene: "chianti", summer: true,
     place: "Collebello", blurb: T("A summer week on a farm in the Chianti hills: the leaning tower of Pisa, Florence, the walls of Lucca, the Palio of Siena, a Vespa, hot springs and pizza.",
       "Een zomerweek op een boerderij in de heuvels van de Chianti: de scheve toren van Pisa, Florence, de muren van Lucca, de Palio van Siena, een Vespa, warme bronnen en pizza."),
     levels: typeof TUSCANY_LEVELS !== "undefined" ? TUSCANY_LEVELS : [],

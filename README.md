@@ -61,8 +61,9 @@ Choose a trip on the **map of Europe** (🗺️ on the title screen). Every trip
 | 🦎 **Catalonia** (summer!) | Camping Cala Brisa near the fictional village of Roca Blava, on the Costa Brava, Spain | arrival in a little bay, Barcelona and the Sagrada Família, Park Güell up the long outdoor escalators, the monastery on Montserrat by cable car, pedal boats on the beach, a flamenco evening and sailing from bay to bay |
 | 🐋 **Iceland** (summer!) | on board the fictional cruise ship MS Lundi | the green Faroe Islands, a day at sea with whales, Reykjavík, geysers that shoot you into the air, waterfalls and Icelandic horses, a volcano with rivers of lava, the glacier lagoon (jump from ice floe to ice floe), the black beach with puffins and home by ship |
 | 🏛️ **Greece** (summer!) | apartments in the fictional island village of Melitaki | a white village with blue domes and cats, the Acropolis in Athens, a race in Olympia, the oracle of Delphi, a basket up to the monasteries of Meteora, donkeys and a black beach on Santorini, Poseidon's islands with the Trojan horse, and the gorge of Crete with a taverna where you smash plates. Opa! |
+| 🍕 **Tuscany** (summer!) | the fictional agriturismo Podere Le Lucciole near the fictional village of Collebello, Italy | a truffle dog in the Chianti, the leaning tower of Pisa, the Duomo of Florence, by bike on the walls of Lucca, the Palio in Siena, by Vespa through the Val d'Orcia, the hot springs of Saturnia, and a last pizza on the coast |
 
-Coming later: Brittany and Tuscany (ideas in [docs/ideas.md](docs/ideas.md)).
+Coming later: Brittany (ideas in [docs/ideas.md](docs/ideas.md)).
 
 ## Contributing
 
