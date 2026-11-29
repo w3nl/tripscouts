@@ -191,7 +191,8 @@ function genLevel(o) {
       // A boat or an ice floe floats on the water (row 12): on high ground the bank first steps down to the water.
       if (o.movers !== "gondola" && gy < 12) { ground.push([cur, x, gy]); cur = x + 1; bad.add(x); bad.add(x + 1); gy = 12; }
       // An escalator always goes up the hill: on high ground the path first steps down to the foot of the hill.
-      if (o.moverLook === "escalator" && gy - hHigh < 2) { ground.push([cur, x, gy]); cur = x + 1; bad.add(x); bad.add(x + 1); gy = hLow; }
+      // (so does the monks' basket on Meteora: it is hauled up the rock)
+      if ((o.moverLook === "escalator" || o.moverLook === "basket") && gy - hHigh < 2) { ground.push([cur, x, gy]); cur = x + 1; bad.add(x); bad.add(x + 1); gy = hLow; }
       const gap = o.ferryGap || 7;
       ground.push([cur, x + 1, gy]);
       for (let i = 0; i < gap; i++) bad.add(x + 2 + i);
@@ -420,7 +421,8 @@ const DECO_FOOT = {
   clogs: [-1, 1], column: [-1, 1], cow: [0, 1], dalahorse: [0, 1], deuche: [0, 3], dune: [-1, 2], fika: [0, 1], fire: [-1, 1], flamenco: [-1, 2], gablehouse: [-1, 1], gaudihouse: [-1, 2],
   gelatocart: [0, 1], glassshop: [-1, 2], gondola: [-1, 3], heather: [-1, 1], highlandhouse: [-1, 2], igloo: [-1, 2], kicksled: [-1, 1],
   kitchen: [-1, 4], larch: [-1, 1], lavender: [0, 1], lizard: [-1, 1], legoset: [-1, 3], lighthouse: [-1, 1], mas: [-1, 3], maypole: [0, 1], moosedeco: [0, 1],
-  muskox: [0, 1], basalt: [-1, 1], deckchair: [0, 1], funnel: [-1, 2], grasshouse: [-1, 2], greenhouse: [-1, 2], icechunk: [0, 1],
+  muskox: [0, 1], amphora: [0, 0], bluedome: [-1, 2], cats: [0, 1], donkey: [0, 1], greekcolumn: [0, 0], greekmill: [-1, 1],
+  statue: [0, 1], taverna: [-1, 2], temple: [-2, 3], trojanhorse: [-1, 2], whitehouse: [-1, 2], basalt: [-1, 1], deckchair: [0, 1], funnel: [-1, 2], grasshouse: [-1, 2], greenhouse: [-1, 2], icechunk: [0, 1],
   icehouse: [-1, 2], icehorse: [0, 1], lifeboat: [-1, 2], puffins: [0, 1], seal: [0, 1], sheep: [0, 1], sunvoyager: [-1, 2], whale: [-1, 2], palazzo: [-1, 2], parasol: [0, 2], pedalodeco: [-1, 2], polarbear: [0, 1], presents: [-1, 1], redhouse: [-1, 2], rifugio: [-1, 2], rorbu: [-1, 2],
   saab900: [0, 4], saab93: [0, 4], saab96: [0, 3], sauna: [-1, 3], scania: [0, 5], skis: [0, 1], sleigh: [-1, 2], sofa: [-1, 2], stalagmite: [-1, 1],
   stall: [-1, 3], stave: [-1, 3], stonehouse: [-1, 2], stove: [-1, 1], sunflowers: [0, 1], table: [-1, 4], tartan: [-1, 2], tent: [-1, 2],
@@ -429,7 +431,7 @@ const DECO_FOOT = {
 /** The number of rows and the tile size (canvas.js has ROWS and TS, but that file loads after this one). */
 const ROWS_GEN = 15, TS_GEN = 32;
 /** The scenery animals that stand in the background (the same as BG_ANIMALS in world.js, which loads later). */
-const BG_KINDS = new Set(["moosedeco", "polarbear", "walrus", "muskox", "deer", "cow", "flamingo", "icehorse", "whale"]);
+const BG_KINDS = new Set(["moosedeco", "polarbear", "walrus", "muskox", "deer", "cow", "flamingo", "icehorse", "whale", "donkey"]);
 
 const DAY22 = genLevel({
   seed: 2212, w: 280, ride: { kind: "railbike", len: 120 }, day: dayLabel(1), name: T("Forest & Old Railway", "Bos & oude spoorlijn"), theme: "bos",

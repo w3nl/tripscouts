@@ -19,7 +19,7 @@ function ambKind(d) {
   if (d.river) k.beds.push("river");
   // on Montserrat and up in Park Güell the sea is far away: no waves there
   const inland = /montserrat|guell/.test(sc);
-  if ((th === "kust" && !inland) || d.water || d.swim || d.movers === "boat" || d.movers === "floe" || /adriatic|laguna|duinen|venezia|burano|fjord|faroe|ocean|blackbeach|reykjavik/.test(sc)) k.beds.push("waves");
+  if ((th === "kust" && !inland) || d.water || d.swim || d.movers === "boat" || d.movers === "floe" || /adriatic|laguna|duinen|venezia|burano|fjord|faroe|ocean|blackbeach|reykjavik|cyclades|santorini|ionian/.test(sc)) k.beds.push("waves");
   if (summer) {
     k.beds.push("breeze");
     if (th === "straat") k.events.push("bells", "coo", "bike");
@@ -28,7 +28,9 @@ function ambKind(d) {
     if (sc === "guell") k.events.push("coo");
     else if (night) k.events.push("cricket", "cricket", "owl");
     else k.events.push("bird", "bird", "bird");
-    if (/ardeche|adriatic|verona/.test(sc) || (th === "kust" && !/laguna|duinen/.test(sc))) k.beds.push("cicadas");
+    // (Greece: cicadas everywhere, also among the ruins and in the gorge; bells from the monasteries of Meteora)
+    if (/ardeche|adriatic|verona|athens|olympia|delphi|meteora|crete/.test(sc) || (th === "kust" && !/laguna|duinen/.test(sc))) k.beds.push("cicadas");
+    if (sc === "meteora") k.events.push("bells");
     if (k.beds.includes("waves")) k.events.push("gull");
     if (/dolomiti|highlands/.test(sc)) k.events.push("cowbell");
     if (d.weather) k.beds.push("shower");

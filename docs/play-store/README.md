@@ -19,7 +19,7 @@ TripScouts
 **Short description** (max. 80 characters)
 
 ```text
-Scout 12 holiday trips for the family: a level a day, with puzzles and codes.
+Scout 13 holiday trips for the family: a level a day, with puzzles and codes.
 ```
 
 **Full description** (max. 4000 characters)
@@ -27,7 +27,7 @@ Scout 12 holiday trips for the family: a level a day, with puzzles and codes.
 ```text
 Two families want to go on holiday together, but they can't agree where. The snow or the sun? A cabin, a chalet or a campsite? So they send you ahead: you are the trip scout.
 
-Pick a trip on the map of Europe, try it out for a week and tell the families what you think. Every day is a new level: eight days per trip, twelve trips, 96 levels in all.
+Pick a trip on the map of Europe, try it out for a week and tell the families what you think. Every day is a new level: eight days per trip, thirteen trips, 104 levels in all.
 
 Walk, jump, slide and swim your way through every day. Find the three lost things, help the others with a task and crack the code lock with the clues on the signs along the way.
 
@@ -68,7 +68,7 @@ TripScouts
 **Korte beschrijving**
 
 ```text
-Verken 12 vakanties voor het gezin: elke dag een level, met puzzels en codes.
+Verken 13 vakanties voor het gezin: elke dag een level, met puzzels en codes.
 ```
 
 **Volledige beschrijving**
@@ -76,7 +76,7 @@ Verken 12 vakanties voor het gezin: elke dag een level, met puzzels en codes.
 ```text
 Twee gezinnen willen samen op vakantie, maar ze kunnen niet kiezen waarheen. De sneeuw of de zon? Een huisje, een chalet of een camping? Dus sturen ze jou vooruit: jij bent de reisverkenner.
 
-Kies een reis op de kaart van Europa, probeer hem een week uit en vertel de gezinnen wat je ervan vindt. Elke dag is een nieuw level: acht dagen per reis, twaalf reizen, 96 levels in totaal.
+Kies een reis op de kaart van Europa, probeer hem een week uit en vertel de gezinnen wat je ervan vindt. Elke dag is een nieuw level: acht dagen per reis, dertien reizen, 104 levels in totaal.
 
 Loop, spring, glij en zwem je een weg door elke dag. Vind de drie verdwenen dingen, help de anderen met een opdracht en kraak het codeslot met de aanwijzingen die onderweg op bordjes staan.
 
@@ -128,7 +128,7 @@ When you replace the screenshots in Play Console, delete the old five first (Sto
 |---|---|---|
 | App icon | [`icons/icon-512.png`](../../icons/icon-512.png) | 512 × 512 |
 | Feature graphic | [`feature-graphic.png`](feature-graphic.png) | 1024 × 500 |
-| Phone screenshots (min. 2, max. 8) | `screenshot-1` to `screenshot-8`: the title screen (Iceland), the map of Europe, a geyser shooting you up in Iceland, the long escalator to Park Güell in Catalonia, swimming in Dalmatia, the cable car in Tirol, belly-sliding on Christmas Day, and making your own hero. When uploading, remove the old screenshots in Play Console first (the Netherlands and the North Pole are gone) | 1920 × 1080 |
+| Phone screenshots (min. 2, max. 8) | `screenshot-1` to `screenshot-8`: the title screen (Iceland), the map of Europe, a geyser shooting you up in Iceland, the long escalator to Park Güell in Catalonia, swimming in Dalmatia, the monks' basket up the rocks of Meteora in Greece, belly-sliding on Christmas Day, and making your own hero. When uploading, remove the old screenshots in Play Console first (the Netherlands, the North Pole and the Tirol cable car are gone) | 1920 × 1080 |
 | Tablet screenshots (7" and 10", optional) | the same eight | 1920 × 1080 |
 | **Android TV:** banner | [`tv-banner.png`](tv-banner.png) | 1280 × 720 |
 | **Android TV:** screenshots (min. 1) | the same eight | 1920 × 1080 |
