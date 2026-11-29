@@ -425,7 +425,7 @@ function chaletShape(x, y, s, wall, roof) {
   g.fillStyle = "#f4f8ff"; g.beginPath(); g.moveTo(x - 6 * s, y - 20 * s); g.lineTo(x + 15 * s, y - 34 * s); g.lineTo(x + 36 * s, y - 20 * s); g.lineTo(x + 15 * s, y - 30 * s); g.fill();
   g.fillStyle = "#ffd27a"; g.fillRect(x + 5 * s, y - 15 * s, 5 * s, 5 * s); g.fillRect(x + 20 * s, y - 15 * s, 5 * s, 5 * s);
 }
-const SCENES = new Set(["pole", "alps", "fjord", "polder", "grachten", "duinen", "adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "grotte", "laguna", "venezia", "burano", "verona", "dolomiti"]);
+const SCENES = new Set(["pole", "alps", "fjord", "polder", "grachten", "duinen", "adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "grotte", "laguna", "venezia", "burano", "verona", "dolomiti", "costa", "barcelona", "vespre", "guell", "montserrat"]);
 /** A small windmill in the background (sails do not turn there: the layer is drawn once). */
 function farMill(x, y, s, body, sail) {
   g.fillStyle = body; g.beginPath(); g.moveTo(x - 6 * s, y); g.lineTo(x - 3 * s, y - 26 * s); g.lineTo(x + 3 * s, y - 26 * s); g.lineTo(x + 6 * s, y); g.fill();
@@ -478,7 +478,7 @@ function caveArt(kind, x, y) {
 }
 function getSceneLayers(scene) {
   if (LAYERS[scene]) return LAYERS[scene];
-  const R = rng({ pole: 9001, alps: 9002, fjord: 9003, polder: 9004, grachten: 9005, duinen: 9006, adriatic: 9007, oldtown: 9008, falls: 9009, smaland: 9010, highlands: 9011, ardeche: 9012, grotte: 9013, laguna: 9014, venezia: 9015, burano: 9016, verona: 9017, dolomiti: 9018 }[scene] || 1), out = {};
+  const R = rng({ pole: 9001, alps: 9002, fjord: 9003, polder: 9004, grachten: 9005, duinen: 9006, adriatic: 9007, oldtown: 9008, falls: 9009, smaland: 9010, highlands: 9011, ardeche: 9012, grotte: 9013, laguna: 9014, venezia: 9015, burano: 9016, verona: 9017, dolomiti: 9018, costa: 9019, barcelona: 9020, guell: 9021, montserrat: 9022, vespre: 9020 }[scene] || 1), out = {};
   if (scene === "pole") {
     // ice floes and icebergs far away
     out.far = layerCanvas(() => {
@@ -894,6 +894,155 @@ function getSceneLayers(scene) {
       for (let x = 0; x < LW; x += 7) { const y = ridge(392, a, x) + 4; if (R() < .15) { g.fillStyle = ["#f4f4f0", "#f5d23a", "#9a5ad8", "#e8423a"][Math.floor(R() * 4)]; g.beginPath(); g.arc(x + 2, y - 6, 2, 0, 7); g.fill(); } }
     });
   }
+  else if (scene === "costa") {
+    // the Costa Brava: a deep blue sea with white sails, rocky headlands with pines, a white village with a church
+    out.far = layerCanvas(() => {
+      fillRidge(262, [[40, 2, 1], [18, 6, 2]], "#8aa0b8");
+      g.fillStyle = "#1e8ac0"; g.fillRect(0, 300, LW, 200);
+      g.fillStyle = "rgba(255,255,255,.5)"; for (let x = 0; x < LW; x += 16) g.fillRect(x + R() * 10, 306 + R() * 40, 10, 1.5);
+      // white sails on the horizon
+      for (let x = 60; x < LW; x += 180 + R() * 200) { const s = .6 + R() * .5, y = 312 + R() * 14; g.fillStyle = "#f6f6f2"; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 30 * s); g.lineTo(x + 16 * s, y - 2); g.closePath(); g.fill(); g.fillStyle = "#e8e2d8"; g.fillRect(x - 10 * s, y - 1, 26 * s, 3); }
+    });
+    out.mid = layerCanvas(() => {
+      // rocky headlands that drop into the sea, with umbrella pines; a white village with a bell tower in between
+      const a = [[22, 2, 1], [12, 5, 2], [6, 11, 3]];
+      g.fillStyle = "#b8865a"; g.beginPath(); g.moveTo(0, VIEW_H);
+      for (let x = 0; x <= LW; x += 6) { const h = Math.max(0, Math.sin(x / LW * Math.PI * 4)); g.lineTo(x, 352 - h * 54 + ridge(0, a, x) * .3); }
+      g.lineTo(LW, VIEW_H); g.fill();
+      for (let x = 10; x < LW; x += 26 + R() * 30) { const h = Math.max(0, Math.sin(x / LW * Math.PI * 4)); if (h < .35) continue; const y = 352 - h * 54 + 6;
+        g.fillStyle = "#6a4a30"; g.fillRect(x - 1.5, y - 22, 3, 18); g.fillStyle = "#3a6a32"; g.beginPath(); g.ellipse(x, y - 24, 16, 7, 0, 0, 7); g.fill(); g.fillStyle = "#4a7a3a"; g.beginPath(); g.ellipse(x - 3, y - 26, 10, 4, 0, 0, 7); g.fill(); }
+      for (const vx of [380, 1150]) {
+        // the village stands on its own green hill by the sea, never in the water
+        g.fillStyle = "#b8865a"; g.beginPath(); g.moveTo(vx - 90, 372); g.quadraticCurveTo(vx - 40, 300, vx + 80, 296); g.quadraticCurveTo(vx + 200, 300, vx + 250, 372); g.closePath(); g.fill();
+        g.fillStyle = "#7a9a52"; g.beginPath(); g.moveTo(vx - 70, 340); g.quadraticCurveTo(vx - 30, 302, vx + 80, 299); g.quadraticCurveTo(vx + 190, 302, vx + 230, 340); g.quadraticCurveTo(vx + 80, 318, vx - 70, 340); g.fill();
+        for (let i = 0; i < 9; i++) { const hx = vx + i * 18 - 10 * (i % 3), hy = 318 - (i % 4) * 5 - (i > 2 && i < 7 ? 6 : 0); g.fillStyle = "#f6f2ea"; g.fillRect(hx, hy - 16, 18, 22); g.fillStyle = "#c8583a"; g.fillRect(hx - 1, hy - 18, 20, 3); g.fillStyle = "#3a6aa8"; g.fillRect(hx + 6, hy - 10, 4, 6); }
+        g.fillStyle = "#efe6d4"; g.fillRect(vx + 70, 250, 18, 60); g.fillStyle = "#3a2a1a"; g.fillRect(vx + 75, 258, 8, 10); g.fillStyle = "#c8583a"; g.beginPath(); g.moveTo(vx + 68, 250); g.lineTo(vx + 79, 234); g.lineTo(vx + 90, 250); g.fill();
+      }
+    });
+    out.near = layerCanvas(() => {
+      const a = [[8, 4, 2], [4, 9, 1]];
+      fillRidge(392, a, "#e8d6ae", "#f6e8c8");
+    });
+  }
+  else if (scene === "barcelona" || scene === "vespre") {
+    // Barcelona: the hills of Collserola with the church on Tibidabo, the towers of the Sagrada Família above
+    // the city blocks (with their cut-off corners), Gaudí's wavy houses and palm trees along the avenue
+    out.far = layerCanvas(() => {
+      const a = [[30, 2, 1], [14, 6, 2]];
+      fillRidge(250, a, "#8a9a88");
+      // Tibidabo: a church on the highest hill
+      const tx = 980, ty = ridge(250, a, tx) + 4; g.fillStyle = "#d8cfc0"; g.fillRect(tx - 12, ty - 26, 24, 26); g.fillRect(tx - 4, ty - 44, 8, 18); g.beginPath(); g.arc(tx, ty - 46, 5, 0, 7); g.fill();
+      // the city below the hills, pale and dense
+      for (let x = 0; x < LW; x += 10 + R() * 12) { const h = 14 + R() * 30; g.fillStyle = ["#e0cdb0", "#d6c2a4", "#e8d8c0"][Math.floor(R() * 3)]; g.fillRect(x, 306 - h, 12, h + 20); }
+    });
+    out.mid = layerCanvas(() => {
+      // the Sagrada Família: a cluster of tall spires with rounded tops, still with a crane beside it
+      for (const sx of [300, 1068]) {
+        const towers = [[-58, 120], [-38, 160], [-18, 196], [4, 232], [26, 196], [46, 160], [66, 120]];
+        g.fillStyle = "#c8b28a";
+        towers.forEach(([dx, h]) => { const x = sx + dx, w = h > 200 ? 16 : 12; g.beginPath(); g.moveTo(x - w / 2, 340); g.lineTo(x - w / 2 + 2, 340 - h + 20); g.quadraticCurveTo(x, 340 - h - 8, x + w / 2 - 2, 340 - h + 20); g.lineTo(x + w / 2, 340); g.fill(); });
+        // holes in the spires and the coloured fruit on top
+        towers.forEach(([dx, h]) => { const x = sx + dx; g.fillStyle = "#8a7656"; for (let y = 340 - h + 34; y < 320; y += 14) g.fillRect(x - 1.5, y, 3, 6);
+          g.fillStyle = ["#e8423a", "#f2c42a", "#4ab868", "#f4f4f0"][Math.floor(R() * 4)]; g.beginPath(); g.arc(x, 340 - h - 6, 4, 0, 7); g.fill(); });
+        g.fillStyle = "#b89e76"; g.fillRect(sx - 70, 290, 140, 50);
+        g.fillStyle = "#8a7656"; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(sx - 56 + i * 26, 340); g.lineTo(sx - 56 + i * 26, 312); g.arc(sx - 48 + i * 26, 312, 8, Math.PI, 0); g.lineTo(sx - 40 + i * 26, 340); g.fill(); }
+        // the crane: the church is still being built (since 1882!)
+        g.strokeStyle = "#e8b83a"; g.lineWidth = 3; g.beginPath(); g.moveTo(sx + 104, 340); g.lineTo(sx + 104, 100); g.moveTo(sx + 50, 104); g.lineTo(sx + 170, 104); g.stroke();
+        g.lineWidth = 1; g.beginPath(); g.moveTo(sx + 140, 104); g.lineTo(sx + 140, 160); g.stroke();
+      }
+      // city blocks with cut-off corners and little balconies, between the two
+      for (let x = 0; x < LW; x += 42 + R() * 18) { if ((x > 210 && x < 400) || (x > 978 && x < 1170)) continue;
+        const h = 54 + R() * 30, w = 40; g.fillStyle = ["#e6d2b4", "#dcc6a6", "#ead9c2", "#d8b892"][Math.floor(R() * 4)];
+        g.beginPath(); g.moveTo(x, 344); g.lineTo(x, 344 - h); g.lineTo(x + w, 344 - h); g.lineTo(x + w, 344); g.fill();
+        g.fillStyle = "#5a4a3a"; for (let wy = 344 - h + 8; wy < 336; wy += 14) for (let wx = x + 5; wx < x + w - 6; wx += 11) { g.fillRect(wx, wy, 5, 8); g.fillRect(wx - 1, wy + 8, 7, 1.5); } }
+    });
+    out.near = layerCanvas(() => {
+      // palm trees along the avenue
+      g.fillStyle = "#cfc0a6"; g.fillRect(0, 396, LW, 40);
+      for (let x = 40; x < LW; x += 150 + R() * 60) { g.strokeStyle = "#8a6a42"; g.lineWidth = 6; g.beginPath(); g.moveTo(x, 400); g.quadraticCurveTo(x + 6, 340, x - 2, 300); g.stroke();
+        g.strokeStyle = "#2e7a3a"; g.lineWidth = 4; for (let i = 0; i < 7; i++) { const a = -Math.PI + i * Math.PI / 6; g.beginPath(); g.moveTo(x - 2, 300); g.quadraticCurveTo(x - 2 + Math.cos(a) * 22, 290 + Math.sin(a) * 8, x - 2 + Math.cos(a) * 40, 306 + Math.sin(a) * 20); g.stroke(); } }
+    });
+  }
+  else if (scene === "guell") {
+    // Park Güell: high on the hill above Barcelona. The city and the sea far below (with the Sagrada Família),
+    // the two gatehouses that look like gingerbread, the long wavy bench covered in broken tiles, and the columns
+    out.far = layerCanvas(() => {
+      g.fillStyle = "#4a9ad0"; g.fillRect(0, 270, LW, 200);
+      g.fillStyle = "rgba(255,255,255,.45)"; for (let x = 0; x < LW; x += 18) g.fillRect(x + R() * 10, 273 + R() * 8, 8, 1.2);
+      // the city stands on land: a strip of beach and land between the sea and the houses
+      g.fillStyle = "#e8d8b0"; g.fillRect(0, 284, LW, 4); g.fillStyle = "#c8b48a"; g.fillRect(0, 288, LW, 200);
+      for (let x = 0; x < LW; x += 6 + R() * 8) { const h = 6 + R() * 16; g.fillStyle = ["#e0cdb0", "#d6c2a4", "#ecdcc4"][Math.floor(R() * 3)]; g.fillRect(x, 300 - h, 7, h + 30); }
+      // the Sagrada Família, small in the distance
+      for (const sx of [520, 1290]) { g.fillStyle = "#b8a27e"; [[-12, 40], [-6, 52], [0, 62], [6, 52], [12, 40]].forEach(([dx, h]) => g.fillRect(sx + dx - 2, 300 - h, 4, h)); }
+    });
+    out.mid = layerCanvas(() => {
+      const a = [[14, 3, 1], [7, 8, 2]];
+      fillRidge(332, a, "#c8a878", "#dcc094");
+      for (const gx of [200, 960]) {
+        // a gingerbread gatehouse: brown stone, a white wavy roof like icing, a tall tower with a chequered top and a cross
+        const y = ridge(332, a, gx + 30) + 4;
+        g.fillStyle = "#a8743e"; g.fillRect(gx, y - 54, 60, 54);
+        g.fillStyle = "#f6f2ea"; g.beginPath(); g.moveTo(gx - 6, y - 50); for (let i = 0; i <= 6; i++) g.quadraticCurveTo(gx - 6 + i * 12 - 6, y - 70 - (i % 2) * 8, gx - 6 + i * 12, y - 54); g.lineTo(gx + 66, y - 50); g.fill();
+        g.fillStyle = "#5a8ad0"; for (let i = 0; i < 6; i++) g.fillRect(gx + 4 + i * 9, y - 60, 5, 4);
+        g.fillStyle = "#3a2a1a"; g.fillRect(gx + 24, y - 26, 12, 26);
+        g.fillStyle = "#b8844e"; g.fillRect(gx + 64, y - 96, 14, 96);
+        g.fillStyle = "#f4f4f0"; g.fillRect(gx + 62, y - 110, 18, 14); g.fillStyle = "#3a6ab8"; for (let i = 0; i < 4; i++) g.fillRect(gx + 62 + (i % 2) * 9, y - 110 + Math.floor(i / 2) * 7, 9, 7);
+        g.strokeStyle = "#f4f4f0"; g.lineWidth = 3; g.beginPath(); g.moveTo(gx + 71, y - 110); g.lineTo(gx + 71, y - 126); g.moveTo(gx + 64, y - 118); g.lineTo(gx + 78, y - 118); g.stroke();
+      }
+      // the long wavy bench with its broken-tile mosaic, on top of the hall of columns
+      for (const bx of [480, 1240]) { const y = ridge(332, a, bx) + 4;
+        g.fillStyle = "#e0d4bc"; for (let i = 0; i < 8; i++) { g.fillRect(bx - 160 + i * 42, y - 52, 12, 52); }
+        g.fillStyle = "#d8c8a8"; g.fillRect(bx - 170, y - 60, 330, 10);
+        g.beginPath(); g.moveTo(bx - 170, y - 60); for (let x = -170; x <= 160; x += 4) g.lineTo(bx + x, y - 70 - Math.abs(Math.sin(x / 26)) * 10); g.lineTo(bx + 160, y - 60); g.fill();
+        const tiles = ["#3a8ad8", "#f2c42a", "#e8423a", "#4ab868", "#f4f4f0", "#e87ab0"];
+        for (let x = -168; x < 158; x += 5) { const top = y - 70 - Math.abs(Math.sin(x / 26)) * 10; for (let yy = top + 2; yy < y - 60; yy += 5) { g.fillStyle = tiles[Math.floor(R() * tiles.length)]; g.fillRect(bx + x, yy, 4, 4); } }
+      }
+    });
+    out.near = layerCanvas(() => {
+      const a = [[8, 4, 2], [4, 9, 1]];
+      fillRidge(392, a, "#c8a46e", "#dcbc88");
+      for (let x = 0; x < LW; x += 60 + R() * 70) { const y = ridge(392, a, x) + 4; g.fillStyle = "#4a6a3a"; g.beginPath(); g.ellipse(x, y - 8, 14, 9, 0, 0, 7); g.fill(); }
+    });
+  }
+  else if (scene === "montserrat") {
+    // Montserrat, the "sawn mountain": a wall of rounded rock fingers in pink-grey stone, the monastery on a ledge
+    // halfway up, and the rack railway winding up to it
+    out.far = layerCanvas(() => {
+      const foot = 410;
+      // back to front, each rock finger a little lighter on the left and in shadow on the right
+      const fingers = [];
+      for (let x = -30; x < LW; x += 18 + R() * 16) fingers.push([x, 110 + R() * 130 + Math.sin(x / 140) * 40, 18 + R() * 16, R()]);
+      for (const [x, h, w, t] of fingers) {
+        const top = 300 - h + w / 2;
+        g.fillStyle = t < .5 ? "#c8aea0" : "#bea294";
+        g.beginPath(); g.moveTo(x - 6, foot); g.lineTo(x, top); g.arc(x + w / 2, top, w / 2, Math.PI, 0); g.lineTo(x + w + 6, foot); g.closePath(); g.fill();
+        g.fillStyle = "rgba(110,80,74,.22)"; g.beginPath(); g.moveTo(x + w * .55, foot); g.lineTo(x + w * .6, top); g.arc(x + w / 2, top, w / 2, -.3, 0); g.lineTo(x + w + 6, foot); g.closePath(); g.fill();
+        g.fillStyle = "rgba(255,236,224,.25)"; g.beginPath(); g.arc(x + w / 2 - 2, top + 2, w / 2 - 4, Math.PI * 1.1, Math.PI * 1.5); g.lineTo(x + w / 2 - 2, top + 30); g.closePath(); g.fill();
+      }
+      g.globalCompositeOperation = "source-atop";
+      g.strokeStyle = "rgba(120,90,80,.3)"; g.lineWidth = 2; for (let y = 120; y < foot; y += 18) { g.beginPath(); g.moveTo(0, y + R() * 6); g.lineTo(LW, y + R() * 6); g.stroke(); }
+      g.fillStyle = "rgba(255,220,200,.18)"; g.fillRect(0, 0, LW, 230);
+      g.globalCompositeOperation = "source-over";
+      // the monastery: a long pale building with many windows and the basilica's dome-less tower
+      for (const mx of [560, 1330]) { g.fillStyle = "#e8dcc8"; g.fillRect(mx - 90, 262, 180, 44); g.fillStyle = "#8a7a6a"; for (let i = 0; i < 16; i++) for (let r = 0; r < 2; r++) g.fillRect(mx - 84 + i * 11, 270 + r * 16, 5, 8);
+        g.fillStyle = "#ddd0b8"; g.fillRect(mx + 20, 232, 26, 34); g.fillStyle = "#c8583a"; g.fillRect(mx - 92, 258, 184, 5); }
+      // the foot of the mountain: scrub and pines
+      const wood = [[10, 4, 2], [6, 11, 4]];
+      g.fillStyle = "#6a8a4a"; g.beginPath(); g.moveTo(0, foot); for (let x = 0; x <= LW; x += 6) g.lineTo(x, ridge(318, wood, x)); g.lineTo(LW, foot); g.fill();
+    });
+    out.mid = layerCanvas(() => {
+      const a = [[16, 3, 1], [8, 8, 2]];
+      fillRidge(336, a, "#8a9a5a", "#a2b26a");
+      // the rack railway: a red train on a track that climbs the slope
+      g.strokeStyle = "#5a4a3a"; g.lineWidth = 2; g.beginPath(); for (let x = 0; x <= LW; x += 8) g.lineTo(x, ridge(336, a, x) - 4 - (x % 600) / 20); g.stroke();
+      for (const tx of [240, 1000]) { const ty = ridge(336, a, tx) - 4 - (tx % 600) / 20; g.fillStyle = "#c8332c"; g.fillRect(tx, ty - 14, 40, 12); g.fillStyle = "#f4f0e0"; for (let i = 0; i < 4; i++) g.fillRect(tx + 4 + i * 9, ty - 11, 6, 5); }
+      for (let x = 0; x < LW; x += 20 + R() * 26) { const y = ridge(336, a, x) + 6; g.fillStyle = "#4a6a3a"; g.beginPath(); g.ellipse(x, y - 10, 10 + R() * 6, 8, 0, 0, 7); g.fill(); }
+    });
+    out.near = layerCanvas(() => {
+      const a = [[10, 4, 2], [6, 9, 1]];
+      fillRidge(392, a, "#a8a070", "#c0b884");
+    });
+  }
   else if (scene === "grotte") {
     // inside the Chauvet Cave: a pale rock wall with paintings in charcoal and red ochre, stalactites above, a rocky floor
     out.far = layerCanvas(() => {
@@ -1070,18 +1219,18 @@ function drawSceneSky(scene) {
   const skies = { pole: ["#061024", "#14385a", "#3a6f92"], alps: ["#1a2a5a", "#5a6aa8", "#e0a5a0"], fjord: ["#050b22", "#1a2350", "#3b3f7a"],
     polder: ["#4a6488", "#8ea6c4", "#d8c8b8"], grachten: ["#0a1430", "#2a3466", "#6a5a82"], duinen: ["#5a7ca8", "#a8c4dc", "#f0dcc0"],
     adriatic: ["#2a7ad8", "#7ac0f0", "#d8f0fa"], smaland: ["#3a7ad8", "#9ad0f0", "#eef8f4"], oldtown: ["#3a7ad0", "#f0b878", "#f8d8a8"], falls: ["#3a8ad8", "#9ad0f0", "#e0f4f8"],
-    highlands: ["#7298b1", "#bdd0ce", "#f2dbac"], ardeche: ["#2a78d0", "#8ac6ee", "#f6e6c0"], laguna: ["#3a80d0", "#a0d0ee", "#f6e0c8"], venezia: ["#3a7ad0", "#9acaee", "#f8e2c4"], burano: ["#3a80d8", "#a0d4f2", "#f4ecd8"], verona: ["#2a5aa8", "#e8a888", "#f8d8a8"], dolomiti: ["#2a6ad0", "#8ac0ee", "#f0e4f0"], grotte: ["#0e0a08", "#1e1610", "#2e2218"] }[scene];
-  const summer = ["adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "laguna", "venezia", "burano", "verona", "dolomiti"].includes(scene);
+    highlands: ["#7298b1", "#bdd0ce", "#f2dbac"], ardeche: ["#2a78d0", "#8ac6ee", "#f6e6c0"], laguna: ["#3a80d0", "#a0d0ee", "#f6e0c8"], venezia: ["#3a7ad0", "#9acaee", "#f8e2c4"], burano: ["#3a80d8", "#a0d4f2", "#f4ecd8"], verona: ["#2a5aa8", "#e8a888", "#f8d8a8"], dolomiti: ["#2a6ad0", "#8ac0ee", "#f0e4f0"], costa: ["#1e74d6", "#7cc4f2", "#e8f6fa"], barcelona: ["#2a70d0", "#f2b07a", "#f8dca8"], guell: ["#2a7ad8", "#8ac8f0", "#f4ecd4"], vespre: ["#2a2a68", "#b8607a", "#f4a868"], montserrat: ["#2a6ac8", "#90c4ec", "#f2e2d0"], grotte: ["#0e0a08", "#1e1610", "#2e2218"] }[scene];
+  const summer = ["adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "laguna", "venezia", "burano", "verona", "dolomiti", "costa", "barcelona", "vespre", "guell", "montserrat"].includes(scene);
   // the sky, and in summer the sun, don't move: drawn once, then copied (screenCached())
   screenCached("sky-" + scene, () => {
     g.fillStyle = grad("sky-" + scene, () => { const gr = g.createLinearGradient(0, 0, 0, VIEW_H); gr.addColorStop(0, skies[0]); gr.addColorStop(.62, skies[1]); gr.addColorStop(1, skies[2]); return gr; });
     g.fillRect(0, 0, viewW, VIEW_H);
     if (summer) {
       // summer: a big warm sun, no stars
-      const sx = viewW * (scene === "oldtown" || scene === "ardeche" ? .78 : scene === "highlands" ? .76 : .2), sy = scene === "oldtown" ? 150 : scene === "highlands" ? 74 : 80;
+      const sx = viewW * (scene === "oldtown" || scene === "ardeche" || scene === "barcelona" || scene === "vespre" ? .78 : scene === "highlands" ? .76 : .2), sy = scene === "oldtown" ? 150 : scene === "highlands" ? 74 : scene === "vespre" ? VIEW_H * .5 : 80;
       g.fillStyle = grad("sun-" + scene, () => { const sg = g.createRadialGradient(sx, sy, 10, sx, sy, 160); sg.addColorStop(0, "rgba(255,250,210,1)"); sg.addColorStop(.25, "rgba(255,236,160,.7)"); sg.addColorStop(1, "rgba(255,236,160,0)"); return sg; });
       g.fillRect(sx - 160, sy - 160, 320, 320);
-      g.fillStyle = "#fff8d8"; g.beginPath(); g.arc(sx, sy, 30, 0, 7); g.fill();
+      g.fillStyle = scene === "vespre" ? "#ffb878" : "#fff8d8"; g.beginPath(); g.arc(sx, sy, 30, 0, 7); g.fill();
     }
   });
   if (scene === "grotte" || summer) return; // inside a cave: no sun, no stars; in summer: no stars
@@ -1234,7 +1383,7 @@ function buildInterior() {
 
 /* ---------- Kleine voorgrond-details op de grond ---------- */
 function buildGroundDecor() {
-  const list = [], th = L.d.theme, sea = L.d.ride && L.d.ride.kind === "sup" ? L.d.ride : null;
+  const list = [], th = L.d.theme, sea = L.d.ride && seaRideKind(L.d.ride.kind) ? L.d.ride : null;
   if (th === "huis") return list;
   for (let x = 0; x < L.w; x++) for (let y = 1; y < ROWS; y++) {
     if (L.grid[y][x] !== "#" || L.grid[y - 1][x] !== " ") continue;
@@ -1589,6 +1738,56 @@ function drawDeco(kind, x, theme, far) {
     blob("#b8862a", () => { for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? 9 : 11; g.lineTo(px + 33 + Math.cos(a) * r, ly - 16 + Math.sin(a) * r); } g.closePath(); });
     blob("#e0b850", () => g.arc(px + 34, ly - 16, 6, 0, 7));
     g.fillStyle = "#1d1d26"; g.beginPath(); g.arc(px + 36, ly - 18, 1.2, 0, 7); g.fill(); g.fillRect(px + 37, ly - 13, 3, 1.2);
+  } else if (kind === "gaudihouse") {
+    // a house by Gaudí, like the Casa Batlló: a wavy front covered in little blue and green tiles, balconies like
+    // masks, bone-like columns at the bottom and a roof like the scaly back of a dragon
+    shadowAt(px + 34, by, 38);
+    g.fillStyle = "#8ac8c8"; g.beginPath(); g.moveTo(px, by); g.lineTo(px, by - 96);
+    for (let i = 0; i <= 4; i++) g.quadraticCurveTo(px + i * 17 - 8, by - 104 + (i % 2) * 8, px + i * 17, by - 96 - (i % 2) * 4);
+    g.lineTo(px + 68, by); g.closePath(); g.fill(); g.stroke();
+    // the little tiles (the same for the same house: the pattern comes from H)
+    const tiles = ["#3a8ad8", "#4ab8a8", "#f4f4f0", "#7ad0d8", "#5a6ad8"];
+    for (let ty = by - 92; ty < by - 30; ty += 6) for (let tx = px + 3; tx < px + 65; tx += 6) { g.fillStyle = tiles[Math.floor(hash(tx * 3 + ty + H * 99) * 5)]; g.fillRect(tx, ty, 3, 3); }
+    // the dragon roof: round scales in orange and green, and a little tower with a cross
+    g.fillStyle = "#e8784a"; g.beginPath(); g.moveTo(px - 2, by - 96); g.quadraticCurveTo(px + 34, by - 132, px + 70, by - 96); g.fill(); g.stroke();
+    g.fillStyle = "#4ab868"; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(px + 10 + i * 12, by - 104 - Math.sin(i / 4 * Math.PI) * 12, 4, 0, 7); g.fill(); }
+    g.fillStyle = "#f4ecd8"; g.fillRect(px + 6, by - 122, 6, 22); g.strokeRect(px + 6, by - 122, 6, 22); g.strokeStyle = "#3a8ad8"; g.lineWidth = 2; g.beginPath(); g.moveTo(px + 9, by - 130); g.lineTo(px + 9, by - 122); g.moveTo(px + 5, by - 126); g.lineTo(px + 13, by - 126); g.stroke(); g.strokeStyle = OUT; g.lineWidth = 2;
+    // balconies like masks
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) { const bx = px + 8 + i * 20, byy = by - 84 + r * 24; g.fillStyle = "#e8e4d8"; g.beginPath(); g.moveTo(bx, byy); g.quadraticCurveTo(bx + 8, byy - 6, bx + 16, byy); g.lineTo(bx + 14, byy + 10); g.lineTo(bx + 2, byy + 10); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = "#2a2a30"; g.beginPath(); g.arc(bx + 5, byy + 3, 1.6, 0, 7); g.arc(bx + 11, byy + 3, 1.6, 0, 7); g.fill(); }
+    // the ground floor: big windows with bone-like columns
+    g.fillStyle = "#d8ccb0"; g.fillRect(px, by - 30, 68, 30); g.strokeRect(px, by - 30, 68, 30);
+    g.fillStyle = "#3a4a5a"; g.beginPath(); g.ellipse(px + 34, by - 14, 26, 12, 0, 0, 7); g.fill();
+    g.fillStyle = "#e8e0cc"; for (const cx of [14, 26, 42, 54]) { g.beginPath(); g.ellipse(px + cx, by - 14, 2.5, 13, 0, 0, 7); g.fill(); }
+  } else if (kind === "lizard") {
+    // the mosaic dragon (a salamander) on the steps of Park Güell: everyone wants a photo with it
+    shadowAt(px + 18, by, 22);
+    g.fillStyle = "#e8dcc0"; g.fillRect(px - 2, by - 12, 40, 12); g.strokeRect(px - 2, by - 12, 40, 12);
+    g.save(); g.translate(px + 18, by - 22);
+    g.fillStyle = "#4ab868"; g.beginPath(); g.moveTo(-26, 4); g.quadraticCurveTo(-10, -12, 10, -6); g.quadraticCurveTo(22, -4, 26, 2); g.quadraticCurveTo(18, 6, 8, 6); g.quadraticCurveTo(-8, 10, -22, 12); g.quadraticCurveTo(-34, 14, -36, 4); g.closePath(); g.fill(); g.stroke();
+    const tiles = ["#f2c42a", "#3a8ad8", "#e8423a", "#f4f4f0", "#f28a2a"];
+    for (let i = 0; i < 26; i++) { g.fillStyle = tiles[i % 5]; g.fillRect(-24 + (i * 7) % 44, -4 + Math.floor(i / 7) * 3.5, 3, 3); }
+    g.fillStyle = "#2a2a30"; g.beginPath(); g.arc(18, -2, 1.8, 0, 7); g.fill();
+    // legs, and water coming out of its mouth
+    g.strokeStyle = "#3a9a58"; g.lineWidth = 3; [[-16, 10], [-4, 8], [8, 6]].forEach(([lx, ly]) => { g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx - 3, ly + 8); g.stroke(); });
+    g.strokeStyle = "rgba(170,220,255,.9)"; g.lineWidth = 2; g.beginPath(); g.moveTo(26, 2); g.quadraticCurveTo(34, 2 + Math.sin(frame / 6), 36, 14); g.stroke();
+    g.restore(); g.strokeStyle = OUT; g.lineWidth = 2;
+  } else if (kind === "flamenco") {
+    // a little flamenco stage: wooden boards, a chair with a guitar, a red curtain and a fringed shawl
+    shadowAt(px + 32, by, 36);
+    g.fillStyle = "#b8332c"; g.fillRect(px - 2, by - 78, 70, 62); g.strokeRect(px - 2, by - 78, 70, 62);
+    g.fillStyle = "#8a1f1a"; for (let i = 0; i < 7; i++) g.fillRect(px + 2 + i * 10, by - 78, 2, 62);
+    g.fillStyle = "#f2c42a"; g.beginPath(); for (let i = 0; i < 7; i++) { g.moveTo(px + i * 10, by - 78); g.lineTo(px + 5 + i * 10, by - 70); g.lineTo(px + 10 + i * 10, by - 78); } g.fill();
+    g.fillStyle = "#8a5a32"; g.fillRect(px - 6, by - 16, 78, 16); g.strokeRect(px - 6, by - 16, 78, 16);
+    g.fillStyle = "#6a4022"; for (let i = 1; i < 6; i++) g.fillRect(px - 6 + i * 13, by - 16, 1.5, 16);
+    // the chair and the guitar leaning against it
+    g.fillStyle = "#5a3a22"; g.fillRect(px + 10, by - 40, 3, 24); g.fillRect(px + 22, by - 30, 3, 14); g.fillRect(px + 10, by - 32, 15, 3);
+    g.fillStyle = "#d8984a"; g.beginPath(); g.ellipse(px + 42, by - 24, 7, 8, 0, 0, 7); g.ellipse(px + 42, by - 36, 5, 6, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = "#2a1a10"; g.beginPath(); g.arc(px + 42, by - 28, 2.5, 0, 7); g.fill(); g.fillRect(px + 41, by - 58, 2, 22);
+  } else if (kind === "pedalodeco") {
+    // a pedal boat pulled up on the beach, with its yellow slide
+    g.save(); drawPedalo(px + 34, by - 6, 1, 0, 0, "back"); drawPedalo(px + 34, by - 6, 1, 0, 0, "front"); g.restore();
+    g.strokeStyle = OUT; g.lineWidth = 2;
   } else if (kind === "gelatocart") {
     // a gelato cart with a striped umbrella
     shadowAt(px + 26, by, 26);
@@ -2483,6 +2682,8 @@ const FLAGS = {
   ardennes: [3, (i, r) => ["#1d1d1d", "#fdda24", "#ef3340"][fl(i / 4)]],
   ardeche: [3, (i, r) => ["#002395", "#ffffff", "#ed2939"][fl(i / 4)]],
   veneto: [3, (i, r) => ["#009246", "#ffffff", "#ce2b37"][fl(i / 4)]],
+  // the Senyera of Catalonia: four red stripes on yellow
+  catalonia: [9, (i, r) => r % 2 ? "#da121a" : "#fcdd09"],
   tirol: [3, (i, r) => r === 1 ? "#ffffff" : "#c8102e"],
   norway: [7, (i, r) => { const v = i === 4 || r === 3, w = i >= 3 && i <= 5 || r >= 2 && r <= 4; return v ? "#00205b" : w ? "#ffffff" : "#ba0c2f"; }],
   pole: [3, (i, r) => ["#d8232a", "#ffffff", "#2a9a4a"][r]],
@@ -2941,6 +3142,46 @@ function drawSup(cx, y, face, rock) {
   g.fillStyle = "#f07a3a"; g.fillRect(-4, -1, 9, 1.2);
   g.restore();
 }
+/** Is this a ride on the sea (SUP board, pedal boat)? world.js keeps its own check (like rideOnSea() in game.js), so a
+ *  newer world.js still works next to an older cached levelgen.js without SEA_RIDES. */
+function seaRideKind(kind) { return kind === "sup" || kind === "pedalo"; }
+/** A pedal boat (Catalonia): two white floats, a seat with a backrest and a little yellow slide behind it, and a
+ *  paddle wheel at the back that turns with the pedalling. Drawn in two parts around the rider: "back" (floats, seat,
+ *  slide) before, "front" (the near float and the wheel cover, over the legs) after. */
+function drawPedalo(cx, y, face, rock, pedal, part) {
+  g.save(); g.translate(cx, y); g.rotate(rock || 0); g.scale(face, 1); g.lineJoin = "round"; g.strokeStyle = OUT; g.lineWidth = 1.5;
+  const float = (dy, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(-34, dy - 3); g.lineTo(26, dy - 3); g.quadraticCurveTo(38, dy - 4, 38, dy - 9); g.quadraticCurveTo(40, dy + 2, 30, dy + 5); g.lineTo(-31, dy + 5); g.quadraticCurveTo(-37, dy + 4, -34, dy - 3); g.closePath(); g.fill(); g.stroke(); };
+  if (part === "back") {
+    float(-3, "#e8eef0");
+    // the slide: a yellow chute from the back down to the water
+    g.fillStyle = "#f2c42a"; g.beginPath(); g.moveTo(-30, -30); g.quadraticCurveTo(-36, -14, -44, -4); g.lineTo(-38, -2); g.quadraticCurveTo(-30, -14, -24, -28); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#f2c42a"; g.fillRect(-31, -34, 9, 6); g.strokeRect(-31, -34, 9, 6);
+    // the seat with its backrest
+    g.fillStyle = "#2a8ad0"; g.beginPath(); rp(-14, -16, 20, 5, 2); g.fill(); g.stroke();
+    g.beginPath(); rp(-17, -34, 6, 22, 2); g.fill(); g.stroke();
+  } else {
+    // the paddle wheel at the back turns with the pedals
+    g.save(); g.translate(-22, -4); g.rotate(-pedal);
+    g.strokeStyle = "#5a6070"; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(-8, 0); g.lineTo(8, 0); g.stroke(); }
+    g.restore(); g.strokeStyle = OUT; g.lineWidth = 1.5;
+    g.fillStyle = "#f4f7f2"; g.beginPath(); g.moveTo(-30, -10); g.quadraticCurveTo(-22, -18, -14, -10); g.lineTo(-14, -6); g.lineTo(-30, -6); g.closePath(); g.fill(); g.stroke();
+    float(2, "#f8fbfc");
+    g.fillStyle = "#2a8ad0"; g.fillRect(-28, 1.5, 54, 2);
+    // the pedals under the front deck
+    g.fillStyle = "#f8fbfc"; g.beginPath(); g.moveTo(4, -2); g.lineTo(22, -2); g.quadraticCurveTo(26, -10, 20, -14); g.lineTo(10, -14); g.closePath(); g.fill(); g.stroke();
+  }
+  g.restore();
+}
+/** The legs on a pedal boat: from the seat forward to the pedals under the deck, going round. */
+function drawPedaloLegs(cx, seatY, face, k, pedal, pants) {
+  g.save(); g.translate(cx, seatY); g.scale(face, 1); g.lineJoin = "round"; g.lineCap = "round";
+  for (const [ph, c] of [[pedal + Math.PI, shade(pants, -.25)], [pedal, pants]]) {
+    const px = 16 + Math.cos(ph) * 4, py = 8 + Math.sin(ph) * 4, hip = [-1, 0], knee = [(hip[0] + px) / 2 + 2, Math.min(hip[1], py) - 5];
+    g.strokeStyle = c; g.lineWidth = 5.5 * k; g.beginPath(); g.moveTo(...hip); g.lineTo(...knee); g.lineTo(px, py); g.stroke();
+    g.fillStyle = "#3a2a22"; g.beginPath(); g.ellipse(px + 2, py, 3.2 * k, 2 * k, 0, 0, 7); g.fill();
+  }
+  g.restore();
+}
 /** The SUP paddle: held with both hands (`hand`, the lower hand), the blade dipping in ahead and pulling back. */
 function drawSupPaddle(rx, feet, face, rk, phase, hand) {
   const bx = rx + face * (16 + 10 * Math.sin(phase)) * rk, by = feet + 8, tx = hand.x + face * 2 * rk, ty = hand.y - 13 * rk;
@@ -2998,16 +3239,34 @@ function drawRideIce(c0, c1) {
 /** On a sledge or a bike you sit: the rider is moved so the hip is on the seat, and cut off just below the hem of the
     coat (so the whole body shows, for a kid as well as a grown-up); the legs are drawn with the sledge or the bike. */
 function rideSeat(kind, feet, ch) {
-  if (kind !== "sled" && kind !== "bike" && kind !== "railbike") return null;
+  if (kind !== "sled" && kind !== "bike" && kind !== "railbike" && kind !== "pedalo") return null;
   const sz = ch.size || 1, hip = (ch.kid ? 12 : 13) * sz, hem = (ch.coat === "long" ? 8 : 3) * sz;
-  const seat = kind === "sled" ? feet - 9 : feet - 26 * (kind === "railbike" ? sz : 1);
+  const seat = kind === "sled" ? feet - 9 : kind === "pedalo" ? feet - 14 : feet - 26 * (kind === "railbike" ? sz : 1);
   return { by: seat + hip, clip: seat + hem, seat: seat - feet };
 }
 /** An ice floe, a gondola of the cable car, or a little boat: you stand on top of it. */
 function drawMover(m) {
   const x = m.x, y = m.y, w = m.w, st = L.d.movers;
   g.strokeStyle = OUT; g.lineWidth = 2; g.lineJoin = "round";
-  if (st === "gondola") {
+  if (st === "gondola" && L.d.moverLook === "escalator") {
+    // A long outdoor escalator (on the way up to Park Güell): a slanted frame with glass sides from the bottom to the
+    // top, and a group of steps that carries you up (and comes back down for the next one). You see through the glass.
+    const sa = m.x0, sb = m.x1 + w, ya = m.y0, yb = m.y1, k = (yb - ya) / (sb - sa);
+    const top = sx => ya + (sx - sa) * k;
+    g.fillStyle = "rgba(180,220,235,.28)"; g.beginPath(); g.moveTo(sa, top(sa) - 26); g.lineTo(sb, top(sb) - 26); g.lineTo(sb, top(sb) + 10); g.lineTo(sa, top(sa) + 10); g.closePath(); g.fill();
+    g.strokeStyle = "#6a7480"; g.lineWidth = 2;
+    for (let sx = sa; sx <= sb; sx += 26) { g.beginPath(); g.moveTo(sx, top(sx) - 26); g.lineTo(sx, top(sx) + 10); g.stroke(); }
+    // the frame under the steps and the black handrail on top of the glass
+    g.fillStyle = "#8a929c"; g.beginPath(); g.moveTo(sa, top(sa) + 4); g.lineTo(sb, top(sb) + 4); g.lineTo(sb, top(sb) + 12); g.lineTo(sa, top(sa) + 12); g.closePath(); g.fill();
+    g.strokeStyle = "#1d2228"; g.lineWidth = 4; g.lineCap = "round"; g.beginPath(); g.moveTo(sa - 4, top(sa) - 28); g.lineTo(sb + 4, top(sb) - 28); g.stroke(); g.lineCap = "butt";
+    // the landings at both ends
+    for (const [sx, gy] of [[sa, ya], [sb, yb]]) { g.fillStyle = "#5a6470"; g.fillRect(sx - 6, gy - 34, 6, 40); g.fillStyle = "#c9ced8"; g.fillRect(sx - 6, gy - 34, 6, 3); }
+    // the moving steps: grey treads with yellow edges, level so you can stand on them
+    g.strokeStyle = OUT; g.lineWidth = 1.5;
+    g.fillStyle = "#4a525c"; g.beginPath(); rp(x, y - 2, w, 12, 2); g.fill(); g.stroke();
+    g.fillStyle = "#f2c42a"; for (let i = 0; i < 3; i++) g.fillRect(x + 2 + i * (w - 4) / 3, y - 2, (w - 4) / 3 - 2, 2.5);
+    g.fillStyle = "#2e343b"; for (let i = 1; i < 3; i++) g.fillRect(x + i * w / 3, y, 1.5, 10);
+  } else if (st === "gondola") {
     // The cable runs from the station at the bottom to the one at the top (or level, if the ground is level).
     const k = (m.y1 - m.y0) / (m.x1 - m.x0), cy = sx => m.y0 - 70 + (sx - m.x0 - w / 2) * k;
     const sa = m.x0 - TS / 2, sb = m.x1 + w + TS / 2;
@@ -3024,6 +3283,18 @@ function drawMover(m) {
     g.fillStyle = "#ffe7a8"; g.fillRect(x + 8, y - 42, w - 16, 16); g.strokeRect(x + 8, y - 42, w - 16, 16);
     g.fillStyle = "#f4f8ff"; g.fillRect(x + 2, y - 4, w - 4, 4);
     g.fillStyle = "#b8332c"; g.fillRect(x, y - 2, w, 6); g.strokeRect(x, y - 2, w, 6);
+  } else if (st === "boat" && L.d.boatLook === "sailboat") {
+    // a little sailing boat (the Costa Brava): a white hull with a blue stripe, a mast with a white sail and a red flag
+    const bob = Math.sin(frame / 20 + x * .01) * 1.4, mx = x + w * .3;
+    g.fillStyle = "#f6f7f4"; g.beginPath(); g.moveTo(x - 10, y + bob); g.lineTo(x + w + 16, y + bob); g.quadraticCurveTo(x + w + 8, y + 14 + bob, x + w - 4, y + 16 + bob); g.lineTo(x - 4, y + 16 + bob); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#2a6ab8"; g.fillRect(x - 8, y + 6 + bob, w + 20, 3);
+    g.strokeStyle = "#5a4a3a"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(mx, y + bob); g.lineTo(mx, y - 92 + bob); g.stroke();
+    // the sail fills with wind (it leans a bit with the waves), and the boom along the bottom
+    g.strokeStyle = OUT; g.lineWidth = 1.5;
+    g.fillStyle = "rgba(250,250,246,.95)"; g.beginPath(); g.moveTo(mx + 2, y - 88 + bob); g.quadraticCurveTo(mx + 30, y - 50 + bob, mx + 40, y - 30 + bob); g.lineTo(mx + 2, y - 30 + bob); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(mx - 2, y - 80 + bob); g.lineTo(mx - 26, y - 34 + bob); g.lineTo(mx - 2, y - 34 + bob); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = "#5a4a3a"; g.lineWidth = 2; g.beginPath(); g.moveTo(mx, y - 29 + bob); g.lineTo(mx + 42, y - 29 + bob); g.stroke();
+    g.fillStyle = "#e8423a"; g.beginPath(); g.moveTo(mx, y - 92 + bob); g.lineTo(mx + 12, y - 88 + bob); g.lineTo(mx, y - 84 + bob); g.fill();
   } else if (st === "boat" && L.d.boatLook === "vaporetto") {
     // a vaporetto, the water bus of Venice: a white hull, a blue stripe and a cabin with windows
     const bob = Math.sin(frame / 20 + x * .01) * 1.2;
@@ -3181,7 +3452,7 @@ function render() {
   g.imageSmoothingEnabled = false;
   const x0 = Math.max(0, fl(cx / TS) - 1), x1 = Math.min(L.w - 1, fl((cx + viewW) / TS) + 1);
   // on a SUP ride the blocks are buoys, drawn with the sea (drawRideSea())
-  const sup = L.d.ride && L.d.ride.kind === "sup" ? L.d.ride : null;
+  const sup = L.d.ride && seaRideKind(L.d.ride.kind) ? L.d.ride : null;
   for (let ty = 0; ty < ROWS; ty++) for (let tx = x0; tx <= x1; tx++) { const c = L.grid[ty][tx]; if (c !== " " && c !== "G" && c !== "H" && !(c === "S" && sup && tx >= sup.x0 && tx <= sup.x1)) drawTile(c, tx * TS, ty * TS, theme, tx, ty, T); }
   g.imageSmoothingEnabled = true;
 
@@ -3244,10 +3515,11 @@ function render() {
     const pHat = L.d.birthday === ch.name ? "party" : hat;
     if (P.rideCrash) {
       const crash = P.rideCrash, cx = P.x + P.w / 2, feet = crash.feet, k = ch.size || 1, face = P.face;
-      if (crash.kind === "sup") {
-        // fallen in: the board drifts on, you bob in the water next to it
+      if (seaRideKind(crash.kind)) {
+        // fallen in: the board (or the pedal boat) drifts on, you bob in the water next to it
         const px = cx - face * 34, water = feet - 2;
-        drawSup(cx, feet, face, Math.sin(frame / 8) * .06);
+        if (crash.kind === "pedalo") { drawPedalo(cx, feet, face, Math.sin(frame / 8) * .05, 0, "back"); drawPedalo(cx, feet, face, Math.sin(frame / 8) * .05, 0, "front"); }
+        else drawSup(cx, feet, face, Math.sin(frame / 8) * .06);
         drawFallenRider(ch, px, feet + 14, face, pHat, theme, summer);
         g.globalAlpha = .85; g.fillStyle = waterColour(); g.fillRect(px - 26, water, 52, 34); g.globalAlpha = 1;
         g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.5;
@@ -3291,8 +3563,10 @@ function render() {
       // on a SUP board both hands hold the paddle, which moves with the distance paddled
       const supPhase = P.x * .045, supRock = Math.sin(frame / 16 + P.x * .01) * .04;
       if (rd === "sup") handle = { x: 11 + 3 * Math.sin(supPhase), y: -19 };
-      if (P.onGround && !P.canoe && rd !== "sup") shadowAt(rx, feet, rd ? 24 : 11);
+      if (P.onGround && !P.canoe && !seaRideKind(rd)) shadowAt(rx, feet, rd ? 24 : 11);
       if (rd === "sup") drawSup(rx, feet, P.face, supRock);
+      // a pedal boat: the seat and the slide behind you, then you, then the hull in front of your legs
+      if (rd === "pedalo") drawPedalo(rx, feet, P.face, supRock, pedal, "back");
       if (rd === "bike") drawBike(rx, feet, P.face, rk, pedal);
       if (rd === "kicksled") drawKicksled(rx, feet, P.face);
       if (rd === "husky") drawHuskySled(rx, feet, P.face, P.x * .25);
@@ -3308,6 +3582,7 @@ function render() {
         { t: frame * 16, moving: Math.abs(P.vx) > .3 && !P.canoe && (!rd || rd === "skates" || rd === "kicksled"), scarf, summer, indoor: theme === "huis", duck: !!bikeDuck, hideLegs: rd === "railbike" && !!seat, handle });
       if (bikeDuck) g.restore();
       if (P.canoe || seat) g.restore();
+      if (rd === "pedalo") { drawPedaloLegs(rx, feet + seat.seat, P.face, rk, pedal, ch.pants); drawPedalo(rx, feet, P.face, supRock, pedal, "front"); }
       if (rd === "sup") drawSupPaddle(rx, feet, P.face, rk, supPhase, { x: rx + P.face * handle.x * rk, y: feet + handle.y * rk });
       if (rd === "ski") drawSkis(rx, feet, P.face, rk);
       if (rd === "skates") drawSkates(rx, feet, P.face, rk);

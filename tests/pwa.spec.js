@@ -1,6 +1,7 @@
 const { test, expect, chromium } = require('@playwright/test');
 const fs = require('fs'), path = require('path'), os = require('os');
 const root = path.join(__dirname, '..');
+const { seed, startDay } = require('./helpers');
 
 test.describe('een oudere offline pagina met nieuwe scripts', () => {
   test.use({ serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (Linux; Android 13) Chrome/133.0.0.0 Mobile' });
@@ -325,4 +326,23 @@ test('iPhone en iPad: op het beginscherm op volledig scherm, geen tekstvergrotin
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
   const adjust = await page.evaluate(() => getComputedStyle(document.documentElement).webkitTextSizeAdjust || getComputedStyle(document.documentElement).textSizeAdjust);
   expect(adjust).toBe('100%');
+});
+
+test('een oudere generator (zonder SEA_RIDES) naast een nieuwere game.js en world.js laat het spel niet vastlopen', async ({ page }) => {
+  // After an update a device can mix cached scripts from two versions. game.js and world.js must not need a name that
+  // only a newer levelgen.js defines: here levelgen.js is served without SEA_RIDES (renamed inside that file only).
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'levelgen.js'), 'utf8').replace(/SEA_RIDES/g, 'SEA_RIDES_OLD');
+  await page.route('**/js/levelgen.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: src }));
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await seed(page, { region: 'dalmatia', unlocked: 8 });
+  for (const day of [0, 3]) {
+    await page.evaluate(() => toTitle());
+    await startDay(page, day);
+    // walk a bit, and on day 4 stand on the SUP board and hit a rock
+    await page.evaluate(() => { const r = L.d.ride; if (r) { const rock = L.d.rocks.find(([x]) => x >= r.x0 && x <= r.x1); L.enemies = []; P.x = (rock[0] - 2) * TS; P.y = (rock[1] + 2) * TS - P.h; P.vx = 5; P.onGround = true; } held.right = true; });
+    await page.waitForTimeout(900);
+    await page.evaluate(() => { held.right = false; });
+    expect(await page.evaluate(() => frame)).toBeGreaterThan(0);
+  }
+  expect(errors).toEqual([]);
 });
