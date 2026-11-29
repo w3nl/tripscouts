@@ -3,7 +3,7 @@
 // - social-preview.png (1280×640): de social preview van de repository op GitHub (Settings → General → Social preview)
 // - tv-banner.png (1280×720): de banner voor Android TV (de TripScouts-tekening uit tools/art.js)
 // - snap-featured-banner.png (720×240): the featured banner for the Snap Store
-// - screenshot-*.png (1920×1080): for phone, tablet and TV (Google Play takes up to 8): the title, the map, six regions and your own hero
+// - screenshot-*.png (1920×1080): for phone, tablet and TV (Google Play takes up to 8): the title, the map, five regions and your own hero
 // The Chrome Web Store (docs/chrome-store/): store-icon.png (128×128: 96×96 artwork with transparent padding) and five
 // screenshot-*.jpg (1280×800, no alpha). Only these: npm run store:chrome
 const chromeOnly = process.argv[2] === 'chrome';
@@ -27,7 +27,7 @@ async function open(browser, { width, height, scale = 1, char = 0, lang = 'en', 
   await page.evaluate(([KEY, char, region, HERO]) => {
     // Every region unlocked, a few days played here and there, so the map shows progress.
     const regions = { pole: { unlocked: 8, best: { 0: 3, 1: 3 } }, tirol: { unlocked: 8, best: { 0: 3 } }, norway: { unlocked: 8, best: { 0: 3, 1: 3, 2: 3 } },
-      scotland: { unlocked: 8, best: { 0: 3, 1: 3 } },
+      scotland: { unlocked: 8, best: { 0: 3, 1: 3 } }, catalonia: { unlocked: 8, best: { 0: 3, 1: 3 } }, iceland: { unlocked: 8, best: { 0: 3, 1: 3, 2: 3 } },
       netherlands: { unlocked: 8, best: {} }, dalmatia: { unlocked: 8, best: { 0: 3 } } };
     localStorage.setItem(KEY, JSON.stringify({ unlocked: 8, char, best: { 0: 3, 1: 3, 2: 3, 3: 3 }, region, regions, hero: HERO }));
   }, [KEY, char, region, HERO]);
@@ -72,18 +72,18 @@ async function chromeStoreIcon(page, file) {
   try {
     // Screenshots: [file, region, day (null = a menu), character, walk ms, extra]
     const shots = [
-      ['screenshot-1-title.png', 'norway', null, 'me', 0],
+      ['screenshot-1-title.png', 'iceland', null, 'me', 0],
       ['screenshot-2-map.png', 'ardennes', null, 0, 0, 'map'],
-      ['screenshot-3-dalmatia.png', 'dalmatia', 0, 3, 0, 'swim'],
-      ['screenshot-4-tirol.png', 'tirol', 2, 6, 0, 'mover'],
-      ['screenshot-5-netherlands.png', 'netherlands', 1, 2, 1600],
-      ['screenshot-6-north-pole.png', 'pole', 0, 5, 0, 'mover'],
+      ['screenshot-3-iceland.png', 'iceland', 3, 3, 0, 'geyser'],
+      ['screenshot-4-catalonia.png', 'catalonia', 2, 6, 0, 'escalator'],
+      ['screenshot-5-dalmatia.png', 'dalmatia', 0, 3, 0, 'swim'],
+      ['screenshot-6-tirol.png', 'tirol', 2, 6, 0, 'mover'],
       ['screenshot-7-christmas.png', 'ardennes', 4, 8, 900, 'slide'],
       ['screenshot-8-hero.png', 'ardennes', null, 'me', 0, 'hero'],
     ];
     // Google Play: 1280×720 at 1.5× = 1920×1080, all eight. The Chrome Web Store: 1280×800, at most five, and no alpha,
     // so JPEG.
-    const CHROME_SHOTS = ['screenshot-1-title.png', 'screenshot-2-map.png', 'screenshot-3-dalmatia.png', 'screenshot-4-tirol.png', 'screenshot-7-christmas.png'];
+    const CHROME_SHOTS = ['screenshot-1-title.png', 'screenshot-2-map.png', 'screenshot-3-iceland.png', 'screenshot-4-catalonia.png', 'screenshot-7-christmas.png'];
     const sets = [
       ...(chromeOnly ? [] : [{ dir: out, width: 1280, height: 720, scale: 1.5, list: shots }]),
       { dir: chromeOut, width: 1280, height: 800, scale: 1, list: shots.filter(s => CHROME_SHOTS.includes(s[0])), jpeg: true },
@@ -95,7 +95,7 @@ async function chromeStoreIcon(page, file) {
       if (extra === 'map') {
         await page.locator('#regionBtn').click();
         await page.waitForSelector('#mapWrap:not([hidden])');
-        await page.locator('#mapBox .pin[data-region="tirol"]').hover();
+        await page.locator('#mapBox .pin[data-region="iceland"]').hover();
         await page.waitForTimeout(300);
       }
       if (extra === 'hero') {
@@ -111,6 +111,24 @@ async function chromeStoreIcon(page, file) {
           P.x = m.x + m.w / 2 - P.w / 2; P.y = m.y - P.h; P.vx = 0; P.vy = 0; P.face = 1;
         });
         await page.waitForTimeout(1500);
+      }
+      if (extra === 'geyser') {
+        // Iceland: a geyser erupts right under you and shoots you up into the air
+        await page.evaluate(() => {
+          const gs = L.geysers[1]; L.enemies.length = 0;
+          P.x = gs.x + 16 - P.w / 2; P.y = gs.y - P.h; P.vx = 0; P.vy = 0; P.face = 1;
+          L.time = GEYSER.erupt - gs.off - 2 + GEYSER.period * 3;
+        });
+        await page.waitForTimeout(330);
+      }
+      if (extra === 'escalator') {
+        // Catalonia: ride the long escalator up to Park Güell
+        await page.evaluate(() => {
+          const m = L.movers.find(m => m.y1 < m.y0); L.enemies.length = 0;
+          m.x = m.x0; m.y = m.y0; m.dir = 1; m.wait = 0;
+          P.x = m.x + m.w / 2 - P.w / 2; P.y = m.y - P.h; P.vx = 0; P.vy = 0; P.face = 1;
+        });
+        await page.waitForTimeout(1600);
       }
       if (extra === 'swim') {
         // Swimming in the sea: the middle of the first gap with water.
@@ -151,7 +169,7 @@ async function chromeStoreIcon(page, file) {
     };
     const levelShots = async (width, height) => ({ winter: await shot(width, height, 'ardennes', 4, 3, 1400), summer: await shot(width, height, 'dalmatia', 0, 8, 2200) });
     const art = await openArt(browser, port + 1);
-    const sub = 'Ten trips to scout, all across Europe';
+    const sub = 'Twelve trips to scout, all across Europe';
     // The Chrome Web Store: the store icon, the small promo tile (440×280) and the marquee (1400×560), JPEG for no alpha
     await chromeStoreIcon(art.page, path.join(chromeOut, 'store-icon.png'));
     await saveArt(art.page, path.join(chromeOut, 'small-promo-tile.jpg'), 440, 280, wide(440, 280));
