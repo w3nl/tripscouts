@@ -12,6 +12,7 @@ Småland (Sweden) is built now: see `js/region-smaland.js` and AGENTS.md.
 Scotland is built now: see `js/region-scotland.js` and AGENTS.md.
 The Ardèche is built now: see `js/region-ardeche.js` and AGENTS.md.
 The Veneto is built now: see `js/region-veneto.js` and AGENTS.md.
+Iceland is built now (a summer cruise via the Faroe Islands): see `js/region-iceland.js` and AGENTS.md.
 
 ## Transport for each trip
 
@@ -27,12 +28,13 @@ Some already exist; the others are ideas rather than plans or promises.
 - **Scotland:** a sailing boat on a loch, with gusts that change its speed.
 - **Ardèche:** a canoe on the river, with rocks, waterfalls and rapids. Built on day 2.
 - **Veneto:** a gondola through the canals, past mooring poles and low bridges.
+- **Iceland:** the cruise ship (day 2 is on its deck) and ice floes to jump across in the glacier lagoon. Built on days 2 and 7. Still an idea: a ride on an Icelandic horse that tölts, or a super jeep through a glacier river.
 
 ## The other dots
 
 Short notes to start from; add ideas here when they come up.
 
-- **Iceland:** geysers, waterfalls, black beaches, puffins, northern lights, hot springs (warm water to swim in, in winter).
+- **Iceland in winter** (a second trip, maybe): the northern lights, ice caves and hot springs to swim in while it snows.
 - **Tuscany:** cypress lanes, vineyards, hill towns, olive groves; summer or autumn.
 - **Catalonia:** beaches, Barcelona's colourful buildings, mountain monasteries; summer.
 - **Greece:** white houses with blue doors, islands, olive trees, ancient temples; summer.

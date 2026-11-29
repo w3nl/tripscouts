@@ -43,7 +43,9 @@ const SFX = {
   slide: () => tone(520, .3, "triangle", .04, 160),
   open: () => [392, 523, 659].forEach((f, i) => tone(f, .14, "triangle", .06, 0, i * .09)),
   bad: () => tone(160, .2, "square", .04, 120),
-  win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .14, "triangle", .06, 0, i * .11))
+  win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .14, "triangle", .06, 0, i * .11)),
+  // a geyser erupting nearby (Iceland): a deep rumble and a rushing whoosh of water and steam
+  geyser: () => { tone(70, .5, "sine", .05, 40); hiss(1, .06, 1200, 0, .5); hiss(.6, .03, 3000, .1, .7); }
 };
 
 /* Animal sounds, made with Web Audio like everything else (no sound files). call(): a voice that slides from f to f2,
@@ -92,6 +94,8 @@ const ANIMAL_SFX = {
   mygga: l => call(560, 600, .7, "sawtooth", .012 * l, 0, 22, 25, 3000),
   wesp: l => call(240, 260, .6, "sawtooth", .02 * l, 0, 30, 18, 1600),
   duif: l => { call(400, 340, .25, "sine", .04 * l, 0, 12, 12); call(380, 320, .4, "sine", .04 * l, .3, 12, 12); },
+  // a puffin: a low, creaky growl, like a tiny chainsaw far away
+  papegaaiduiker: l => [0, .3].forEach(t => call(260, 200, .26, "sawtooth", .03 * l, t, 25, 30, 1200)),
   bever: l => { hiss(.08, .07 * l, 700, 0, .8); call(180, 90, .1, "sine", .05 * l); },
   alg: l => call(150, 105, 1, "sawtooth", .05 * l, 0, 5, 6, 500),
   // the lost animals you bring back (task "follow"), by their emoji
@@ -104,6 +108,7 @@ const ANIMAL_SFX = {
   "🦩": l => [0, .2].forEach(t => call(500, 420, .16, "square", .03 * l, t, 0, 0, 1400)),
   "🐦": l => [0, .2].forEach((t, i) => call(1400 - i * 100, 950, .18, "triangle", .035 * l, t, 9, 25)),
   "🦔": l => [0, .07, .14].forEach(t => hiss(.04, .04 * l, 2200, t, 3)),
+  "🐴": l => [0, .12, .24].forEach((t, i) => call(900 - i * 120, 700 - i * 100, .14, "sawtooth", .03 * l, t, 20, 30, 2200)),
   "🐢": l => call(200, 150, .12, "sine", .03 * l)
 };
 /** Knocked over: a cartoon "whee" going down, and right after the stomp the animal's own sound, loud and clear. */

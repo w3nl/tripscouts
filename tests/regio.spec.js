@@ -8,16 +8,16 @@ test('the map shows the regions; choosing one switches the days, and the choice 
   await expect(page.locator('#levels .t').first()).toHaveText('Arrival in Pinebrook');
   await page.locator('#regionBtn').click();
   await expect(page.locator('#mapWrap')).toBeVisible();
-  await expect(page.locator('#mapBox .pin')).toHaveCount(10);
+  await expect(page.locator('#mapBox .pin')).toHaveCount(11);
   await expect(page.locator('#mapBox .pin.here')).toHaveAttribute('data-region', 'ardennes');
-  await expect(page.locator('#mapSoon')).toContainText('Iceland');
+  await expect(page.locator('#mapSoon')).toContainText('Tuscany');
   await expect(page.locator('#mapSoon')).toContainText('Greece');
   await expect(page.locator('#mapSoon')).not.toContainText('Scotland'); // Scotland is playable now
   await expect(page.locator('#mapSoon')).not.toContainText('Ardèche'); // and the Ardèche too
   await expect(page.locator('#mapSoon')).not.toContainText('Veneto'); // and the Veneto
-  await expect(page.locator('#mapSoon')).toContainText('Iceland');
+  await expect(page.locator('#mapSoon')).not.toContainText('Iceland'); // and Iceland
   await expect(page.locator('#mapSoon')).not.toContainText('Småland'); // Småland is playable now
-  await expect(page.locator('#mapBox .soon-dot')).toHaveCount(4);
+  await expect(page.locator('#mapBox .soon-dot')).toHaveCount(3);
   await page.locator('#mapBox .pin[data-region="tirol"]').click();
   await expect(page.locator('#title')).toBeVisible();
   await expect(page.locator('#regionName')).toHaveText('Tirol');
@@ -37,7 +37,7 @@ test('the map shows the regions; choosing one switches the days, and the choice 
 
 test('every region starts at day 1: you do not have to finish the Ardennes first', async ({ page }) => {
   await seed(page);
-  for (const id of ['pole', 'tirol', 'norway', 'scotland', 'ardeche', 'veneto']) {
+  for (const id of ['pole', 'tirol', 'norway', 'scotland', 'ardeche', 'veneto', 'iceland']) {
     await page.evaluate(id => { setRegion(id, true); toTitle(); }, id);
     await expect(page.locator('#levels button').first()).toBeEnabled();
     await expect(page.locator('#levels button').nth(1)).toBeDisabled();
@@ -82,7 +82,7 @@ test('the map works with the keyboard and the remote: arrows, Enter, and Escape 
 test('the new regions have their own scenery, enemies and checkpoint flags', async ({ page }) => {
   await seed(page, { unlocked: 8 });
   const info = await page.evaluate(() => REGIONS.map(r => ({ id: r.id, n: r.levels.length, scenes: [...new Set(r.levels.map(l => l.scene || l.theme))], enemies: [...new Set(r.levels.filter(l => l.enemies !== false).map(l => l.enemy))] })));
-  expect(info.map(r => r.n)).toEqual([8, 8, 8, 8, 8, 8, 8, 8, 8, 8]);
+  expect(info.map(r => r.n)).toEqual([8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8]);
   expect(info.find(r => r.id === 'pole').scenes).toContain('pole');
   expect(info.find(r => r.id === 'tirol').enemies).toContain('geit');
   expect(info.find(r => r.id === 'norway').enemies).toContain('troll');
@@ -95,7 +95,9 @@ test('the new regions have their own scenery, enemies and checkpoint flags', asy
   expect(info.find(r => r.id === 'ardeche').enemies).toEqual(expect.arrayContaining(['wesp', 'zwijn']));
   expect(info.find(r => r.id === 'veneto').scenes).toEqual(expect.arrayContaining(['laguna', 'venezia', 'burano', 'verona', 'dolomiti']));
   expect(info.find(r => r.id === 'veneto').enemies).toEqual(expect.arrayContaining(['duif', 'meeuw', 'marmot']));
-  expect(new Set(codes).size).toBe(80);
+  expect(info.find(r => r.id === 'iceland').scenes).toEqual(expect.arrayContaining(['faroe', 'ocean', 'reykjavik', 'geysir', 'fossar', 'volcano', 'glacier', 'blackbeach']));
+  expect(info.find(r => r.id === 'iceland').enemies).toEqual(expect.arrayContaining(['papegaaiduiker', 'poolvos', 'meeuw']));
+  expect(new Set(codes).size).toBe(88);
   expect(info.find(r => r.id === 'netherlands').enemies).toEqual(expect.arrayContaining(['gans', 'duif', 'meeuw', 'zwijn']));
 });
 
@@ -116,7 +118,7 @@ for (const [w, h, what] of [[960, 540, 'tv'], [740, 360, 'phone turned'], [412, 
     await seed(page, { lang: 'nl' });
     await page.locator('#regionBtn').click();
     expect(await page.evaluate(() => document.getElementById('mapWrap').scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    for (const id of ['ardennes', 'pole', 'tirol', 'norway', 'netherlands', 'dalmatia', 'smaland', 'scotland', 'ardeche', 'veneto']) await expect(page.locator(`#mapBox .pin[data-region="${id}"]`)).toBeInViewport({ ratio: .99 });
+    for (const id of ['ardennes', 'pole', 'tirol', 'norway', 'netherlands', 'dalmatia', 'smaland', 'scotland', 'ardeche', 'veneto', 'iceland']) await expect(page.locator(`#mapBox .pin[data-region="${id}"]`)).toBeInViewport({ ratio: .99 });
     await expect(page.locator('#mapClose')).toBeInViewport({ ratio: .99 });
   });
 }
@@ -361,6 +363,66 @@ test('the Veneto: in Venice you hop from island to island on the vaporetto, and 
   expect(r.gondola).toBe(true);
 });
 
+test('Iceland: a cool summer cruise with geysers that shoot you up, ice floes to jump across and rivers of lava', async ({ page }) => {
+  await seed(page, { unlocked: 8, region: 'iceland' });
+  const r = await page.evaluate(() => {
+    const src = drawDeco.toString();
+    const missing = [...new Set(LEVELS.flatMap(l => l.deco.map(d => d[0])))].filter(k => !src.includes(`kind === "${k}"`));
+    return { summer: LEVELS.every(l => l.summer && l.cool), themes: [...new Set(LEVELS.map(l => l.theme))], missing,
+      geysers: LEVELS.filter(l => l.ents.some(e => e[0] === 'geyser')).length, lava: LEVELS.filter(l => l.lava).length,
+      whales: LEVELS[1].deco.filter(d => d[0] === 'whale').length, horses: LEVELS[4].deco.filter(d => d[0] === 'icehorse').length };
+  });
+  // summer, but twelve degrees: no snow anywhere, and the coats stay on
+  expect(r.summer).toBe(true);
+  expect(r.themes).not.toContain('stad'); expect(r.themes).not.toContain('sneeuw');
+  expect(r.themes).toEqual(expect.arrayContaining(['lava', 'zwart', 'dek']));
+  expect(r.missing).toEqual([]);
+  expect(r.geysers).toBe(1); expect(r.lava).toBe(1);
+  expect([r.whales, r.horses]).toEqual([5, 4]); // exactly as many as the counting locks ask
+
+  // a geyser: stand on it when it erupts, and it shoots you up much higher than a jump
+  await startDay(page, 3);
+  await skip(page);
+  const geyser = await page.evaluate(() => {
+    window.hurt = () => {}; L.enemies.length = 0;
+    const gs = L.geysers[0]; P.x = gs.x + 16 - P.w / 2; P.y = gs.y - P.h; P.vx = P.vy = 0; P.onGround = true;
+    held.left = held.right = false;
+    L.time = GEYSER.erupt - gs.off - 3 + GEYSER.period * 4;
+    const y0 = P.y; let top = y0;
+    for (let i = 0; i < 90; i++) { step(); top = Math.min(top, P.y); }
+    return (y0 - top) / TS;
+  });
+  expect(geyser).toBeGreaterThan(6);
+
+  // the glacier lagoon: two fields of three drifting floes; however they lie, never more than 3 tiles of water between them
+  await page.evaluate(() => { toTitle(); });
+  await startDay(page, 6);
+  await skip(page);
+  const floes = await page.evaluate(() => {
+    const field = L.movers.filter(m => m.w === 2 * TS && m.x1 - m.x0 === TS).sort((a, b) => a.x0 - b.x0);
+    let worst = 0;
+    for (let t = 0; t < 600; t++) {
+      for (const m of L.movers) { if (m.wait > 0) { m.wait--; continue; } m.x = Math.max(m.x0, Math.min(m.x1, m.x + m.dir * m.speed)); if (m.x === m.x0 || m.x === m.x1) { m.dir = -m.dir; m.wait = 50; } }
+      for (let i = 0; i < field.length; i += 3) {
+        const [a, b, c] = field.slice(i, i + 3);
+        // the bank on the left ends where the first floe's track starts; the bank on the right starts 5 tiles after the third one's
+        worst = Math.max(worst, a.x - a.x0, b.x - (a.x + a.w), c.x - (b.x + b.w), c.x0 + 5 * TS - (c.x + c.w));
+      }
+    }
+    return { n: field.length, worst: worst / TS, water: L.d.water && !L.d.swim };
+  });
+  expect(floes.n).toBe(6);
+  expect(floes.worst).toBeLessThanOrEqual(3);
+  expect(floes.water).toBe(true);
+
+  // the volcano: the gaps are lava, and falling in is too hot
+  await page.evaluate(() => { toTitle(); });
+  await startDay(page, 5);
+  await skip(page);
+  const lava = await page.evaluate(() => { let said = ''; window.hurt = m => { said = m; }; P.y = VIEW_H + 100; step(); return said; });
+  expect(lava).toBe('Too hot!');
+});
+
 test('a summer region says "summer days" on the title screen', async ({ page }) => {
   await seed(page, { region: 'dalmatia' });
   await expect(page.locator('#cdWord')).toHaveText('summer days to scout');
@@ -369,6 +431,8 @@ test('a summer region says "summer days" on the title screen', async ({ page }) 
   await seed(page, { region: 'ardeche' });
   await expect(page.locator('#cdWord')).toHaveText('summer days to scout');
   await seed(page, { region: 'veneto' });
+  await expect(page.locator('#cdWord')).toHaveText('summer days to scout');
+  await seed(page, { region: 'iceland' });
   await expect(page.locator('#cdWord')).toHaveText('summer days to scout');
   await seed(page);
   await expect(page.locator('#cdWord')).toHaveText('winter days to scout');

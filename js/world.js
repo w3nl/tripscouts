@@ -16,7 +16,11 @@ const PAL = {
   stad: { base: "#7c7882", dark: "#615d68", light: "#9894a0", edge: "#2e2b34" },
   kust: { base: "#d8c9a8", dark: "#bfae8a", light: "#ebe1c9", edge: "#6e5e44" },
   straat: { base: "#857d70", dark: "#6a6358", light: "#a39a8a", edge: "#332e28" },
-  grot: { base: "#6a5a48", dark: "#54473a", light: "#80705a", edge: "#2a221a" }
+  grot: { base: "#6a5a48", dark: "#54473a", light: "#80705a", edge: "#2a221a" },
+  // Iceland: porous black lava with grey-green moss on top, bare black sand and ash, and the deck of a cruise ship
+  lava: { base: "#34323a", dark: "#232229", light: "#4c4954", edge: "#100f14" },
+  zwart: { base: "#2a2a30", dark: "#1c1c22", light: "#3e3e46", edge: "#0c0c10" },
+  dek: { base: "#e8eaee", dark: "#c8ccd4", light: "#f8f9fb", edge: "#4a5060" }
 };
 function fillTex(theme, R) {
   const p = PAL[theme];
@@ -35,6 +39,16 @@ function fillTex(theme, R) {
     for (let i = 0; i < 26; i++) { g.fillStyle = R() < .5 ? p.dark : p.light; pxr(fl(R() * 16), fl(R() * 16)); }
     g.fillStyle = p.dark; let cx = fl(R() * 16), cy = 0; for (let i = 0; i < 10; i++) { pxr(cx % 16, cy); cy++; if (R() < .4) cx++; }
     for (let i = 0; i < 2; i++) { g.fillStyle = "#a8977a"; pxr(fl(R() * 14), fl(R() * 14), 2, 1); }
+  } else if (theme === "lava" || theme === "zwart") {
+    // lava rock full of little holes, now and then a rusty fleck; black sand is finer
+    for (let i = 0; i < 30; i++) { g.fillStyle = R() < .55 ? p.dark : p.light; pxr(fl(R() * 16), fl(R() * 16), theme === "lava" && R() < .3 ? 2 : 1, 1); }
+    if (theme === "lava") for (let i = 0; i < 4; i++) { const x = fl(R() * 14), y = fl(R() * 14); g.fillStyle = "#121116"; pxr(x, y, 2, 1); pxr(x, y + 1); }
+    if (R() < .35) { g.fillStyle = "#6a4a3a"; pxr(fl(R() * 15), fl(R() * 15)); }
+  } else if (theme === "dek") {
+    // the white steel hull of the ship: plates with rows of rivets, and a blue stripe low down
+    g.fillStyle = p.dark; pxr(0, 7, 16, 1); pxr(7, 0, 1, 16);
+    g.fillStyle = "#a8aeb8"; for (let x = 1; x < 16; x += 3) { pxr(x, 2); pxr(x, 12); }
+    g.fillStyle = p.light; pxr(0, 0, 16, 1); pxr(0, 8, 16, 1);
   } else if (theme === "grot") {
     // cave rock: dark blotches and a few glittering flecks
     for (let i = 0; i < 34; i++) { g.fillStyle = R() < .6 ? p.dark : p.light; pxr(fl(R() * 16), fl(R() * 16), 1 + fl(R() * 2), 1); }
@@ -87,6 +101,29 @@ function topTex(theme, R) {
     for (let x = 0; x < 16; x += 3) { const o = (x / 3) % 2; g.fillStyle = ["#8d8894", "#a19ca8", "#7e7a86"][x % 3]; pxr(x, 1 + o, 2, 2); pxr(x + 1, 3 + o, 2, 2); g.fillStyle = "#b9b4c0"; pxr(x, 1 + o, 1, 1); }
     g.fillStyle = "#f4f8ff"; for (let x = 0; x < 16; x++) pxr(x, 0, 1, 1 + (R() < .4 ? 1 : 0));
     g.fillStyle = "#c3d4ec"; pxr(0, 6, 16, 1);
+  } else if (theme === "lava") {
+    // Icelandic moss: soft, lumpy, grey-green cushions on the lava
+    for (let x = 0; x < 16; x++) {
+      const h = 3 + (R() < .5 ? 1 : 0) + (x % 5 === 2 ? 1 : 0);
+      g.fillStyle = R() < .5 ? "#7f9a5e" : "#8fa86a"; pxr(x, 0, 1, h); g.fillStyle = "#4f6640"; pxr(x, h, 1, 1);
+      if (R() < .3) { g.fillStyle = "#b4c88a"; pxr(x, 0); }
+      if (R() < .1) { g.fillStyle = "#c8c0a0"; pxr(x, 1); }
+    }
+    g.fillStyle = "#3a4a30"; g.fillRect(0, 0, 32, 1);
+  } else if (theme === "zwart") {
+    // black sand: fine dark grains, a glint of wet sand on top
+    for (let x = 0; x < 16; x++) {
+      const h = 2 + (R() < .4 ? 1 : 0);
+      g.fillStyle = R() < .5 ? "#3a3a42" : "#46464e"; pxr(x, 0, 1, h); g.fillStyle = "#18181c"; pxr(x, h, 1, 1);
+      if (R() < .18) { g.fillStyle = "#6a6a76"; pxr(x, 0); }
+    }
+    g.fillStyle = "#121216"; g.fillRect(0, 0, 32, 1);
+  } else if (theme === "dek") {
+    // the deck: teak planks with dark seams, on top of the white hull
+    g.fillStyle = "#4a3a2a"; g.fillRect(0, 0, 32, 12);
+    let x = 0, i = fl(R() * 3);
+    while (x < 16) { const w = 5 + fl(R() * 4); g.fillStyle = ["#b8875a", "#a87a4e", "#c49464"][i++ % 3]; pxr(x, 0, w - 1, 4); g.fillStyle = "#d8aa78"; pxr(x, 0, w - 1, 1); x += w; }
+    g.fillStyle = "#3a2c1e"; pxr(0, 4, 16, 1); g.fillStyle = "#2a5aa0"; pxr(0, 5, 16, 1);
   } else if (theme === "grot") {
     // the cave floor: worn, pale rock on top, wet here and there
     for (let x = 0; x < 16; x++) {
@@ -142,12 +179,21 @@ function blockTex(theme, R) {
     g.fillStyle = "rgba(255,255,255,.7)"; for (let i = 0; i < 3; i++) { g.fillRect(8 + i * 4, 18 - i * 4, 2, 2); } g.fillRect(20, 8, 4, 2);
     return;
   }
+  if (theme === "dek") {
+    // a wooden crate with the ship's luggage, held with two straps
+    g.fillStyle = "#3a2614"; g.fillRect(0, 0, 32, 32);
+    g.fillStyle = "#b07a44"; g.fillRect(2, 2, 28, 28); g.fillStyle = "#c8925a"; g.fillRect(2, 2, 28, 3);
+    g.fillStyle = "#8a5a30"; g.fillRect(2, 11, 28, 2); g.fillRect(2, 20, 28, 2); g.fillRect(15, 2, 2, 28);
+    g.fillStyle = "#2a5aa0"; g.fillRect(6, 2, 3, 28); g.fillRect(23, 2, 3, 28);
+    return;
+  }
   g.fillStyle = "#2e2c28"; g.fillRect(0, 0, 32, 32);
   g.fillStyle = "#8f8d84"; g.fillRect(2, 2, 28, 28); g.fillStyle = "#b6b4a9"; g.fillRect(2, 2, 28, 3); g.fillRect(2, 2, 3, 28);
   g.fillStyle = "#64625a"; g.fillRect(2, 27, 28, 3); g.fillRect(27, 2, 3, 28);
   g.fillStyle = "#55534c"; g.fillRect(10, 10, 2, 6); g.fillRect(12, 16, 4, 2); g.fillRect(20, 18, 2, 4);
   if (theme === "bos") { g.fillStyle = "#5c9a3e"; g.fillRect(2, 2, 12, 3); g.fillRect(4, 5, 4, 2); g.fillRect(20, 2, 8, 2); g.fillStyle = "#86c45c"; g.fillRect(4, 2, 6, 1); }
-  else if (theme !== "kust" && theme !== "straat" && theme !== "grot") { g.fillStyle = "#f4f8ff"; g.fillRect(2, 2, 28, 3); }
+  else if (theme === "lava") { g.fillStyle = "#7f9a5e"; g.fillRect(2, 2, 14, 3); g.fillRect(22, 2, 6, 2); g.fillStyle = "#a8bc80"; g.fillRect(4, 2, 6, 1); }
+  else if (!["kust", "straat", "grot", "zwart", "dek"].includes(theme)) { g.fillStyle = "#f4f8ff"; g.fillRect(2, 2, 28, 3); }
 }
 function spikeTex(theme, R, kind) {
   if (kind === "cones") {
@@ -171,6 +217,24 @@ function spikeTex(theme, R, kind) {
       g.fillStyle = "#c9ced8"; g.fillRect(x - .6, y - 8, 1.4, 6);
       g.fillStyle = OUT; g.beginPath(); g.ellipse(x, y - 1, 4.5, 2.6, 0, 0, 7); g.fill();
       g.fillStyle = c; g.beginPath(); g.ellipse(x, y - 1.4, 3.6, 1.9, 0, 0, 7); g.fill();
+    });
+    return;
+  }
+  if (kind === "hot") {
+    // the volcano: cracked lumps of fresh lava, still glowing orange inside
+    [[6, 25, 7], [17, 23, 8], [27, 26, 6]].forEach(([x, y, r]) => {
+      g.fillStyle = "#18161a"; g.beginPath(); g.moveTo(x - r, 32); g.lineTo(x - r * .7, y - r * .4); g.lineTo(x - r * .1, y - r); g.lineTo(x + r * .6, y - r * .6); g.lineTo(x + r, 32); g.fill();
+      g.strokeStyle = "#ff8a2a"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x - r * .5, 31); g.lineTo(x - r * .1, y); g.lineTo(x + r * .3, y - r * .5); g.moveTo(x - r * .1, y); g.lineTo(x + r * .5, 30); g.stroke();
+      g.fillStyle = "#ffd25e"; g.fillRect(x - r * .15, y - 1, 1.5, 1.5);
+    });
+    return;
+  }
+  if (theme === "lava" || theme === "zwart") {
+    // sharp shards of lava rock
+    [[4, 15], [11, 22], [18, 13], [25, 20], [30, 11]].forEach(([x, h]) => {
+      g.fillStyle = "#0e0d12"; g.beginPath(); g.moveTo(x - 5, 32); g.lineTo(x - 1, 32 - h - 2); g.lineTo(x + 5, 32); g.fill();
+      g.fillStyle = "#3a3842"; g.beginPath(); g.moveTo(x - 4, 32); g.lineTo(x - 1, 32 - h); g.lineTo(x + 3, 32); g.fill();
+      g.fillStyle = "#6a6874"; g.fillRect(x - 1.5, 32 - h + 3, 1, h - 6);
     });
     return;
   }
@@ -425,7 +489,7 @@ function chaletShape(x, y, s, wall, roof) {
   g.fillStyle = "#f4f8ff"; g.beginPath(); g.moveTo(x - 6 * s, y - 20 * s); g.lineTo(x + 15 * s, y - 34 * s); g.lineTo(x + 36 * s, y - 20 * s); g.lineTo(x + 15 * s, y - 30 * s); g.fill();
   g.fillStyle = "#ffd27a"; g.fillRect(x + 5 * s, y - 15 * s, 5 * s, 5 * s); g.fillRect(x + 20 * s, y - 15 * s, 5 * s, 5 * s);
 }
-const SCENES = new Set(["pole", "alps", "fjord", "polder", "grachten", "duinen", "adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "grotte", "laguna", "venezia", "burano", "verona", "dolomiti"]);
+const SCENES = new Set(["pole", "alps", "fjord", "polder", "grachten", "duinen", "adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "grotte", "laguna", "venezia", "burano", "verona", "dolomiti", "faroe", "ocean", "reykjavik", "geysir", "fossar", "volcano", "glacier", "blackbeach"]);
 /** A small windmill in the background (sails do not turn there: the layer is drawn once). */
 function farMill(x, y, s, body, sail) {
   g.fillStyle = body; g.beginPath(); g.moveTo(x - 6 * s, y); g.lineTo(x - 3 * s, y - 26 * s); g.lineTo(x + 3 * s, y - 26 * s); g.lineTo(x + 6 * s, y); g.fill();
@@ -478,7 +542,7 @@ function caveArt(kind, x, y) {
 }
 function getSceneLayers(scene) {
   if (LAYERS[scene]) return LAYERS[scene];
-  const R = rng({ pole: 9001, alps: 9002, fjord: 9003, polder: 9004, grachten: 9005, duinen: 9006, adriatic: 9007, oldtown: 9008, falls: 9009, smaland: 9010, highlands: 9011, ardeche: 9012, grotte: 9013, laguna: 9014, venezia: 9015, burano: 9016, verona: 9017, dolomiti: 9018 }[scene] || 1), out = {};
+  const R = rng({ pole: 9001, alps: 9002, fjord: 9003, polder: 9004, grachten: 9005, duinen: 9006, adriatic: 9007, oldtown: 9008, falls: 9009, smaland: 9010, highlands: 9011, ardeche: 9012, grotte: 9013, laguna: 9014, venezia: 9015, burano: 9016, verona: 9017, dolomiti: 9018, faroe: 9019, ocean: 9020, reykjavik: 9021, geysir: 9022, fossar: 9023, volcano: 9024, glacier: 9025, blackbeach: 9026 }[scene] || 1), out = {};
   if (scene === "pole") {
     // ice floes and icebergs far away
     out.far = layerCanvas(() => {
@@ -1037,6 +1101,262 @@ function getSceneLayers(scene) {
       for (let x = 0; x < LW; x += 40) { const r = R(); if (r < .4) continue; g.fillStyle = "#2e5a2e"; g.beginPath(); g.arc(x, ridge(392, a, x) - 10, 18 + r * 10, 0, 7); g.fill(); g.fillStyle = "#3a6a34"; g.beginPath(); g.arc(x - 5, ridge(392, a, x) - 16, 10, 0, 7); g.fill(); }
     });
   }
+  else if (scene === "faroe") {
+    // The Faroe Islands: steep green islands with layered cliffs straight out of a grey-blue sea, a waterfall that
+    // falls off a cliff into the sea, black houses with grass on the roof, and the cruise ship in the harbour.
+    out.far = layerCanvas(() => {
+      const isl = [];
+      for (let x = -40; x < LW; x += 230 + R() * 140) isl.push([x, 150 + R() * 140, 40 + R() * 50]);
+      g.fillStyle = "#2f5670"; g.fillRect(0, 300, LW, 200);
+      isl.forEach(([x, w, h]) => {
+        const y = 302;
+        g.fillStyle = "#5a7a6a"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w * .12, y - h); g.lineTo(x + w * .7, y - h * 1.15); g.lineTo(x + w, y); g.fill();
+        g.fillStyle = "rgba(40,60,60,.35)"; for (let k = 1; k < 4; k++) g.fillRect(x + w * .12, y - h * k / 4, w * .7, 1.5);
+        g.fillStyle = "#6e8e74"; g.beginPath(); g.moveTo(x + w * .12, y - h); g.lineTo(x + w * .7, y - h * 1.15); g.lineTo(x + w * .72, y - h * 1.08); g.lineTo(x + w * .14, y - h * .94); g.fill();
+      });
+      g.fillStyle = "rgba(230,240,245,.4)"; for (let x = 0; x < LW; x += 18) g.fillRect(x + R() * 10, 308 + R() * 30, 10, 1.5);
+      // two sea stacks
+      [[420, 30], [1180, 22]].forEach(([x, h]) => { g.fillStyle = "#3e4a48"; g.beginPath(); g.moveTo(x, 304); g.lineTo(x + 4, 304 - h); g.lineTo(x + 12, 304 - h - 4); g.lineTo(x + 16, 304); g.fill(); });
+    });
+    out.mid = layerCanvas(() => {
+      const a = [[22, 3, 1], [10, 7, 2]];
+      fillRidge(330, a, "#4f8a46", "#7ab25a");
+      // a cliff edge with a waterfall falling into the sea (like Múlafossur)
+      for (const fx of [300, 1100]) {
+        const top = ridge(330, a, fx) + 4;
+        g.fillStyle = "#3c4a44"; g.fillRect(fx - 8, top, 26, 360 - top);
+        g.fillStyle = "#e8f6fb"; g.fillRect(fx, top, 8, 362 - top); g.fillStyle = "rgba(255,255,255,.8)"; g.fillRect(fx + 2, top, 2, 362 - top);
+        g.beginPath(); g.ellipse(fx + 4, 362, 16, 4, 0, 0, 7); g.fill();
+      }
+      // houses: black tarred wood, white windows, green grass roofs; and a little white church
+      for (let x = 60; x < LW; x += 120 + R() * 110) {
+        if (Math.abs(x - 300) < 50 || Math.abs(x - 1100) < 50) continue;
+        const w = 30 + R() * 16, y = groundUnder(xx => ridge(330, a, xx), x, w) + 3, h = 16 + R() * 6, wall = R() < .35 ? "#a8302a" : "#2a2a30";
+        g.fillStyle = wall; g.fillRect(x, y - h, w, h);
+        g.fillStyle = "#5a9a46"; g.beginPath(); g.moveTo(x - 3, y - h); g.lineTo(x + w / 2, y - h - w * .32); g.lineTo(x + w + 3, y - h); g.fill();
+        g.fillStyle = "#f4f4f0"; g.fillRect(x + 5, y - h + 5, 5, 5); g.fillRect(x + w - 10, y - h + 5, 5, 5);
+      }
+      const cx = 760, cy = groundUnder(xx => ridge(330, a, xx), cx, 40) + 3;
+      g.fillStyle = "#f4f4f0"; g.fillRect(cx, cy - 22, 34, 22); g.fillRect(cx + 26, cy - 36, 10, 36);
+      g.fillStyle = "#3a3a44"; g.beginPath(); g.moveTo(cx - 3, cy - 22); g.lineTo(cx + 15, cy - 34); g.lineTo(cx + 29, cy - 22); g.fill();
+      g.beginPath(); g.moveTo(cx + 24, cy - 36); g.lineTo(cx + 31, cy - 48); g.lineTo(cx + 38, cy - 36); g.fill();
+    });
+    out.near = layerCanvas(() => {
+      const a = [[10, 4, 2], [6, 9, 1]];
+      fillRidge(392, a, "#5a9a4a", "#82bc62");
+      for (let x = 0; x < LW; x += 6) { const y = ridge(392, a, x) + 4; g.strokeStyle = "#6aa850"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2, y - 4 - R() * 7); g.stroke(); }
+    });
+  }
+  else if (scene === "ocean") {
+    // At sea, between the Faroes and Iceland: the open North Atlantic to the horizon, a faint island far away, and
+    // whales (drawBgAnimals(): they are scenery animals and come up to blow now and then).
+    out.far = layerCanvas(() => {
+      g.fillStyle = "#6e8aa0"; g.beginPath(); g.moveTo(980, 300); g.quadraticCurveTo(1060, 270, 1180, 288); g.quadraticCurveTo(1230, 280, 1270, 300); g.fill();
+      g.fillStyle = "#2a5878"; g.fillRect(0, 300, LW, 200);
+      g.fillStyle = "rgba(230,242,250,.5)"; for (let x = 0; x < LW; x += 14) g.fillRect(x + R() * 10, 304 + R() * 40, 8 + R() * 6, 1.5);
+    });
+    out.mid = layerCanvas(() => {
+      g.fillStyle = "#24506e"; g.fillRect(0, 340, LW, 200);
+      g.fillStyle = "rgba(230,242,250,.55)"; for (let x = 0; x < LW; x += 12) g.fillRect(x + R() * 10, 344 + R() * 40, 10 + R() * 8, 1.8);
+      // seabirds on the waves
+      g.fillStyle = "#f4f4f0"; for (let x = 80; x < LW; x += 260 + R() * 200) { g.beginPath(); g.ellipse(x, 350 + R() * 10, 4, 2, 0, 0, 7); g.fill(); }
+    });
+    out.near = layerCanvas(() => {
+      g.fillStyle = "#1e4662"; g.fillRect(0, 386, LW, 120);
+      g.fillStyle = "rgba(240,248,255,.6)"; for (let x = 0; x < LW; x += 10) g.fillRect(x + R() * 8, 388 + R() * 30, 12 + R() * 10, 2);
+    });
+  }
+  else if (scene === "reykjavik") {
+    // Reykjavík: Mount Esja across the bay, a city of colourful houses with corrugated roofs, the tall concrete church
+    // (Hallgrímskirkja, its tower stepped like basalt columns) and the glass concert hall by the harbour.
+    out.far = layerCanvas(() => {
+      const a = [[16, 1, 1], [6, 4, 2]];
+      fillRidge(236, a, "#56627a");
+      g.fillStyle = "rgba(240,244,250,.85)"; for (let x = 0; x < LW; x += 50 + R() * 70) { const y = ridge(236, a, x); g.fillRect(x, y + 2, 2, 10 + R() * 12); g.fillRect(x + 1, y + 1, 6, 2); }
+      g.fillStyle = "#2f5a78"; g.fillRect(0, 290, LW, 200);
+      g.fillStyle = "rgba(230,242,250,.4)"; for (let x = 0; x < LW; x += 20) g.fillRect(x + R() * 10, 296 + R() * 20, 10, 1.5);
+    });
+    out.mid = layerCanvas(() => {
+      g.fillStyle = "#8a8e96"; g.fillRect(0, 334, LW, 200);
+      const cols = ["#d8423a", "#3a7ad8", "#f5d23a", "#4cb860", "#f4f4f0", "#e8823a", "#7a5ad8"];
+      for (let x = 0; x < LW; x += 34 + R() * 10) {
+        if (x > 560 && x < 700) continue; // room for the church
+        const w = 28 + R() * 8, h = 18 + R() * 16, y = 336;
+        g.fillStyle = cols[Math.floor(R() * cols.length)]; g.fillRect(x, y - h, w, h);
+        g.fillStyle = R() < .5 ? "#c83a2a" : "#3a4a5a"; g.beginPath(); g.moveTo(x - 2, y - h); g.lineTo(x + w / 2, y - h - 10); g.lineTo(x + w + 2, y - h); g.fill();
+        g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(x + 5, y - h + 5, 5, 6); g.fillRect(x + w - 10, y - h + 5, 5, 6);
+      }
+      // Hallgrímskirkja: a white-grey tower that steps down on both sides, like basalt columns, and the church behind it
+      const cx = 630, y = 336;
+      g.fillStyle = "#c8ccd2"; g.fillRect(cx - 30, y - 40, 60, 40);
+      g.fillStyle = "#b8bcc4"; g.beginPath(); g.moveTo(cx - 32, y - 40); g.lineTo(cx, y - 58); g.lineTo(cx + 32, y - 40); g.fill();
+      for (let k = 0; k < 6; k++) { const s = 34 - k * 5, hh = 60 + k * 18; g.fillStyle = k % 2 ? "#e2e4e8" : "#d4d8de"; g.fillRect(cx - s / 2 - 22, y - hh, s / 2 + 22 - (5 - k) * 3, hh); g.fillRect(cx + (5 - k) * 3, y - hh, s / 2 + 22 - (5 - k) * 3, hh); }
+      g.fillStyle = "#eef0f2"; g.fillRect(cx - 8, y - 160, 16, 160);
+      g.fillStyle = "#8a9098"; g.beginPath(); g.moveTo(cx - 9, y - 160); g.lineTo(cx, y - 196); g.lineTo(cx + 9, y - 160); g.fill();
+      g.fillStyle = "#d8a030"; g.fillRect(cx - .8, y - 206, 1.6, 12); g.fillRect(cx - 4, y - 202, 8, 1.6);
+      g.fillStyle = "#4a5260"; g.beginPath(); g.arc(cx, y - 140, 4, 0, 7); g.fill(); g.fillRect(cx - 3, y - 116, 6, 12);
+      // Harpa: a glass block of coloured panes by the water
+      const hx = 1200;
+      for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) { g.fillStyle = ["#6ac8e8", "#4a9ad8", "#b8e0f0", "#e8d85a"][(i * 3 + j) % 4]; g.fillRect(hx + i * 10, 336 - 40 + j * 10 - i * 1.5, 9, 9); }
+    });
+    out.near = layerCanvas(() => {
+      g.fillStyle = "#6e727a"; g.fillRect(0, 390, LW, 100);
+      g.fillStyle = "#5a5e66"; for (let x = 0; x < LW; x += 48) g.fillRect(x, 390, 2, 20);
+    });
+  }
+  else if (scene === "geysir") {
+    // The Golden Circle: mountains with a white ice cap, a steaming geothermal field with yellow and rusty ground,
+    // and the great geyser shooting up far away (it is drawn once, so it is always erupting there).
+    out.far = layerCanvas(() => {
+      const a = [[30, 2, 1], [14, 5, 2]];
+      // an ice cap: a low white dome on the horizon, behind the mountains
+      g.fillStyle = "#f4f8ff"; g.beginPath(); g.ellipse(560, 262, 380, 44, 0, Math.PI, 0); g.fill();
+      g.fillStyle = "#d8e6f4"; g.beginPath(); g.ellipse(640, 262, 260, 26, 0, Math.PI, 0); g.fill();
+      fillRidge(258, a, "#6a7488");
+      fillRidge(285, [[14, 4, 2], [7, 9, 1]], "#5a6658");
+    });
+    out.mid = layerCanvas(() => {
+      const a = [[10, 3, 1], [6, 8, 2]];
+      fillRidge(335, a, "#8a9a64", "#a8b87a");
+      for (let x = 0; x < LW; x += 30 + R() * 40) { const y = ridge(335, a, x) + 3; g.fillStyle = ["#d8b84a", "#c87a3a", "#e8e0c0"][Math.floor(R() * 3)]; g.beginPath(); g.ellipse(x, y, 14 + R() * 10, 3, 0, 0, 7); g.fill(); }
+      // steam from the ground
+      for (let x = 60; x < LW; x += 90 + R() * 110) { const y = ridge(335, a, x); for (let k = 0; k < 4; k++) { g.fillStyle = `rgba(245,248,250,${.4 - k * .08})`; g.beginPath(); g.arc(x + k * 4, y - 8 - k * 12, 8 + k * 4, 0, 7); g.fill(); } }
+      // the big geyser, mid-eruption
+      const gx = 820, gy = ridge(335, a, gx);
+      const col = g.createLinearGradient(0, gy - 150, 0, gy); col.addColorStop(0, "rgba(255,255,255,0)"); col.addColorStop(.3, "rgba(250,252,255,.85)"); col.addColorStop(1, "rgba(220,240,248,.95)");
+      g.fillStyle = col; g.beginPath(); g.moveTo(gx - 6, gy); g.quadraticCurveTo(gx - 10, gy - 80, gx - 26, gy - 150); g.lineTo(gx + 26, gy - 150); g.quadraticCurveTo(gx + 10, gy - 80, gx + 6, gy); g.fill();
+      g.fillStyle = "rgba(250,252,255,.7)"; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(gx - 30 + k * 12, gy - 150 - (k % 2) * 8, 14, 0, 7); g.fill(); }
+    });
+    out.near = layerCanvas(() => {
+      const a = [[9, 4, 2], [5, 9, 1]];
+      fillRidge(392, a, "#6f8a52", "#90a86a");
+      for (let x = 0; x < LW; x += 14) { const y = ridge(392, a, x) + 3; g.fillStyle = "#7f9a5e"; g.beginPath(); g.ellipse(x, y, 8, 4, 0, Math.PI, 0); g.fill(); }
+    });
+  }
+  else if (scene === "fossar") {
+    // The south coast: tall green cliffs under a glacier, a wide curtain of a waterfall and a thin tall one, a rainbow in
+    // the spray, and the meadows below where the Icelandic horses graze (drawBgAnimals()).
+    out.far = layerCanvas(() => {
+      const a = [[24, 2, 2], [10, 6, 1]];
+      fillRidge(220, a, "#7a8898");
+      g.fillStyle = "#f4f8ff"; g.beginPath(); for (let x = 0; x <= LW; x += 8) g.lineTo(x, ridge(220, a, x) + 1); for (let x = LW; x >= 0; x -= 8) g.lineTo(x, ridge(220, a, x) + 18 + Math.sin(x / 40) * 6); g.fill();
+    });
+    out.mid = layerCanvas(() => {
+      const top = 250, a = [[8, 3, 1], [4, 9, 2]];
+      // the cliff wall, then the meadow below it (its ground: where the horses stand)
+      g.fillStyle = "#4a6a4a"; g.fillRect(0, top, LW, 120);
+      g.fillStyle = "#3e5a40"; for (let x = 0; x < LW; x += 12) g.fillRect(x, top + 10 + R() * 60, 6, 30 + R() * 20);
+      g.fillStyle = "#6a9a50"; g.fillRect(0, top - 6, LW, 10);
+      for (const [fx, fw] of [[260, 46], [980, 10]]) {
+        const fg = g.createLinearGradient(0, top, 0, 345); fg.addColorStop(0, "#f4fcff"); fg.addColorStop(1, "#c8e8f0");
+        g.fillStyle = fg; g.fillRect(fx, top - 4, fw, 345 - top);
+        g.fillStyle = "rgba(255,255,255,.8)"; for (let i = 0; i < fw; i += 5) g.fillRect(fx + i + 1, top, 1.5, 345 - top);
+        g.fillStyle = "rgba(250,254,255,.75)"; g.beginPath(); g.ellipse(fx + fw / 2, 346, fw * .9 + 14, 9, 0, 0, 7); g.fill();
+        if (fw > 20) ["#e8423a", "#f2a03a", "#f5d23a", "#4cb860", "#3a7ae8", "#9a5ad8"].forEach((c, i) => { g.strokeStyle = c; g.globalAlpha = .45; g.lineWidth = 3; g.beginPath(); g.arc(fx + fw / 2 + 30, 352, 60 - i * 3, Math.PI * 1.05, Math.PI * 1.75); g.stroke(); });
+        g.globalAlpha = 1;
+      }
+      fillRidge(346, a, "#5e9a48", "#86bc62");
+    });
+    out.near = layerCanvas(() => {
+      const a = [[10, 4, 2], [6, 9, 1]];
+      fillRidge(392, a, "#5a9246", "#7eb05a");
+      for (let x = 0; x < LW; x += 7) { const y = ridge(392, a, x) + 4; g.strokeStyle = "#6aa050"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2, y - 4 - R() * 6); g.stroke(); }
+    });
+  }
+  else if (scene === "volcano") {
+    // A volcano erupting far away (a safe distance!): a dark cone with lava fountains and a plume of ash,
+    // black lava fields with glowing rivers of lava, and the glow on the clouds.
+    out.far = layerCanvas(() => {
+      fillRidge(285, [[20, 2, 1], [8, 6, 2]], "#3a3440");
+      const vx = 760;
+      g.fillStyle = "#2a2630"; g.beginPath(); g.moveTo(vx - 260, 300); g.lineTo(vx - 40, 150); g.lineTo(vx + 40, 150); g.lineTo(vx + 260, 300); g.fill();
+      // the plume of ash and steam
+      for (let k = 0; k < 9; k++) { g.fillStyle = `rgba(${70 + k * 8},${60 + k * 6},${64 + k * 6},.75)`; g.beginPath(); g.arc(vx - 10 + k * 22, 120 - k * 14, 26 + k * 5, 0, 7); g.fill(); }
+      // lava fountains and rivers down the side
+      for (let i = 0; i < 40; i++) {
+        const a = -Math.PI / 2 + (R() - .5) * 1.3, d = 10 + R() * 52, x = vx + Math.cos(a) * d * .9, y = 150 + Math.sin(a) * d;
+        g.fillStyle = R() < .5 ? "#ffb03a" : "#ff6a1a"; g.beginPath(); g.arc(x, y, 1.5 + R() * 3, 0, 7); g.fill();
+      }
+      g.fillStyle = "#ffd25e"; g.beginPath(); g.ellipse(vx, 150, 34, 6, 0, 0, 7); g.fill();
+      g.strokeStyle = "#ff6a1a"; g.lineWidth = 5; g.beginPath(); g.moveTo(vx - 10, 152); g.quadraticCurveTo(vx - 40, 220, vx - 90, 300); g.moveTo(vx + 16, 152); g.quadraticCurveTo(vx + 50, 230, vx + 70, 300); g.stroke();
+      g.strokeStyle = "#ffd25e"; g.lineWidth = 2; g.stroke();
+      const gl = g.createRadialGradient(vx, 150, 10, vx, 150, 200); gl.addColorStop(0, "rgba(255,140,40,.45)"); gl.addColorStop(1, "rgba(255,140,40,0)");
+      g.fillStyle = gl; g.fillRect(vx - 200, 0, 400, 340);
+    });
+    out.mid = layerCanvas(() => {
+      const a = [[12, 3, 1], [6, 8, 2]];
+      fillRidge(335, a, "#24222a", "#3a3842");
+      for (let x = 40; x < LW; x += 200 + R() * 180) {
+        const y = ridge(335, a, x) + 8;
+        g.strokeStyle = "#ff6a1a"; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 30, y + 10, x + 50, y + 2, x + 90, y + 16); g.stroke();
+        g.strokeStyle = "#ffc24a"; g.lineWidth = 1.5; g.stroke();
+      }
+      for (let x = 0; x < LW; x += 60 + R() * 80) { const y = ridge(335, a, x); g.fillStyle = "rgba(200,190,190,.3)"; g.beginPath(); g.arc(x, y - 10, 10, 0, 7); g.arc(x + 8, y - 22, 12, 0, 7); g.fill(); }
+    });
+    out.near = layerCanvas(() => {
+      const a = [[9, 4, 2], [5, 9, 1]];
+      fillRidge(392, a, "#1c1b20", "#34323a");
+      for (let x = 0; x < LW; x += 50 + R() * 60) { const y = ridge(392, a, x) + 6; g.strokeStyle = "rgba(255,120,40,.8)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8, y + 6); g.lineTo(x + 14, y + 3); g.stroke(); }
+    });
+  }
+  else if (scene === "glacier") {
+    // The glacier lagoon: a tongue of blue-white ice from the ice cap, a milky lagoon full of icebergs, and a black
+    // beach where chunks of ice lie like diamonds (and once in a long while a polar bear stands on it).
+    out.far = layerCanvas(() => {
+      fillRidge(215, [[24, 2, 1], [10, 6, 2]], "#7a8496");
+      g.fillStyle = "#eaf4fc"; g.beginPath(); g.moveTo(0, 240); g.quadraticCurveTo(400, 220, 760, 236); g.quadraticCurveTo(1100, 226, LW, 240); g.lineTo(LW, 300); g.lineTo(0, 300); g.fill();
+      g.fillStyle = "#cfe4f5"; for (let x = 20; x < LW; x += 26 + R() * 20) { g.beginPath(); g.moveTo(x, 300); g.lineTo(x + 6, 246 + R() * 20); g.lineTo(x + 10, 300); g.fill(); }
+      g.fillStyle = "#9ac6e6"; for (let x = 0; x < LW; x += 18) g.fillRect(x + R() * 8, 262 + R() * 30, 1.5, 8 + R() * 8);
+      g.fillStyle = "#4a8aa8"; g.fillRect(0, 300, LW, 200);
+      for (let x = 30; x < LW; x += 70 + R() * 90) {
+        const w = 26 + R() * 50, h = 12 + R() * 26, y = 312 + R() * 26;
+        g.fillStyle = "#e8f6ff"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w * .2, y - h * .8); g.lineTo(x + w * .5, y - h); g.lineTo(x + w * .8, y - h * .5); g.lineTo(x + w, y); g.fill();
+        g.fillStyle = "#7ac8f0"; g.beginPath(); g.moveTo(x + w * .5, y - h); g.lineTo(x + w * .8, y - h * .5); g.lineTo(x + w, y); g.lineTo(x + w * .45, y); g.fill();
+        g.fillStyle = "rgba(255,255,255,.4)"; g.fillRect(x - 4, y, w + 8, 2);
+      }
+    });
+    out.mid = layerCanvas(() => {
+      const a = [[6, 3, 1], [3, 8, 2]];
+      fillRidge(350, a, "#2a2a32", "#44444e");
+      for (let x = 30; x < LW; x += 50 + R() * 70) { const y = ridge(350, a, x) + 4, s = 4 + R() * 6; g.fillStyle = "#dff2ff"; g.beginPath(); g.moveTo(x - s, y); g.lineTo(x - s * .4, y - s); g.lineTo(x + s * .6, y - s * .7); g.lineTo(x + s, y); g.fill(); g.fillStyle = "#8ad0f4"; g.fillRect(x, y - s * .6, s * .5, s * .5); }
+    });
+    out.near = layerCanvas(() => {
+      const a = [[8, 4, 2], [5, 9, 1]];
+      fillRidge(394, a, "#202026", "#38383f");
+    });
+  }
+  else if (scene === "blackbeach") {
+    // The black beach near Vík: big waves, black sea stacks standing in the sea, a rock arch, a cliff of basalt
+    // columns where the puffins nest, and the ship waiting out at sea to take everyone home.
+    out.far = layerCanvas(() => {
+      g.fillStyle = "#2a5470"; g.fillRect(0, 296, LW, 200);
+      // the ship far out at sea: white, with a dark blue stripe and a red funnel
+      const sx = 1150; g.fillStyle = "#f4f4f0"; g.beginPath(); g.moveTo(sx, 300); g.lineTo(sx + 120, 300); g.lineTo(sx + 110, 310); g.lineTo(sx + 8, 310); g.fill();
+      g.fillRect(sx + 20, 288, 80, 12); g.fillRect(sx + 34, 280, 50, 8); g.fillStyle = "#1e3a6a"; g.fillRect(sx + 4, 304, 112, 2.5);
+      g.fillStyle = "#c83a2a"; g.fillRect(sx + 62, 270, 10, 10);
+      // the rock arch and the sea stacks
+      g.fillStyle = "#2a2a30"; g.beginPath(); g.moveTo(80, 300); g.lineTo(90, 250); g.lineTo(240, 244); g.lineTo(250, 300); g.lineTo(200, 300); g.quadraticCurveTo(170, 266, 140, 300); g.fill();
+      [[560, 70], [590, 96], [622, 60], [654, 40]].forEach(([x, h]) => { g.fillStyle = "#1e1e24"; g.beginPath(); g.moveTo(x - 10, 302); g.lineTo(x - 4, 302 - h); g.lineTo(x + 2, 302 - h - 6); g.lineTo(x + 10, 302); g.fill(); });
+      g.fillStyle = "rgba(240,248,255,.55)"; for (let x = 0; x < LW; x += 14) g.fillRect(x + R() * 10, 304 + R() * 36, 10, 1.6);
+    });
+    out.mid = layerCanvas(() => {
+      const a = [[6, 3, 1], [3, 8, 2]];
+      fillRidge(352, a, "#26262c", "#3c3c44");
+      // the wall of basalt columns, here and there along the beach
+      for (let x = 100; x < LW; x += 420 + R() * 160) {
+        const y = ridge(352, a, x) + 2;
+        for (let i = 0; i < 14; i++) { const h = 50 + Math.abs(Math.sin(i * 1.7)) * 46 + (i < 7 ? i * 6 : (13 - i) * 6); g.fillStyle = i % 2 ? "#2e2e36" : "#383842"; g.fillRect(x + i * 9, y - h, 9, h); g.fillStyle = "#4a4a54"; g.fillRect(x + i * 9, y - h, 9, 2); }
+        // puffins on the top
+        g.fillStyle = "#1d1d26"; for (let i = 0; i < 4; i++) { const px = x + 14 + i * 26; g.beginPath(); g.ellipse(px, y - 102 - (i % 2) * 6, 2.5, 3.5, 0, 0, 7); g.fill(); g.fillStyle = "#f2782a"; g.fillRect(px + 2, y - 104 - (i % 2) * 6, 2, 1.5); g.fillStyle = "#1d1d26"; }
+      }
+      // foam where the waves run up the beach
+      g.fillStyle = "rgba(245,250,255,.8)"; for (let x = 0; x < LW; x += 30) { const y = ridge(352, a, x) + 10; g.beginPath(); g.ellipse(x + R() * 14, y, 16, 2.5, 0, 0, 7); g.fill(); }
+    });
+    out.near = layerCanvas(() => {
+      const a = [[8, 4, 2], [5, 9, 1]];
+      fillRidge(394, a, "#202026", "#38383f");
+    });
+  }
   return LAYERS[scene] = out;
 }
 /** Northern lights: a few slow, wavy green and purple curtains. They are soft and slow, so they are drawn at a quarter
@@ -1070,8 +1390,12 @@ function drawSceneSky(scene) {
   const skies = { pole: ["#061024", "#14385a", "#3a6f92"], alps: ["#1a2a5a", "#5a6aa8", "#e0a5a0"], fjord: ["#050b22", "#1a2350", "#3b3f7a"],
     polder: ["#4a6488", "#8ea6c4", "#d8c8b8"], grachten: ["#0a1430", "#2a3466", "#6a5a82"], duinen: ["#5a7ca8", "#a8c4dc", "#f0dcc0"],
     adriatic: ["#2a7ad8", "#7ac0f0", "#d8f0fa"], smaland: ["#3a7ad8", "#9ad0f0", "#eef8f4"], oldtown: ["#3a7ad0", "#f0b878", "#f8d8a8"], falls: ["#3a8ad8", "#9ad0f0", "#e0f4f8"],
-    highlands: ["#7298b1", "#bdd0ce", "#f2dbac"], ardeche: ["#2a78d0", "#8ac6ee", "#f6e6c0"], laguna: ["#3a80d0", "#a0d0ee", "#f6e0c8"], venezia: ["#3a7ad0", "#9acaee", "#f8e2c4"], burano: ["#3a80d8", "#a0d4f2", "#f4ecd8"], verona: ["#2a5aa8", "#e8a888", "#f8d8a8"], dolomiti: ["#2a6ad0", "#8ac0ee", "#f0e4f0"], grotte: ["#0e0a08", "#1e1610", "#2e2218"] }[scene];
-  const summer = ["adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "laguna", "venezia", "burano", "verona", "dolomiti"].includes(scene);
+    highlands: ["#7298b1", "#bdd0ce", "#f2dbac"], ardeche: ["#2a78d0", "#8ac6ee", "#f6e6c0"], laguna: ["#3a80d0", "#a0d0ee", "#f6e0c8"], venezia: ["#3a7ad0", "#9acaee", "#f8e2c4"], burano: ["#3a80d8", "#a0d4f2", "#f4ecd8"], verona: ["#2a5aa8", "#e8a888", "#f8d8a8"], dolomiti: ["#2a6ad0", "#8ac0ee", "#f0e4f0"],
+    faroe: ["#5a7a9a", "#a8bccc", "#e4ecee"], ocean: ["#3a6a9a", "#9abcd8", "#e8f0f4"], reykjavik: ["#3a6aa8", "#9ac0e0", "#f0e8dc"], geysir: ["#3a72b8", "#a0c8e8", "#eef4f4"],
+    fossar: ["#3a7ac8", "#a0cceb", "#eaf4f4"], volcano: ["#1a1420", "#4a2a30", "#c8603a"], glacier: ["#4a7ab8", "#a8cce8", "#f0f6fa"], blackbeach: ["#4a6a8a", "#9ab4c8", "#e0e8ec"], grotte: ["#0e0a08", "#1e1610", "#2e2218"] }[scene];
+  // (Iceland in summer: the midnight sun, low in the sky, and never stars; above the volcano the sky glows instead)
+  const summer = ["adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "laguna", "venezia", "burano", "verona", "dolomiti",
+    "faroe", "ocean", "reykjavik", "geysir", "fossar", "glacier", "blackbeach"].includes(scene);
   // the sky, and in summer the sun, don't move: drawn once, then copied (screenCached())
   screenCached("sky-" + scene, () => {
     g.fillStyle = grad("sky-" + scene, () => { const gr = g.createLinearGradient(0, 0, 0, VIEW_H); gr.addColorStop(0, skies[0]); gr.addColorStop(.62, skies[1]); gr.addColorStop(1, skies[2]); return gr; });
@@ -1084,7 +1408,7 @@ function drawSceneSky(scene) {
       g.fillStyle = "#fff8d8"; g.beginPath(); g.arc(sx, sy, 30, 0, 7); g.fill();
     }
   });
-  if (scene === "grotte" || summer) return; // inside a cave: no sun, no stars; in summer: no stars
+  if (scene === "grotte" || scene === "volcano" || summer) return; // inside a cave: no sun, no stars; in summer: no stars
   g.fillStyle = "#fff";
   const starA = { alps: .5, polder: .15, duinen: 0 }[scene] ?? 1;
   if (starA) for (let i = 0; i < 70; i++) { g.globalAlpha = (.3 + .6 * Math.abs(Math.sin(frame / (30 + i % 13) + i))) * starA; g.fillRect(((hash(i * 3) * 3000) % viewW + viewW) % viewW, hash(i * 7) * 220, 2, 2); }
@@ -1235,7 +1559,7 @@ function buildInterior() {
 /* ---------- Kleine voorgrond-details op de grond ---------- */
 function buildGroundDecor() {
   const list = [], th = L.d.theme, sea = L.d.ride && L.d.ride.kind === "sup" ? L.d.ride : null;
-  if (th === "huis") return list;
+  if (th === "huis" || th === "dek") return list;
   for (let x = 0; x < L.w; x++) for (let y = 1; y < ROWS; y++) {
     if (L.grid[y][x] !== "#" || L.grid[y - 1][x] !== " ") continue;
     if (sea && x >= sea.x0 && x <= sea.x1) continue; // no grass or pebbles on the sea of a SUP ride
@@ -1253,6 +1577,16 @@ function drawGroundDecor(d, th) {
     else if (d.k === 3) { g.fillStyle = OUT; g.fillRect(x + 2, y - 7, 2.5, 7); g.fillStyle = "#f4ead8"; g.fillRect(x + 2.5, y - 7, 1.5, 7); g.fillStyle = OUT; g.beginPath(); g.arc(x + 3.2, y - 7, 5.5, Math.PI, 0); g.fill(); g.fillStyle = "#d8323a"; g.beginPath(); g.arc(x + 3.2, y - 7, 4.5, Math.PI, 0); g.fill(); g.fillStyle = "#fff"; g.fillRect(x + 1, y - 10, 1.5, 1.5); g.fillRect(x + 4.5, y - 9.5, 1.5, 1.5); }
     else if (d.k === 4) { g.fillStyle = "#2a1a10"; g.beginPath(); g.ellipse(x + 5, y - 2, 6.5, 4, 0, Math.PI, 0); g.fill(); g.fillStyle = "#9b958a"; g.beginPath(); g.ellipse(x + 5, y - 2, 5.5, 3, 0, Math.PI, 0); g.fill(); g.fillStyle = "#c8c2b5"; g.fillRect(x + 2, y - 4, 3, 1); }
     else { g.strokeStyle = "#4f9e3c"; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x + 4, y); g.quadraticCurveTo(x - 2, y - 6, x - 3, y - 10); g.moveTo(x + 4, y); g.quadraticCurveTo(x + 10, y - 6, x + 11, y - 10); g.moveTo(x + 4, y); g.lineTo(x + 4, y - 12); g.stroke(); }
+  } else if (th === "lava") {
+    // little cushions of moss, a lava pebble, a tuft of grass or a tiny purple flower (thyme)
+    if (d.k < 2) { g.fillStyle = "#6f8a52"; g.beginPath(); g.ellipse(x + 4, y, 6, 3.5, 0, Math.PI, 0); g.ellipse(x + 9, y, 4, 2.5, 0, Math.PI, 0); g.fill(); g.fillStyle = "#a4ba7e"; g.fillRect(x + 1, y - 3, 3, 1); }
+    else if (d.k === 2) { g.fillStyle = "#1a191e"; g.beginPath(); g.ellipse(x + 4, y - 1, 4, 2.5, 0, Math.PI, 0); g.fill(); g.fillStyle = "#4c4954"; g.fillRect(x + 2, y - 3, 2, 1); }
+    else if (d.k === 3) { g.fillStyle = "#6a8a4a"; g.fillRect(x + 3, y - 4, 1.2, 4); g.fillStyle = "#b67ad0"; g.beginPath(); g.arc(x + 3.6, y - 5, 1.8, 0, 7); g.fill(); }
+    else if (d.k === 4) { g.strokeStyle = "#9aa86a"; g.lineWidth = 1.1; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x + i * 3, y); g.lineTo(x + i * 3 + 1, y - 5 - (i % 2) * 2); g.stroke(); } }
+  } else if (th === "zwart") {
+    // pebbles and a little foam left by the waves
+    if (d.k < 2) { g.fillStyle = "#4e4e58"; g.beginPath(); g.ellipse(x + 3, y - 1, 3, 1.8, 0, Math.PI, 0); g.fill(); }
+    else if (d.k === 3) { g.fillStyle = "rgba(240,248,255,.35)"; g.beginPath(); g.ellipse(x + 6, y - .5, 7, 1.3, 0, 0, 7); g.fill(); }
   } else if (th === "grot") {
     if (d.k < 2) { g.fillStyle = "#4a3e30"; g.beginPath(); g.ellipse(x + 4, y - 1, 4, 2, 0, Math.PI, 0); g.fill(); g.fillStyle = "#7a6a52"; g.fillRect(x + 2, y - 2.5, 2, 1); }
     else if (d.k === 3) { g.fillStyle = "rgba(150,190,200,.45)"; g.beginPath(); g.ellipse(x + 6, y - .5, 8, 1.5, 0, 0, 7); g.fill(); }
@@ -1375,8 +1709,8 @@ function drawTile(c, px, py, theme, tx, ty, T) {
     const v = fl(hash(tx * 31 + ty * 17) * 4);
     tile(T, top ? T.top[v] : T.fill[v], px, py);
     const pe = PAL[theme].edge;
-    if (cell(tx - 1, ty) !== "#") { g.fillStyle = pe; g.fillRect(px, py, 2, TS); if (top && theme !== "huis") { g.fillStyle = theme === "bos" ? "#4f9e3c" : theme === "kust" ? "#b9a95a" : theme === "straat" ? "#a89f8e" : theme === "grot" ? "#9a8a70" : "#f4f8ff"; g.fillRect(px - 3, py + 2, 5, 8); g.fillStyle = pe; g.fillRect(px - 3, py + 10, 5, 2); g.fillRect(px - 5, py + 2, 2, 8); } }
-    if (cell(tx + 1, ty) !== "#") { g.fillStyle = pe; g.fillRect(px + TS - 2, py, 2, TS); if (top && theme !== "huis") { g.fillStyle = theme === "bos" ? "#4f9e3c" : theme === "kust" ? "#b9a95a" : theme === "straat" ? "#a89f8e" : theme === "grot" ? "#9a8a70" : "#f4f8ff"; g.fillRect(px + TS - 2, py + 2, 5, 8); g.fillStyle = pe; g.fillRect(px + TS - 2, py + 10, 5, 2); g.fillRect(px + TS + 3, py + 2, 2, 8); } }
+    if (cell(tx - 1, ty) !== "#") { g.fillStyle = pe; g.fillRect(px, py, 2, TS); if (top && theme !== "huis") { g.fillStyle = theme === "bos" ? "#4f9e3c" : theme === "kust" ? "#b9a95a" : theme === "straat" ? "#a89f8e" : theme === "grot" ? "#9a8a70" : theme === "lava" ? "#7f9a5e" : theme === "zwart" ? "#3a3a42" : theme === "dek" ? "#b8875a" : "#f4f8ff"; g.fillRect(px - 3, py + 2, 5, 8); g.fillStyle = pe; g.fillRect(px - 3, py + 10, 5, 2); g.fillRect(px - 5, py + 2, 2, 8); } }
+    if (cell(tx + 1, ty) !== "#") { g.fillStyle = pe; g.fillRect(px + TS - 2, py, 2, TS); if (top && theme !== "huis") { g.fillStyle = theme === "bos" ? "#4f9e3c" : theme === "kust" ? "#b9a95a" : theme === "straat" ? "#a89f8e" : theme === "grot" ? "#9a8a70" : theme === "lava" ? "#7f9a5e" : theme === "zwart" ? "#3a3a42" : theme === "dek" ? "#b8875a" : "#f4f8ff"; g.fillRect(px + TS - 2, py + 2, 5, 8); g.fillStyle = pe; g.fillRect(px + TS - 2, py + 10, 5, 2); g.fillRect(px + TS + 3, py + 2, 2, 8); } }
   } else if (c === "=") tile(T, T.plat, px, py);
   else if (c === "|") drawLadder(px, py, theme);
   else if (c === "S") tile(T, T.block, px, py);
@@ -1526,6 +1860,175 @@ function drawDeco(kind, x, theme, far) {
     [[28], [104]].forEach(([dx]) => { g.fillStyle = shade(col, -.15); g.beginPath(); g.ellipse(px + dx, by - 16, 17, 13, 0, Math.PI, 0); g.fill(); g.stroke(); g.fillStyle = "#1c1c20"; g.beginPath(); g.arc(px + dx, by - 10, 10, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#d8dce0"; g.beginPath(); g.arc(px + dx, by - 10, 5, 0, 7); g.fill(); });
     g.fillStyle = "#fff6d8"; g.beginPath(); g.arc(px + 114, by - 40, 5, 0, 7); g.fill(); g.stroke();
     g.fillStyle = "#c9ced6"; g.fillRect(px + 118, by - 22, 8, 3); g.fillRect(px, by - 22, 6, 3);
+  } else if (kind === "grasshouse") {
+    // a Faroese or Icelandic house of tarred black wood (now and then red), with grass growing on the roof
+    const wall = H < .3 ? "#a8302a" : "#26262c", x0 = px - 22, w = 104, h = 46;
+    shadowAt(px + 30, by, 56);
+    g.fillStyle = wall; g.fillRect(x0, by - h, w, h); g.strokeRect(x0, by - h, w, h);
+    g.strokeStyle = shade(wall, .15); g.lineWidth = 1; for (let i = 8; i < w; i += 8) { g.beginPath(); g.moveTo(x0 + i, by - h + 2); g.lineTo(x0 + i, by - 1); g.stroke(); }
+    g.strokeStyle = OUT; g.lineWidth = 2;
+    // the grass roof, with a few flowers
+    blob("#5a9a46", () => { g.moveTo(x0 - 8, by - h + 2); g.lineTo(x0 + w / 2, by - h - 30); g.lineTo(x0 + w + 8, by - h + 2); g.closePath(); });
+    g.fillStyle = "#7ab85a"; g.beginPath(); g.moveTo(x0 - 4, by - h); g.lineTo(x0 + w / 2, by - h - 26); g.lineTo(x0 + w / 2, by - h - 20); g.lineTo(x0 + 4, by - h - 1); g.fill();
+    [[.25, "#f5d23a"], [.55, "#f4f4f0"], [.75, "#f5d23a"]].forEach(([f, c]) => { const fx = x0 + w * f, fy = by - h - 26 * (1 - Math.abs(f - .5) * 2) - 1; g.fillStyle = c; g.beginPath(); g.arc(fx, fy, 2, 0, 7); g.fill(); });
+    g.fillStyle = "#f4f4f0"; [[10, 12], [w - 30, 12]].forEach(([dx, dy]) => { g.fillRect(x0 + dx, by - h + dy, 18, 16); g.strokeRect(x0 + dx, by - h + dy, 18, 16); });
+    g.fillStyle = wall === "#26262c" ? "#a8302a" : "#26262c"; g.fillRect(x0 + w / 2 - 9, by - 28, 18, 28); g.strokeRect(x0 + w / 2 - 9, by - 28, 18, 28);
+  } else if (kind === "sheep") {
+    // a woolly sheep (the Faroes have more sheep than people), now and then a dark one
+    const wool = H < .25 ? "#4a3e38" : "#f0ece0", face = H < .25 ? "#2a2420" : "#3a3430", f = H < .5 ? 1 : -1, cx = px + 24;
+    shadowAt(cx, by, 22);
+    g.strokeStyle = face; g.lineWidth = 3; [[-9, 0], [-4, 1], [5, 0], [10, 1]].forEach(([dx]) => { g.beginPath(); g.moveTo(cx + dx, by - 12); g.lineTo(cx + dx, by - 1); g.stroke(); });
+    g.strokeStyle = OUT; g.lineWidth = 2;
+    // a woolly body of round puffs: first a dark outline, then the wool (each puff its own circle)
+    const puffs = r => { g.beginPath(); for (let i = -2; i <= 2; i++) { const wx = cx + i * 6, wy = by - 20 + Math.abs(i) * 1.5; g.moveTo(wx + r, wy); g.arc(wx, wy, r, 0, 7); } g.fill(); };
+    g.fillStyle = OUT; puffs(9.5); g.fillStyle = wool; puffs(8);
+    g.fillStyle = shade(wool, .12); g.beginPath(); g.arc(cx - 4, by - 24, 3, 0, 7); g.arc(cx + 6, by - 23, 2.5, 0, 7); g.fill();
+    blob(face, () => g.ellipse(cx + 17 * f, by - 22, 5, 7, .3 * f, 0, 7));
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(cx + 18 * f, by - 24, 1.2, 0, 7); g.fill();
+    g.fillStyle = face; g.beginPath(); g.ellipse(cx + 12 * f, by - 27, 4, 2, -.5 * f, 0, 7); g.fill();
+  } else if (kind === "lifebuoy") {
+    // an orange lifebuoy on a white post at the railing of the ship
+    g.fillStyle = "#f4f4f0"; g.fillRect(px + 13, by - 52, 6, 52); g.strokeRect(px + 13, by - 52, 6, 52);
+    g.lineWidth = 9; g.strokeStyle = OUT; g.beginPath(); g.arc(px + 16, by - 34, 12, 0, 7); g.stroke();
+    g.lineWidth = 6.5; g.strokeStyle = "#f2702a"; g.beginPath(); g.arc(px + 16, by - 34, 12, 0, 7); g.stroke();
+    g.strokeStyle = "#f4f4f0"; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(px + 16, by - 34, 12, i * Math.PI / 2 + .3, i * Math.PI / 2 + .7); g.stroke(); }
+    g.lineWidth = 2; g.strokeStyle = OUT;
+  } else if (kind === "deckchair") {
+    // a striped deckchair, and a blanket for the cold sea wind
+    const c = ["#3a7ad8", "#e8423a", "#4cb860"][Math.floor(H * 3)];
+    shadowAt(px + 30, by, 24);
+    g.strokeStyle = "#8a5a30"; g.lineWidth = 3; g.beginPath(); g.moveTo(px + 12, by); g.lineTo(px + 40, by - 40); g.moveTo(px + 48, by); g.lineTo(px + 26, by - 22); g.moveTo(px + 20, by - 12); g.lineTo(px + 50, by - 12); g.stroke();
+    g.strokeStyle = OUT; g.lineWidth = 2;
+    g.fillStyle = c; g.beginPath(); g.moveTo(px + 18, by - 12); g.lineTo(px + 38, by - 40); g.lineTo(px + 44, by - 36); g.lineTo(px + 46, by - 12); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#f4f4f0"; g.beginPath(); g.moveTo(px + 26, by - 21); g.lineTo(px + 34, by - 33); g.lineTo(px + 37, by - 31); g.lineTo(px + 30, by - 20); g.fill();
+    g.fillStyle = "#c8a878"; g.fillRect(px + 30, by - 16, 18, 5);
+  } else if (kind === "lifeboat") {
+    // an orange lifeboat hanging from two white davits
+    shadowAt(px + 32, by, 50);
+    g.fillStyle = "#f4f4f0"; [px - 20, px + 76].forEach(dx => { g.fillRect(dx, by - 76, 7, 76); g.strokeRect(dx, by - 76, 7, 76); g.fillRect(dx, by - 80, 18 * (dx < px ? 1 : -1), 6); });
+    g.strokeStyle = "#2a2f3c"; g.lineWidth = 1.2; [px - 4, px + 70].forEach(dx => { g.beginPath(); g.moveTo(dx, by - 76); g.lineTo(dx, by - 60); g.stroke(); });
+    g.strokeStyle = OUT; g.lineWidth = 2;
+    blob("#f2702a", () => { g.moveTo(px - 14, by - 60); g.lineTo(px + 80, by - 60); g.quadraticCurveTo(px + 78, by - 40, px + 64, by - 36); g.lineTo(px, by - 36); g.quadraticCurveTo(px - 14, by - 40, px - 14, by - 60); g.closePath(); });
+    g.fillStyle = "#f4f4f0"; g.fillRect(px - 6, by - 70, 78, 10); g.strokeRect(px - 6, by - 70, 78, 10);
+    g.fillStyle = "#3a6ad8"; for (let i = 0; i < 5; i++) g.fillRect(px + 2 + i * 14, by - 68, 7, 6);
+  } else if (kind === "funnel") {
+    // the ship's funnel: red with a white band and black at the top, and a little smoke
+    shadowAt(px + 32, by, 46);
+    g.fillStyle = "#c83a2a"; g.beginPath(); g.moveTo(px - 18, by); g.lineTo(px - 10, by - 120); g.lineTo(px + 74, by - 120); g.lineTo(px + 82, by); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#f4f4f0"; g.fillRect(px - 14, by - 70, 92, 14); g.fillStyle = "#1d1d26"; g.fillRect(px - 10, by - 120, 84, 16);
+    g.strokeRect(px - 14, by - 70, 92, 14);
+    for (let k = 0; k < 4; k++) { g.fillStyle = `rgba(200,205,212,${.5 - k * .1})`; g.beginPath(); g.arc(px + 30 - k * 14 + Math.sin(frame / 40 + k) * 3, by - 132 - k * 14, 10 + k * 4, 0, 7); g.fill(); }
+  } else if (kind === "icehouse") {
+    // a house in Reykjavík: corrugated iron in a bright colour, a red or dark roof, white windows
+    const wall = ["#d8423a", "#3a7ad8", "#f5d23a", "#4cb860", "#e8823a", "#7a5ad8"][Math.floor(H * 6)], x0 = px - 20, w = 100, h = 70;
+    shadowAt(px + 30, by, 54);
+    g.fillStyle = wall; g.fillRect(x0, by - h, w, h); g.strokeRect(x0, by - h, w, h);
+    g.strokeStyle = shade(wall, -.18); g.lineWidth = 1; for (let i = 4; i < w; i += 5) { g.beginPath(); g.moveTo(x0 + i, by - h + 1); g.lineTo(x0 + i, by - 1); g.stroke(); }
+    g.strokeStyle = OUT; g.lineWidth = 2;
+    blob(H < .5 ? "#b83a2a" : "#3a4250", () => { g.moveTo(x0 - 6, by - h); g.lineTo(x0 + w / 2, by - h - 30); g.lineTo(x0 + w + 6, by - h); g.closePath(); });
+    g.fillStyle = "#f4f4f0"; [[10, 12], [w - 28, 12], [10, 42]].forEach(([dx, dy]) => { g.fillRect(x0 + dx, by - h + dy, 18, 18); g.strokeRect(x0 + dx, by - h + dy, 18, 18); });
+    g.fillStyle = "#3a2a1e"; g.fillRect(x0 + w - 30, by - 30, 18, 30); g.strokeRect(x0 + w - 30, by - 30, 18, 30);
+  } else if (kind === "steam") {
+    // a steaming vent in the ground (a fumarole), with yellow sulphur around it
+    g.fillStyle = "#d8b84a"; g.beginPath(); g.ellipse(px + 16, by - 1, 15, 4, 0, 0, 7); g.fill();
+    g.fillStyle = "#6a4a2a"; g.beginPath(); g.ellipse(px + 16, by - 1, 6, 2, 0, 0, 7); g.fill();
+    for (let k = 0; k < 5; k++) { const t = ((frame / 70 + k / 5 + H) % 1); g.fillStyle = `rgba(245,248,250,${.55 * (1 - t)})`; g.beginPath(); g.arc(px + 16 + Math.sin(t * 6 + k) * 6, by - 6 - t * 70, 6 + t * 14, 0, 7); g.fill(); }
+  } else if (kind === "cairn") {
+    // a cairn (a varða): a pile of stones that shows the way across the lava
+    shadowAt(px + 16, by, 14);
+    [[16, -4, 11, 5], [15, -12, 9, 5], [17, -19, 7, 4], [16, -25, 5, 3.5]].forEach(([dx, dy, rx, ry], i) => blob(["#5a5860", "#6a6872", "#4e4c56", "#7a7882"][i], () => g.ellipse(px + dx, by + dy, rx, ry, 0, 0, 7)));
+  } else if (kind === "basalt") {
+    // a little group of six-sided basalt columns, like organ pipes
+    shadowAt(px + 16, by, 30);
+    [[-22, 34], [-12, 54], [-2, 44], [8, 62], [18, 48], [28, 36], [38, 26]].forEach(([dx, h]) => {
+      g.fillStyle = "#34343c"; g.fillRect(px + dx, by - h, 10, h); g.strokeRect(px + dx, by - h, 10, h);
+      g.fillStyle = "#4a4a54"; g.fillRect(px + dx + 1, by - h + 1, 8, 3); g.fillStyle = "#26262c"; g.fillRect(px + dx + 7, by - h + 4, 2, h - 5);
+    });
+  } else if (kind === "icechunk") {
+    // a chunk of glacier ice on the black sand, clear and blue, glittering like a diamond
+    const s = 12 + H * 10;
+    shadowAt(px + 20, by, s);
+    blob("#dff2ff", () => { g.moveTo(px + 20 - s, by); g.lineTo(px + 20 - s * .6, by - s * .9); g.lineTo(px + 20 + s * .2, by - s * 1.2); g.lineTo(px + 20 + s, by - s * .4); g.lineTo(px + 20 + s * .8, by); g.closePath(); });
+    g.fillStyle = "#8ad0f4"; g.beginPath(); g.moveTo(px + 20 + s * .2, by - s * 1.2); g.lineTo(px + 20 + s, by - s * .4); g.lineTo(px + 20 + s * .8, by); g.lineTo(px + 20, by); g.fill();
+    if ((frame + x * 13) % 100 < 10) sparkle(px + 20 - s * .3, by - s * .7, 4, frame / 8);
+  } else if (kind === "seal") {
+    // a seal resting on the shore, looking around
+    const cx = px + 26, f = H < .5 ? 1 : -1, look = Math.sin(frame / 90 + x) > .7 ? -3 : 0;
+    shadowAt(cx, by, 26);
+    blob("#7a7a86", () => { g.moveTo(cx - 24 * f, by - 4); g.quadraticCurveTo(cx - 10 * f, by - 22, cx + 12 * f, by - 18); g.quadraticCurveTo(cx + 22 * f, by - 14, cx + 20 * f, by - 2); g.lineTo(cx - 24 * f, by - 1); g.closePath(); });
+    g.fillStyle = "#9a9aa6"; g.beginPath(); g.ellipse(cx, by - 5, 14, 3, 0, 0, 7); g.fill();
+    blob("#7a7a86", () => g.arc(cx + 16 * f, by - 22 + look, 8, 0, 7));
+    g.fillStyle = "#1d1d26"; g.beginPath(); g.arc(cx + 19 * f, by - 24 + look, 1.6, 0, 7); g.arc(cx + 23 * f, by - 21 + look, 1.2, 0, 7); g.fill();
+    g.strokeStyle = "#e8e8f0"; g.lineWidth = .7; g.beginPath(); g.moveTo(cx + 22 * f, by - 20 + look); g.lineTo(cx + 29 * f, by - 21 + look); g.moveTo(cx + 22 * f, by - 19 + look); g.lineTo(cx + 29 * f, by - 17 + look); g.stroke(); g.strokeStyle = OUT; g.lineWidth = 2;
+    blob("#6a6a76", () => g.ellipse(cx - 26 * f, by - 4, 6, 3, .6 * f, 0, 7));
+  } else if (kind === "puffins") {
+    // three puffins on a rock, standing very upright
+    blob("#4a4a54", () => g.ellipse(px + 30, by - 4, 30, 8, 0, Math.PI, 0));
+    [[12, 0], [30, -3], [48, 1]].forEach(([dx, dy], i) => {
+      const x0 = px + dx, y0 = by - 8 + dy, bob = Math.sin(frame / 25 + i * 2 + x) * .8;
+      g.lineWidth = 1.4;
+      blob("#1d1d26", () => g.ellipse(x0, y0 - 10 + bob, 6, 9, 0, 0, 7));
+      blob("#f4f4f0", () => g.ellipse(x0 + 2, y0 - 9 + bob, 3.5, 6, 0, 0, 7), false);
+      blob("#1d1d26", () => g.arc(x0 + 1, y0 - 21 + bob, 5, 0, 7));
+      blob("#f4f4f0", () => g.arc(x0 + 2.5, y0 - 20.5 + bob, 3, 0, 7), false);
+      blob("#f2782a", () => { g.moveTo(x0 + 5, y0 - 24 + bob); g.quadraticCurveTo(x0 + 11, y0 - 22 + bob, x0 + 10, y0 - 18 + bob); g.lineTo(x0 + 5, y0 - 18 + bob); g.closePath(); });
+      g.fillStyle = "#1d1d26"; g.beginPath(); g.arc(x0 + 3, y0 - 21.5 + bob, .9, 0, 7); g.fill();
+      g.fillStyle = "#f2782a"; g.fillRect(x0 - 3, y0 - 1, 3, 1.5); g.fillRect(x0 + 1, y0 - 1, 3, 1.5);
+      g.lineWidth = 2;
+    });
+  } else if (kind === "sunvoyager") {
+    // the Sun Voyager by the sea in Reykjavík: a shiny steel sculpture like the skeleton of a Viking ship
+    shadowAt(px + 32, by, 50);
+    g.fillStyle = "#6a6e78"; g.fillRect(px - 26, by - 8, 116, 8); g.strokeRect(px - 26, by - 8, 116, 8);
+    g.strokeStyle = "#c8ccd4"; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(px - 22, by - 30); g.quadraticCurveTo(px + 32, by - 6, px + 86, by - 30); g.stroke();
+    g.beginPath(); g.moveTo(px - 22, by - 30); g.quadraticCurveTo(px - 30, by - 50, px - 14, by - 60); g.moveTo(px + 86, by - 30); g.quadraticCurveTo(px + 96, by - 46, px + 84, by - 56); g.stroke();
+    for (let i = 0; i < 6; i++) { const rx = px - 6 + i * 16; g.beginPath(); g.moveTo(rx, by - 20 + Math.abs(i - 2.5) * 2); g.lineTo(rx + 6, by - 48 + Math.abs(i - 2.5) * 3); g.stroke(); }
+    g.strokeStyle = "#f4f6fa"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px - 18, by - 32); g.quadraticCurveTo(px + 32, by - 10, px + 82, by - 32); g.stroke();
+    g.strokeStyle = OUT; g.lineWidth = 2;
+  } else if (kind === "greenhouse") {
+    // a greenhouse heated by the hot water from the ground: tomatoes in Iceland, even in winter
+    const x0 = px - 22, w = 104, h = 52;
+    shadowAt(px + 30, by, 54);
+    g.fillStyle = "rgba(200,235,240,.55)"; g.beginPath(); g.moveTo(x0, by); g.lineTo(x0, by - h + 16); g.lineTo(x0 + w / 2, by - h); g.lineTo(x0 + w, by - h + 16); g.lineTo(x0 + w, by); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = "#e8eef0"; g.lineWidth = 1.5; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(x0 + i * w / 6, by); g.lineTo(x0 + i * w / 6, by - h + 16 - (i <= 3 ? i : 6 - i) * 5); g.stroke(); }
+    g.strokeStyle = OUT; g.lineWidth = 2;
+    for (let i = 0; i < 5; i++) { const tx = x0 + 12 + i * 20; g.fillStyle = "#3a8a3a"; g.fillRect(tx, by - 30, 3, 30); g.fillStyle = "#e8423a"; [[-3, -24], [4, -18], [-2, -12]].forEach(([dx, dy]) => { g.beginPath(); g.arc(tx + 1 + dx, by + dy, 2.6, 0, 7); g.fill(); }); }
+  } else if (kind === "icehorse") {
+    // An Icelandic horse: small and sturdy, with a thick mane and forelock, in many colours. Some graze, head down.
+    const coat = ["#a0582a", "#2a2420", "#d8d4cc", "#c8a878", "#6a4a30", "#8a8a8a"][Math.floor(H * 6)], mane = coat === "#d8d4cc" ? "#f4f2ec" : coat === "#c8a878" ? "#2a2420" : shade(coat, -.35);
+    const sx = px - 4, graze = H > .55, leg = (x, far) => { g.fillStyle = far ? shade(coat, -.15) : coat; g.beginPath(); rp(x - 3, by - 18, 6, 16, 2); g.fill(); g.stroke(); g.fillStyle = "#2a2420"; g.fillRect(x - 3, by - 4, 6, 4); };
+    shadowAt(sx + 30, by, 30);
+    leg(sx + 14, true); leg(sx + 42, true);
+    blob(mane, () => { g.moveTo(sx + 6, by - 32); g.quadraticCurveTo(sx - 6, by - 26, sx - 2, by - 8); g.quadraticCurveTo(sx + 4, by - 20, sx + 8, by - 26); g.closePath(); });
+    blob(coat, () => g.ellipse(sx + 28, by - 28, 24, 12, 0, 0, 7));
+    leg(sx + 10, false); leg(sx + 46, false);
+    // neck and head: up, or down to the grass
+    if (graze) {
+      blob(coat, () => { g.moveTo(sx + 44, by - 34); g.quadraticCurveTo(sx + 58, by - 30, sx + 60, by - 12); g.lineTo(sx + 52, by - 10); g.quadraticCurveTo(sx + 50, by - 22, sx + 42, by - 22); g.closePath(); });
+      blob(coat, () => g.ellipse(sx + 58, by - 8, 6, 8, .3, 0, 7));
+      blob(mane, () => { g.moveTo(sx + 44, by - 38); g.quadraticCurveTo(sx + 60, by - 36, sx + 62, by - 16); g.lineTo(sx + 58, by - 18); g.quadraticCurveTo(sx + 54, by - 30, sx + 42, by - 32); g.closePath(); });
+    } else {
+      blob(coat, () => { g.moveTo(sx + 42, by - 34); g.quadraticCurveTo(sx + 50, by - 50, sx + 54, by - 54); g.lineTo(sx + 60, by - 46); g.quadraticCurveTo(sx + 54, by - 34, sx + 50, by - 24); g.closePath(); });
+      blob(coat, () => g.ellipse(sx + 62, by - 48, 9, 6, .5, 0, 7));
+      blob(mane, () => { g.moveTo(sx + 40, by - 36); g.quadraticCurveTo(sx + 46, by - 54, sx + 56, by - 60); g.lineTo(sx + 60, by - 52); g.quadraticCurveTo(sx + 50, by - 48, sx + 46, by - 32); g.closePath(); });
+      g.fillStyle = "#1d1d26"; g.beginPath(); g.arc(sx + 62, by - 51, 1.4, 0, 7); g.fill();
+    }
+  } else if (kind === "whale") {
+    // A humpback whale in the sea: its back comes up now and then and it blows a spout; sometimes its tail shows.
+    const cx = px + 32, t = ((frame / 260 + H) % 1), up = .3 + .7 * Math.max(0, Math.sin(Math.min(1, t / .55) * Math.PI));
+    if (H > .5 && t > .55 && t < .9) {
+      // the tail, lifted out of the water
+      const k = Math.sin((t - .55) / .35 * Math.PI);
+      g.fillStyle = "#2a3440"; g.beginPath(); g.moveTo(cx - 4, by); g.lineTo(cx - 2, by - 26 * k); g.quadraticCurveTo(cx - 28, by - 36 * k, cx - 34, by - 30 * k); g.quadraticCurveTo(cx - 14, by - 30 * k, cx, by - 30 * k);
+      g.quadraticCurveTo(cx + 14, by - 30 * k, cx + 34, by - 30 * k); g.quadraticCurveTo(cx + 28, by - 36 * k, cx + 2, by - 26 * k); g.lineTo(cx + 4, by); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = "#d8dce4"; g.beginPath(); g.ellipse(cx - 14, by - 31 * k, 8, 2, 0, 0, 7); g.ellipse(cx + 14, by - 31 * k, 8, 2, 0, 0, 7); g.fill();
+    } else {
+      g.fillStyle = "#2a3440"; g.beginPath(); g.moveTo(cx - 50, by); g.quadraticCurveTo(cx - 10, by - 22 * up, cx + 40, by - 8 * up); g.lineTo(cx + 46, by); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = "#2a3440"; g.beginPath(); g.moveTo(cx + 10, by - 16 * up); g.lineTo(cx + 18, by - 26 * up); g.lineTo(cx + 24, by - 13 * up); g.fill();
+      if (t > .1 && t < .3) { const s = (t - .1) / .2; g.fillStyle = `rgba(240,248,255,${.85 * (1 - s)})`; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(cx - 24 + (i - 2) * 5 * s, by - 24 - s * 50 - (i % 2) * 6, 5 + s * 6, 0, 7); g.fill(); } }
+    }
+    g.fillStyle = "rgba(240,248,255,.6)"; g.beginPath(); g.ellipse(cx, by, 54, 3, 0, 0, 7); g.fill();
   } else if (kind === "flamingo") {
     // a flamingo on one leg, its neck in an S
     const f = H < .5 ? 1 : -1;
@@ -1741,8 +2244,9 @@ function drawDeco(kind, x, theme, far) {
     g.strokeStyle = OUT; g.lineWidth = 2;
   } else if (kind === "waterfall") {
     // a waterfall over limestone, splashing into a pool (Krka, Plitvice)
+    // (in Iceland and on the Faroes it falls over dark basalt)
     const h = 150, w = 46;
-    g.fillStyle = "#b8a888"; g.beginPath(); g.moveTo(px - 10, by); g.lineTo(px - 6, by - h - 10); g.lineTo(px + w + 6, by - h - 10); g.lineTo(px + w + 10, by); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = L && ["fossar", "faroe"].includes(L.d.scene) ? "#3a3c44" : "#b8a888"; g.beginPath(); g.moveTo(px - 10, by); g.lineTo(px - 6, by - h - 10); g.lineTo(px + w + 6, by - h - 10); g.lineTo(px + w + 10, by); g.closePath(); g.fill(); g.stroke();
     g.fillStyle = "#4a7a3a"; g.beginPath(); g.ellipse(px + w / 2, by - h - 12, w / 2 + 14, 9, 0, 0, 7); g.fill();
     const wg = g.createLinearGradient(0, by - h, 0, by); wg.addColorStop(0, "#e8fbff"); wg.addColorStop(1, "#8ad8e8");
     g.fillStyle = wg; g.fillRect(px + 4, by - h - 6, w - 8, h + 6);
@@ -2373,7 +2877,7 @@ function drawExit(theme) {
   g.lineJoin = "round"; g.strokeStyle = OUT; g.lineWidth = 2;
   const style = L.d.exitStyle;
   if (style === "arch") {
-    const sn = theme !== "bos" && theme !== "kust" && theme !== "straat" && theme !== "grot";
+    const sn = !["bos", "kust", "straat", "grot", "lava", "zwart", "dek"].includes(theme);
     [x - 26, x + 50].forEach(px => { g.fillStyle = "#6b4528"; g.fillRect(px, by - 110, 10, 110); g.strokeRect(px, by - 110, 10, 110); g.fillStyle = "#8a5a32"; g.fillRect(px + 2, by - 108, 3, 106); });
     g.font = "700 14px Fredoka, sans-serif"; const w = Math.max(96, g.measureText(L.d.exitLabel).width + 24);
     g.fillStyle = "#c9955a"; g.beginPath(); rp(x + 14 - w / 2, by - 132, w, 30, 4); g.fill(); g.stroke();
@@ -2490,6 +2994,8 @@ const FLAGS = {
   smaland: [5, (i, r) => r === 2 || i === 3 || i === 4 ? "#fecc02" : "#006aa7"],
   // the saltire: a white diagonal cross on blue
   scotland: [9, (i, r) => { const d = i * 8 / 11; return Math.abs(r - d) < 1.1 || Math.abs(r - (8 - d)) < 1.1 ? "#ffffff" : "#0065bd"; }],
+  // Iceland: a red cross with a white edge on blue, like the Norwegian flag in other colours
+  iceland: [7, (i, r) => { const v = i === 4 || r === 3, w = i >= 3 && i <= 5 || r >= 2 && r <= 4; return v ? "#dc1e35" : w ? "#ffffff" : "#02529c"; }],
   dalmatia: [6, (i, r) => i >= 5 && i <= 6 && r >= 1 && r <= 3 ? ((i + r) % 2 ? "#ffffff" : "#d8232a") : ["#d8232a", "#d8232a", "#ffffff", "#ffffff", "#1a3a8a", "#1a3a8a"][r]]
 };
 function drawCheck(c) {
@@ -2696,7 +3202,8 @@ function vignette() {
 
 /* ---------- Region gameplay: water, movers and darkness ---------- */
 /** Water in the gaps (North Pole and Norway): you see what you would fall into. */
-function waterColour() { return L.d.summer ? (L.d.scene === "falls" ? "#2aa88a" : L.d.scene === "ardeche" ? "#3a9a88" : ["laguna", "venezia", "burano"].includes(L.d.scene) ? "#3a8a96" : L.d.scene === "smaland" ? "#2a6a9a" : "#2aa0b8") : L.d.scene === "pole" ? "#2a5f8f" : "#1d3b66"; }
+const ICE_WATER = { faroe: "#2a5a7a", ocean: "#24506e", reykjavik: "#2a5a7a", blackbeach: "#2a5470", glacier: "#4a8aa8", geysir: "#5ab8c8", fossar: "#3a8aa0" };
+function waterColour() { if (L.d.lava) return "#e8601a"; if (ICE_WATER[L.d.scene]) return ICE_WATER[L.d.scene]; return L.d.summer ? (L.d.scene === "falls" ? "#2aa88a" : L.d.scene === "ardeche" ? "#3a9a88" : ["laguna", "venezia", "burano"].includes(L.d.scene) ? "#3a8a96" : L.d.scene === "smaland" ? "#2a6a9a" : "#2aa0b8") : L.d.scene === "pole" ? "#2a5f8f" : "#1d3b66"; }
 /** Water in the gaps. Each stretch of water is one rectangle (drawn per tile, the edges would show as thin lines).
  *  With `front` (columns from–to, see-through) it is drawn again in front of a swimmer: the same colour as the water
  *  behind, so you only see that the lower half of the swimmer is under water, not a box. */
@@ -2723,7 +3230,13 @@ function drawWater(cx, front) {
       g.fillStyle = "rgba(255,255,255,.75)";
       for (const [a, b] of r.rapids) for (let c = Math.max(a, x); c <= Math.min(b, e); c++) for (let i = 0; i < 3; i++) g.fillRect(c * TS + ((frame * 2.4 + i * 11 + c * 5) % (TS - 6)), top + 2 + i * 6, 6, 1.5);
     }
-    g.fillStyle = "rgba(255,255,255,.45)";
+    // lava (the volcano): a glow above it, dark crust drifting on top and bright cracks
+    if (L.d.lava && !front) {
+      g.fillStyle = "rgba(255,130,40,.22)"; g.fillRect(x * TS, top - 14, (e - x + 1) * TS, 14);
+      g.fillStyle = "#ffb03a"; g.fillRect(x * TS, top, (e - x + 1) * TS, 3);
+      g.fillStyle = "rgba(60,20,10,.55)"; for (let c = x; c <= e; c++) g.fillRect(c * TS + ((frame * .25 + c * 11) % (TS - 10)), top + 8 + (c % 3) * 7, 10, 3);
+    }
+    g.fillStyle = L.d.lava ? "rgba(255,230,140,.7)" : "rgba(255,255,255,.45)";
     for (let c = x; c <= e; c++) for (let i = 0; i < 2; i++) g.fillRect(c * TS + ((frame * .4 + i * 16 + c * 7) % (TS - 8)), top + 3 + i * 9, 8, 1.5);
     x = e;
   }
@@ -3003,6 +3516,30 @@ function rideSeat(kind, feet, ch) {
   const seat = kind === "sled" ? feet - 9 : feet - 26 * (kind === "railbike" ? sz : 1);
   return { by: seat + hip, clip: seat + hem, seat: seat - feet };
 }
+/** A geyser (Iceland): a pool with a pale rim. It steams, bubbles and bulges just before it erupts, then shoots a
+    column of hot water and steam high up (game.js launches you if you stand on it then). */
+function drawGeyser(gs) {
+  const ph = geyserPhase(gs), x = gs.x + TS / 2, y = gs.y;
+  g.strokeStyle = OUT; g.lineWidth = 2;
+  g.fillStyle = "#e8e0c8"; g.beginPath(); g.ellipse(x, y - 1, 22, 5, 0, 0, 7); g.fill(); g.stroke();
+  g.fillStyle = "#3aa8c8"; g.beginPath(); g.ellipse(x, y - 1.5, 15, 3, 0, 0, 7); g.fill();
+  // wisps of steam all the time
+  for (let k = 0; k < 3; k++) { const t = ((L.time / 80 + k / 3) % 1); g.fillStyle = `rgba(245,248,250,${.45 * (1 - t)})`; g.beginPath(); g.arc(x + Math.sin(t * 5 + k) * 8, y - 6 - t * 40, 5 + t * 9, 0, 7); g.fill(); }
+  if (ph >= GEYSER.erupt - GEYSER.warn && ph < GEYSER.erupt) {
+    // it bubbles and a blue dome of water swells up
+    const k = (ph - (GEYSER.erupt - GEYSER.warn)) / GEYSER.warn;
+    g.fillStyle = "#5ac8e0"; g.beginPath(); g.ellipse(x, y - 2, 14, 2 + k * k * 10, 0, Math.PI, 0); g.fill();
+    g.fillStyle = "rgba(255,255,255,.8)"; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - 8 + i * 8, y - 4 - ((L.time * (1 + k) + i * 7) % 8), 1.8, 0, 7); g.fill(); }
+  } else if (ph >= GEYSER.erupt) {
+    // the eruption: up fast, then it falls back in a cloud of steam
+    const k = (ph - GEYSER.erupt) / (GEYSER.period - GEYSER.erupt), h = Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) * 230 * (k < .7 ? 1 : (1 - k) / .3);
+    g.fillStyle = grad("geyser", () => { const gr = g.createLinearGradient(0, -230, 0, 0); gr.addColorStop(0, "rgba(255,255,255,.2)"); gr.addColorStop(.4, "rgba(240,250,255,.9)"); gr.addColorStop(1, "rgba(160,220,240,.95)"); return gr; });
+    g.save(); g.translate(0, y);
+    g.beginPath(); g.moveTo(x - 7, 0); g.quadraticCurveTo(x - 9, -h * .6, x - 18, -h); g.lineTo(x + 18, -h); g.quadraticCurveTo(x + 9, -h * .6, x + 7, 0); g.fill();
+    g.restore();
+    g.fillStyle = "rgba(250,252,255,.75)"; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(x - 20 + i * 10, y - h - 4 + Math.sin(L.time / 4 + i) * 4, 10 + k * 10, 0, 7); g.fill(); }
+  }
+}
 /** An ice floe, a gondola of the cable car, or a little boat: you stand on top of it. */
 function drawMover(m) {
   const x = m.x, y = m.y, w = m.w, st = L.d.movers;
@@ -3191,6 +3728,7 @@ function render() {
   if (L.d.ride && L.d.ride.kind === "railbike") drawRailTrack(x0, x1);
   if (L.d.ride && L.d.ride.hazards) drawRideHazards(x0, x1);
   for (const m of L.movers) drawMover(m);
+  for (const gs of L.geysers) drawGeyser(gs);
   if (!L.groundDecor) L.groundDecor = buildGroundDecor();
   for (const d of L.groundDecor) if (d.x > cx - 20 && d.x < cx + viewW + 20) drawGroundDecor(d, theme);
 
@@ -3216,7 +3754,8 @@ function render() {
     } else drawItem(it.type === "key" ? L.d.keyType : L.d.questType, cx2, cy2, frame * 16);
   }
 
-  const hat = theme === "sneeuw" ? "xmas" : null, summer = !!L.d.summer;
+  // `cool` (Iceland): no snow, but a summer of 12 degrees, so the coats stay on
+  const hat = theme === "sneeuw" ? "xmas" : null, summer = !!L.d.summer && !L.d.cool;
   const scarf = theme === "sneeuw" || theme === "stad";
   for (const n of L.npcs) {
     const face = P.x > n.x ? 1 : -1;

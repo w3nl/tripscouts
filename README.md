@@ -58,8 +58,9 @@ Choose a trip on the **map of Europe** (🗺️ on the title screen). Every trip
 | 🏰 **Scotland** (summer!) | the fictional Highland village of Glen Rowan | Glen Coe, Loch Ness, an old castle, a ceilidh, island-hopping, Edinburgh's Old Town, music in Glasgow, going home. Long summer daylight and changeable weather |
 | 🌻 **Ardèche** (summer!) | Camping Les Cigales near the fictional village of Roquelune, France | the campsite by the river, canoeing to the Pont d'Arc, market day, the Chauvet Cave with its 36,000-year-old paintings, lavender and sunflowers, the grape harvest, an old village by the river, going home. Swim in the river, and watch out for wasps |
 | 🎭 **Veneto** (summer!) | Camping Laguna near the fictional village of Portoverde, Italy | flamingos in the lagoon, Venice and its islands by vaporetto, Murano and Burano, a flamingo chick to bring home, Verona and its Arena, the Dolomites, a day at the Lido, going home |
+| 🐋 **Iceland** (summer!) | on board the fictional cruise ship MS Lundi | the green Faroe Islands, a day at sea with whales, Reykjavík, geysers that shoot you into the air, waterfalls and Icelandic horses, a volcano with rivers of lava, the glacier lagoon (jump from ice floe to ice floe), the black beach with puffins and home by ship |
 
-Coming later: Iceland, Tuscany, Catalonia and Greece (ideas in [docs/ideas.md](docs/ideas.md)).
+Coming later: Tuscany, Catalonia and Greece (ideas in [docs/ideas.md](docs/ideas.md)).
 
 ## Contributing
 

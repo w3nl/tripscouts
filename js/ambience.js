@@ -17,7 +17,7 @@ function ambKind(d) {
   if (th === "huis") { k.beds.push("room"); k.events.push("crackle", "crackle", "clock"); return k; }
   if (th === "grot") { k.beds.push("cave"); k.events.push("drip", "drip", "drip"); return k; }
   if (d.river) k.beds.push("river");
-  if (th === "kust" || d.water || d.swim || d.movers === "boat" || d.movers === "floe" || /adriatic|laguna|duinen|venezia|burano|fjord/.test(sc)) k.beds.push("waves");
+  if (th === "kust" || d.water || d.swim || d.movers === "boat" || d.movers === "floe" || /adriatic|laguna|duinen|venezia|burano|fjord|faroe|ocean|blackbeach|reykjavik/.test(sc)) k.beds.push("waves");
   if (summer) {
     k.beds.push("breeze");
     if (th === "straat") k.events.push("bells", "coo", "bike");
@@ -27,6 +27,11 @@ function ambKind(d) {
     if (k.beds.includes("waves")) k.events.push("gull");
     if (/dolomiti|highlands/.test(sc)) k.events.push("cowbell");
     if (d.weather) k.beds.push("shower");
+    // Iceland: waterfalls roar, the volcano rumbles and crackles, ice cracks in the glacier lagoon, the ship's deck is windy
+    if (sc === "fossar") k.beds.push("river");
+    if (sc === "volcano") { k.beds.push("wind"); k.events.push("crackle", "crackle"); }
+    if (sc === "glacier") k.events.push("ice", "ice");
+    if (th === "dek") k.beds.push("wind");
   } else {
     k.beds.push(th === "stad" ? "breeze" : "wind");
     if (th === "stad") k.events.push("bells", "bells", "chatter");

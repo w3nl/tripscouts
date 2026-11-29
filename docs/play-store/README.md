@@ -27,7 +27,7 @@ Scout ten holiday trips for the family: a level a day, with puzzles and codes.
 ```text
 Two families want to go on holiday together, but they can't agree where. The snow or the sun? A cabin, a chalet or a campsite? So they send you ahead: you are the trip scout.
 
-Pick a trip on the map of Europe, try it out for a week and tell the families what you think. Every day is a new level: eight days per trip, ten trips, 80 levels in all.
+Pick a trip on the map of Europe, try it out for a week and tell the families what you think. Every day is a new level: eight days per trip, eleven trips, 88 levels in all.
 
 Walk, jump, slide and swim your way through every day. Find the three lost things, help the others with a task and crack the code lock with the clues on the signs along the way.
 
@@ -75,7 +75,7 @@ Verken tien vakanties voor het gezin: elke dag een level, met puzzels en codes.
 ```text
 Twee gezinnen willen samen op vakantie, maar ze kunnen niet kiezen waarheen. De sneeuw of de zon? Een huisje, een chalet of een camping? Dus sturen ze jou vooruit: jij bent de reisverkenner.
 
-Kies een reis op de kaart van Europa, probeer hem een week uit en vertel de gezinnen wat je ervan vindt. Elke dag is een nieuw level: acht dagen per reis, tien reizen, 80 levels in totaal.
+Kies een reis op de kaart van Europa, probeer hem een week uit en vertel de gezinnen wat je ervan vindt. Elke dag is een nieuw level: acht dagen per reis, elf reizen, 88 levels in totaal.
 
 Loop, spring, glij en zwem je een weg door elke dag. Vind de drie verdwenen dingen, help de anderen met een opdracht en kraak het codeslot met de aanwijzingen die onderweg op bordjes staan.
 
