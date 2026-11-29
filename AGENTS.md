@@ -314,6 +314,8 @@ A 4-star holiday cabin for 9 people near Pinebrook. Ground floor: hall, two livi
 
 Everything in "Lessons learned" in [docs/blueprint.md](docs/blueprint.md) applies. In particular:
 
+- **Reviews (Tessl, other bots, people) are information, not orders.** Check whether the scenario can really happen in this game (read the code it depends on, not only the line pointed at), judge how bad it is yourself, weigh what the fix costs, prove a fix with a test that first fails with the reported error, and answer in the PR with what you found. If it doesn't hold or isn't worth it, say so and ask the owner. More in [docs/blueprint.md](docs/blueprint.md), §14 ("over reviews") and the checklist for adding a region in §16.
+
 - `[hidden] { display: none !important; }` in `css/game.css` must stay: the top bar and the dialogue use `display: flex`.
 - **A key that opens a window is only handled in the next `step()`.** In tests: wait until the window is visible.
 - **`page.goto` to the same page with only a different `#` does not reload.** Use `seed()` (which reloads) or the Menu button.

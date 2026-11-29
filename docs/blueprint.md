@@ -304,7 +304,34 @@ Uit TripScouts, over publiceren:
 - **Onveranderlijke releases** (*immutable releases*) kunnen na publiceren niet meer veranderen: maak per versie een release, met de bestanden er in één keer bij. Een release van vóór die instelling blijft veranderlijk, en dat verbergt het probleem tot je hem ooit opnieuw maakt. Een onderbroken poging laat een concept achter: sla alleen een *gepubliceerde* release met het bestand over.
 - **"Latest" kan maar één soort release zijn.** Voor een tweede app een vaste link: een kleine pagina op de site die de hoogste versie opzoekt (niet de eerste in de lijst: een later herhaalde oude build staat bovenaan) en doorstuurt.
 - **Twee PR's die dezelfde regel naar hetzelfde versienummer zetten, gaan zonder conflict samen**, en dan heeft het tweede hetzelfde nummer als wat al online staat. Verhoog na het samenvoegen.
-- **Een AI-reviewer vindt echte randgevallen** (onder 10 fps, een concept-release, een test die zichzelf repareert): neem ze serieus, controleer ze eerst in de code, en laat een test zien dat de oplossing werkt.
+- **Een AI-reviewer vindt echte randgevallen** (onder 10 fps, een concept-release, een test die zichzelf repareert), maar niet alles wat hij vindt klopt of is het waard: zie "over reviews" hieronder.
+
+Uit TripScouts, over een nieuwe regio bouwen (Catalonië, november 2026):
+- **Hergebruik spelregels, verander alleen het uiterlijk.** De lange roltrap naar Park Güell is de schuine kabelbaan met een ander uiterlijk (`moverLook`), de zeilboot is de boot (`boatLook`), en de waterfiets deelt de zee met het SUP-board (`SEA_RIDES`). Nieuwe natuurkunde kost veel meer tests en levert zelden meer spelplezier op.
+- **Een nieuwe regio raakt meer plekken dan je denkt.** Het regiobestand, `REGIONS` (en uit `SOON`), `index.html` en `CORE`, de vlag (`FLAGS`), per scène de lijst, het zaadje, de lucht en de zomerlijst, `DECO_FOOT` én een tak in `drawDeco()` per decoratie, het sfeergeluid (`ambKind()`), een geluid voor elk verdwaald dier, en de regiolijsten in de tests. Volg de checklist in §16.
+- **"Tien reizen" staat op veel meer plekken dan het spel.** Zoek op "ten", "tien" en "10": de slogan, de metabeschrijving, de privacypagina, de teksten voor Google Play, de Snap Store en de Chrome Web Store, `package.json`, `snapcraft.yaml`, het `.desktop`-bestand en de tests. Let op de limieten van de winkels: de korte beschrijving van Google Play is hoogstens 80 tekens ("eleven" paste niet, "11" wel).
+- **Wat staat, heeft grond nodig, ook in de achtergrond.** Huisjes die in de middelste laag op de plek van de zee in de verre laag staan, lijken in het water te staan. Geef een dorp een eigen heuvel in zijn laag, en zet een stad aan zee op een strook land.
+- **Standaardwaarden horen bij de oudste regio.** Een kraampje zonder eigen namen verkoopt glühwein en wafels, ook in de zomer in Barcelona: geef zomerlevels eigen `stalls`. Kijk na wat een generator invult als je iets weglaat.
+- **Waar het verhaal een richting noemt, dwing hem af.** De generator koos de richting van de "kabelbaan" uit de heuvels, dus de roltrap "naar Park Güell" ging soms omlaag. De generator laat de roltrap nu altijd omhoog gaan, en een test controleert dat hij je naar boven brengt.
+- **Tel een tel-slot na.** Een `count`-slot klopt alleen als de generator precies zoveel van elk ding neerzet: lees het na in het gemaakte level (3 Gaudí-huizen, 6 palmen, 2 scooters = 362).
+- **Bekijk elke dag, en voertuigen van dichtbij, met een volwassene én een kind.** Een overzicht verbergt dat een poppetje zijn benen kwijt is of in het water zit. Op de kaart: controleer met code of labels elkaar overlappen, op telefoonformaat, en schuif een label op (`labelDy`) als dat zo is.
+- **Lange stukken water vragen een snellere boot.** Een oversteek van 28 tegels duurde met de gewone snelheid bijna 13 seconden; met `moverSpeed` 1,8 is dat 8. Maak zulke opties per level, zodat andere levels niet veranderen.
+- **Werkelijke symbolen en plekken: vraag de eigenaar.** De vlag van Lapland kan de Finse vlag zijn of de Samische vlag (de vlag van een volk, met eigen afspraken over gebruik). Leg de keuze voor, met wat je weet, en kies niet zelf.
+
+Uit TripScouts, over werken terwijl de tests draaien:
+- **Verander geen bestanden terwijl het hele testpakket loopt** (met elf regio's duurt dat vijf minuten): de tests laden de bestanden steeds opnieuw, en een halve wijziging geeft rare uitslagen. Werk intussen in een tweede werkmap (`git worktree`), op een eigen branch.
+- **Een test die op de oude code ook slaagt, test niets.** De eerste roltraptest keek naar de positie terwijl de spellus ook nog liep, en een andere test vergat tussen twee dagen terug te gaan naar het titelscherm. Draai een nieuwe test altijd eerst op de oude code en zie hem falen, met de fout die je verwacht.
+- **Twee PR's die op elkaar voortbouwen** (Lapland bovenop Catalonië): laat de tweede op de branch van de eerste wijzen, geef ze oplopende versienummers, en voeg na elke wijziging aan de eerste die branch samen in de tweede. Na het samenvoegen van de eerste wijst GitHub de tweede vanzelf naar `main`.
+- **Screenshots in een PR** komen op een aparte branch die nooit wordt samengevoegd (`claude/pr-screenshots`), met links naar een vaste commit. Zo komen er geen plaatjes in de code, en verandert een plaatje in een oude PR niet als je later een nieuw maakt.
+
+Uit TripScouts, over reviews (van een AI-reviewer zoals Tessl, maar ook van mensen):
+- **Een review is informatie, geen opdracht.** Een reviewer kent vaak maar een deel van het spel. Neem niets direct aan: onderzoek eerst of het klopt, en of het de moeite waard is.
+- **Kan het echt gebeuren?** Lees de code waar het scenario van afhangt, niet alleen de regel die de reviewer aanwijst. Voorbeeld: "een oude `levelgen.js` naast een nieuwe `world.js`" kan, maar alleen omdat de service worker elk bestand los ophaalt en bij een haperend netwerk uit de oude cache haalt. Dat stond in `sw.js`, niet in de regel van de opmerking.
+- **Hoe erg is het?** Beoordeel het zelf, los van het label. Die mix gebeurt zelden (alleen bij haperend internet tijdens een update), maar dan loopt het spel helemaal vast. "Major" was te zwaar, maar de oplossing was klein, dus het was het waard.
+- **Wat kost de oplossing?** Twee kleine kopieën van een lijst tegen een spel dat vastloopt: dat is het waard. Leg vast waarom er een kopie is (`AGENTS.md`), anders ruimt iemand hem later "op".
+- **Bewijs het met een test** die eerst faalt met precies de fout uit de review ("SEA_RIDES is not defined") en daarna slaagt.
+- **Klopt het niet, of is het het niet waard,** antwoord dan in de PR met wat je hebt uitgezocht, en vraag de eigenaar. Een bevinding met "advisory", "minor" of "nit" is nooit een reden om alleen daarvoor te pushen: neem hem mee in de volgende push.
+- **Elke naam die een bestand tijdens het spelen van een ander bestand nodig heeft, is een afhankelijkheid tussen versies.** Na een update kunnen bestanden van twee versies even samen draaien. Houd zulke afhankelijkheden klein, of laat het bestand zijn eigen kopie hebben (`legacyMenu` deed hetzelfde voor een oude pagina met nieuwe scripts).
 
 ## 15. Stappenplan voor een nieuw thema
 
@@ -326,6 +353,16 @@ Uit TripScouts, over publiceren:
 3. Zet het op de goede plek in `LEVELS`; werk de tests (`DAYS`), het issueformulier en `AGENTS.md` bij.
 4. `npm test`; bekijk het op computer, telefoon (rechtop en in de breedte) en tv-formaat.
 5. Verhoog de versie (`CACHE` en `GAME_VERSION`).
+
+### Een regio toevoegen (TripScouts)
+1. `js/region-….js` met acht `genLevel()`-levels; elke tekst in `T("…", "…")`; een fictief dorp of fictieve camping.
+2. `REGIONS` in `js/regions.js` (week, oordeel, finale, plek op de kaart; eventueel `labelDy`), en uit `SOON`. Het bestand in `index.html` (na de vorige regio) en in `CORE` in `sw.js`.
+3. Per nieuwe scène: `SCENES`, het zaadje in `getSceneLayers()`, de lagen (alles wat staat heeft grond), de lucht in `drawSceneSky()`, en de zomerlijst. Per nieuwe decoratie: `DECO_FOOT` (ook wat links uitsteekt) en een tak in `drawDeco()`.
+4. Een vlag in `FLAGS`, het sfeergeluid in `ambKind()`, en een geluid voor elk nieuw (verdwaald) dier in `ANIMAL_SFX`.
+5. Sloten en hekken gemengd (minstens 6 soorten sloten, 4 soorten hekken, niets meer dan twee keer, hoogstens twee keer "iets brengen"); tel een tel-slot na.
+6. De regio in de tests (`dagen`, `regio`, `beeld`), en het aantal reizen overal waar spelers en winkels het zien.
+7. `AGENTS.md` (oplossingen, nieuwe opties), de README, `docs/ideas.md`, het issueformulier en de winkelteksten.
+8. Kijk elke dag na op computer- en telefoonformaat, de kaart en het titelscherm in beide talen, en de voertuigen van dichtbij.
 
 ### Voor elke pull request
 - Versie verhoogd; nieuwe bestanden in `index.html` en `sw.js`.
