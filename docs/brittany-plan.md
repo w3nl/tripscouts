@@ -6,6 +6,8 @@ This is a plan for the fifteenth trip. It follows the checklist "Een regio toevo
 
 The families spend the **October half-term** in a stone cottage, the fictional **Gîte Ti Krampouezh** ("the crêpe house" in Breton), near the fictional fishing village of **Plouminou**, on the north coast of Brittany.
 
+After the plan, the owner chose the highlights: the pink rocks, the Pointe du Raz, the menhirs, **Saint-Malo** (day 7, instead of a harbour like Concarneau) and Mont-Saint-Michel. Autumn stays.
+
 **Why autumn:** there is no autumn trip yet. The tides around the autumn equinox are the biggest of the year (*les grandes marées*): the sea runs out for kilometres and comes back fast. Autumn also brings storms around the lighthouses, the apple harvest for cider, chestnuts, and showers followed by sun.
 
 - **Region:** id `brittany`, name *Brittany* / *Bretagne*, icon ⚓, map pin at about lon −3.2, lat 48.1 (the last grey dot: after this, `SOON` is empty).
@@ -29,7 +31,7 @@ The families spend the **October half-term** in a stone cottage, the fictional *
 | 4 | The Standing Stones of Carnac | Long rows of thousands of menhirs in the heath, a dolmen, sheep | little menhir souvenirs 🗿 | 3 levers 🔧 | count | **new decorations:** `menhir` and `dolmen` |
 | 5 | The Pink Granite Coast | Giant pink rocks shaped like animals (a tortoise, a rabbit, a witch's hat), a lighthouse of pink stone | pink pebbles 🪨 | no gate | colours | high hills (rocks to row 9), crabs |
 | 6 | The Lighthouse in the Storm | A tall lighthouse on the Pointe du Raz, huge waves, wind | lighthouse keeper's notes 📜 | light 3 lamps 🏮 | arrows | `wind` (the storm), ladders up the lighthouse (`ladders`), spray |
-| 7 | The Walled Harbour Town | A harbour behind old walls (like Concarneau's Ville Close), fishing boats, sardine tins, Breton stripes | tins of sardines 🐟 | bring a striped shirt 👕 (a *marinière*) | melody | a boat crossing to the walled town |
+| 7 | Saint-Malo, the Corsair City | The walled town in the sea: granite ramparts to walk on, the tidal sea pool on the beach, the island of the Grand Bé, the ferry from Dinard | tins of sardines 🐟 | bring a striped shirt 👕 (a *marinière*) | melody | high ramparts (hills to row 9), a ferry crossing, corsair jokes |
 | 8 | Fest-Noz and Going Home | An apple orchard with the cider press, the village hall at night with lanterns and bagpipes | cider apples 🍎 | no gate | word **KENAVO** (goodbye in Breton) | the fest-noz with *biniou* and *bombarde* |
 
 **The mix** (`tests/regio.spec.js`): 7 kinds of lock (symbols, clock, word ×2, count, colours, arrows, melody) and 5 kinds of gate (follow, timer, bring ×2, levers, none, lights). Nothing is used more than twice, and there are two "bring something" gates.
@@ -42,7 +44,7 @@ The families spend the **October half-term** in a stone cottage, the fictional *
   - The menhirs stay scenery, in rows "too many to count" (that is the joke: there are about 3,000).
 - Day 5, colours: the colours along the coast (pink rock, blue sea, green grass, white lighthouse).
 - Day 6, arrows: the wind directions on the signposts.
-- Day 7, melody: a sea shanty on the bells of the harbour.
+- Day 7, melody: a sea shanty on the bells of the ramparts.
 
 ## New things to build
 
@@ -70,7 +72,7 @@ The families spend the **October half-term** in a stone cottage, the fictional *
   - `carnac`: rows of menhirs in the heath
   - `granit`: pink rocks
   - `pointeduraz`: cliffs, a lighthouse at sea, big waves
-  - `villeclose`: a walled town in the harbour
+  - `saintmalo`: the walled town with its tall granite houses and the cathedral spire, rising out of the sea
   - `festnoz`: an orchard by day, the village at night
   
   As agreed: one of each landmark per layer, nothing as pale as the sun at the sun's height (`tests/beeld.spec.js`), and the new scenes as `backdrop` on top of a scene older versions know (`scene: "duinen"` or `"highlands"`).
@@ -96,6 +98,7 @@ This also fixes the overlaps that were already there (Ardennes/Netherlands, Tiro
 - "A crêpe is sweet, a galette is savoury. A crêpe with a galette inside is a mistake. Tom made one."
 - "The tide here goes out so far you can't see the sea. Then it comes back faster than a horse. Don't race it."
 - "The lighthouse keeper climbed 300 steps every evening. Rob takes the lift at home for one floor."
+- In Saint-Malo: "The corsairs of Saint-Malo were pirates with a permission slip from the king. Sophie wants one for staying up late."
 - "Paul and Laura drink tea. In Brittany they offer cider. And then more cider. Tea, please."
 - At the fest-noz: "Everyone holds hands in a long chain and dances. Nobody knows where the chain ends. Probably at the crêpes."
 
