@@ -181,6 +181,8 @@ function genLevel(o) {
       // a gap of 7 tiles: too wide to jump, so you ride across on an ice floe, a gondola or a boat
       // A boat or an ice floe floats on the water (row 12): on high ground the bank first steps down to the water.
       if (o.movers !== "gondola" && gy < 12) { ground.push([cur, x, gy]); cur = x + 1; bad.add(x); bad.add(x + 1); gy = 12; }
+      // An escalator always goes up the hill: on high ground the path first steps down to the foot of the hill.
+      if (o.moverLook === "escalator" && gy - hHigh < 2) { ground.push([cur, x, gy]); cur = x + 1; bad.add(x); bad.add(x + 1); gy = hLow; }
       ground.push([cur, x + 1, gy]);
       for (let i = 0; i < 7; i++) bad.add(x + 2 + i);
       bad.add(x + 1); bad.add(x + 9);

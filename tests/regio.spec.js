@@ -383,20 +383,21 @@ test('Catalonia: Gaudí in Barcelona, the long escalator up to Park Güell, a ca
   expect(r.gaudi).toBeGreaterThanOrEqual(2);
   expect(r).toMatchObject({ escalator: true, cablecar: true, pedalo: 'pedalo', sail: true, evening: 'vespre' });
   expect(r.stalls).toContain('Churros');
-  // the escalator carries you up: stand on its steps at the bottom and wait
+  // the escalator carries you up: stand on its steps at the bottom and ride along to the top
   await startDay(page, 2);
   await skip(page);
-  const up = await page.evaluate(() => {
-    L.enemies = [];
-    const m = L.movers.find(m => m.y1 < m.y0) || L.movers[0];
-    m.x = m.x0; m.y = m.y0; m.dir = 1; m.wait = 0;
-    P.x = m.x + 8; P.y = m.y - P.h; P.vx = P.vy = 0; P.onGround = true;
-    const y0 = P.y;
-    for (let i = 0; i < 400; i++) step();
-    return { rose: y0 - P.y, slanted: m.y1 !== m.y0 };
-  });
-  expect(up.slanted).toBe(true);
-  expect(up.rose).toBeGreaterThan(40);
+  const i = await page.evaluate(() => L.movers.findIndex(m => m.y1 < m.y0));
+  expect(i).toBeGreaterThanOrEqual(0); // at least one escalator goes up the hill
+  await page.evaluate(i => {
+    window.hurt = () => {}; L.enemies.length = 0;
+    const m = L.movers[i]; m.x = m.x0; m.y = m.y0; m.dir = 1; m.wait = 30;
+    P.x = m.x + m.w / 2 - P.w / 2; P.y = m.y - P.h; P.vx = P.vy = 0;
+  }, i);
+  await page.waitForFunction(i => L.movers[i].x === L.movers[i].x1, i, { timeout: 15000 });
+  const end = await page.evaluate(i => ({ feet: P.y + P.h, top: L.movers[i].y1, on: P.mover === L.movers[i], rose: L.movers[i].y0 - L.movers[i].y1 }), i);
+  expect(end.on).toBe(true);
+  expect(Math.abs(end.feet - end.top)).toBeLessThan(2);
+  expect(end.rose).toBeGreaterThanOrEqual(64);
 });
 
 test('a summer region says "summer days" on the title screen', async ({ page }) => {
