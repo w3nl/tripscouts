@@ -25,7 +25,7 @@ To try it first: open `chrome://extensions`, turn on **Developer mode**, choose 
 2. **New item** → drop `dist/tripscouts-chrome.zip` where it says *Drop a ZIP or CRX file here*.
 3. **Store listing:** the texts from [play-store/](play-store/) fit (English and Dutch), category *Games*. The images are in [chrome-store/](chrome-store/), made by `npm run store:chrome` (it leaves the Google Play images alone):
    - **Store icon:** `store-icon.png` (128×128: the artwork 96×96 with 16 px transparent space around it, as Google asks).
-   - **Screenshots:** the five `screenshot-*.jpg` (1280×800, JPEG, so no alpha).
+   - **Screenshots:** the five `screenshot-*.jpg` (1280×800, JPEG, so no alpha): the title screen, the map, a geyser in Iceland, the escalator in Catalonia and Christmas Day.
    - **Small promo tile:** `small-promo-tile.jpg` (440×280).
    - **Marquee promo tile** (optional): `marquee-promo-tile.jpg` (1400×560).
 4. **Privacy:** single purpose "a platform game to play in a tab"; no permissions to justify; no data collected. Privacy policy: `https://tripscouts.online/privacy.html`.
