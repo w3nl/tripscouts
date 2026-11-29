@@ -3873,6 +3873,8 @@ const FLAGS = {
   ardeche: [3, (i, r) => ["#002395", "#ffffff", "#ed2939"][fl(i / 4)]],
   veneto: [3, (i, r) => ["#009246", "#ffffff", "#ce2b37"][fl(i / 4)]],
   tuscany: [3, (i, r) => ["#009246", "#ffffff", "#ce2b37"][fl(i / 4)]],
+  // the Gwenn-ha-Du of Brittany: black and white stripes, and a white corner with black ermine spots
+  brittany: [9, (i, r) => (i < 5 && r < 5) ? ((i + r) % 2 === 0 && i % 2 === 1 ? "#1d1d1d" : "#ffffff") : (r % 2 ? "#ffffff" : "#1d1d1d")],
   // the Senyera of Catalonia: four red stripes on yellow
   catalonia: [9, (i, r) => r % 2 ? "#da121a" : "#fcdd09"],
   // Greece: nine blue and white stripes, and a white cross on blue in the corner
@@ -4050,7 +4052,8 @@ function drawCandles(l) {
 /* ---------- Sfeer-deeltjes ---------- */
 let leaves = [], motes = [];
 function drawAmbient(theme) {
-  const summerWood = theme === "bos" && !!(L && L.d.summer);
+  // (in autumn the leaves fall, also in a summer-like world)
+  const summerWood = theme === "bos" && !!(L && L.d.summer && !L.d.autumn);
   if (leaves.summer !== summerWood) { leaves = []; leaves.summer = summerWood; }
   if (summerWood) {
     // a summer forest: butterflies instead of autumn leaves
@@ -4934,6 +4937,7 @@ function render() {
       g.fillStyle = "#2a1404"; g.font = "700 13px Fredoka, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, bx, byy + 1);
     }
   }
+  if (L.d.tide) drawTide(cx);
   for (const p of particles) { g.globalAlpha = Math.min(1, p.life / 20); g.fillStyle = p.c; g.fillRect(p.x, p.y, p.s, p.s); }
   g.globalAlpha = 1;
   g.textBaseline = "middle"; g.textAlign = "center"; g.font = "700 15px Fredoka, sans-serif"; g.lineJoin = "round";
@@ -4947,6 +4951,46 @@ function render() {
   if (theme === "sneeuw" || theme === "stad") drawFlakes();
   vignette();
   if (L.timer > 0) drawGateTimer();
+  else if (L.d.tide) drawTideBar();
+}
+/* ---------- The tide (Brittany): the sea comes in over the bay and goes out again ----------
+   world.js keeps its own copy of the cycle in game.js (TIDE, tideFrac()) on purpose: a newer world.js must not stop next
+   to an older cached game.js (AGENTS.md). Without the tide in game.js the water is only drawn, never felt. */
+const TIDE_W = { period: 1560, low: 660, rise: 240, high: 360, fall: 300, depth: 50 };
+function tideWater(time) {
+  const p = ((time % TIDE_W.period) + TIDE_W.period) % TIDE_W.period, a = TIDE_W.low, b = a + TIDE_W.rise, c = b + TIDE_W.high, d = c + TIDE_W.fall;
+  return p < a ? { f: 0, phase: "low", left: a - p } : p < b ? { f: (p - a) / TIDE_W.rise, phase: "rise", left: b - p }
+    : p < c ? { f: 1, phase: "high", left: c - p } : p < d ? { f: 1 - (p - c) / TIDE_W.fall, phase: "fall", left: d - p } : { f: 0, phase: "low", left: TIDE_W.period - p + a };
+}
+/** The water over the bay, drawn in front of you (so you wade in it), with foam on top and where it meets the sand. */
+function drawTide(cx) {
+  const t = L.d.tide, w = tideWater(L.time || 0);
+  if (!w.f) return;
+  const top = 12 * TS + 6 - (TIDE_W.depth + 6) * w.f, bottom = 12 * TS + 4, x0 = t.x0 * TS, x1 = (t.x1 + 1) * TS;
+  g.globalAlpha = .78; g.fillStyle = waterColour(); g.fillRect(x0, top, x1 - x0, bottom - top); g.globalAlpha = 1;
+  g.fillStyle = "rgba(255,255,255,.75)";
+  for (let x = x0; x < x1; x += 14) g.fillRect(x + ((frame * .8 + x * 3) % 10), top - 1 + Math.sin(frame / 10 + x / 30) * 1.2, 8, 2);
+  // the foam where the water reaches the sand at both ends
+  for (const ex of [x0, x1]) { g.beginPath(); g.ellipse(ex, top + 2, 8, 3, 0, 0, 7); g.fill(); }
+}
+/** At the top of the screen near the bay: how long the sand stays dry, or that the sea is coming in or going out. */
+function drawTideBar() {
+  const t = L.d.tide, c = (P.x + P.w / 2) / TS;
+  if (c < t.x0 - 14 || c > t.x1 + 4) return;
+  const w = tideWater(L.time || 0), secs = w.left / 60, danger = w.phase === "rise" || w.phase === "high";
+  const bw = 310, h = 46, x = viewW / 2 - bw / 2, y = 54;
+  g.save();
+  g.fillStyle = "rgba(8,20,32,.78)"; g.strokeStyle = danger ? "#7ad0ff" : "#ffd25e"; g.lineWidth = 2.5;
+  g.beginPath(); rp(x, y, bw, h, 12); g.fill(); g.stroke();
+  g.fillStyle = "rgba(255,255,255,.12)"; g.beginPath(); rp(x + 10, y + h - 13, bw - 20, 6, 3); g.fill();
+  g.fillStyle = danger ? "#7ad0ff" : "#ffd25e"; g.beginPath(); rp(x + 10, y + h - 13, Math.max(6, (bw - 20) * w.f), 6, 3); g.fill();
+  g.textBaseline = "middle"; g.textAlign = "left"; g.font = "700 15px Fredoka, sans-serif"; g.fillStyle = "#fff";
+  emoji("🌊", x + 22, y + 17, 18);
+  const label = { low: T("Low tide: cross now!", "Eb: steek nu over!"), rise: T("The sea is coming in!", "De zee komt op!"), high: T("High tide: wait on a sandbank", "Vloed: wacht op een zandbank"), fall: T("The sea is going out", "De zee gaat weg") }[w.phase];
+  g.fillStyle = "#fff"; g.fillText(label, x + 38, y + 17);
+  g.textAlign = "right"; g.font = "700 18px Fredoka, sans-serif"; g.fillStyle = danger ? "#a8e4ff" : "#ffd25e";
+  g.fillText(Math.ceil(secs) + " s", x + bw - 12, y + 17);
+  g.restore();
 }
 /** After ringing the bell: a big countdown at the top of the screen, with a bar that runs out and an arrow towards the gate.
     Gold while there is time, red and pulsing in the last two seconds. */
