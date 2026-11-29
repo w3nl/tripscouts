@@ -470,16 +470,20 @@ test('Greece: white villages and temples, a basket up the rocks of Meteora, and 
   const r = await page.evaluate(() => {
     const src = drawDeco.toString();
     const missing = [...new Set(LEVELS.flatMap(l => l.deco.map(d => d[0])))].filter(k => !src.includes(`kind === "${k}"`));
-    return { summer: LEVELS.every(l => l.summer && !l.cool), themes: [...new Set(LEVELS.map(l => l.theme))], missing,
-      basket: LEVELS[4].movers === 'gondola' && LEVELS[4].moverLook === 'basket' && LEVELS[4].scene === 'meteora',
+    return { summer: LEVELS.every(l => l.summer && !l.cool), themes: [...new Set(LEVELS.map(l => l.theme))], tiles: LEVELS.map(l => l.tiles), missing,
+      basket: LEVELS[4].movers === 'gondola' && LEVELS[4].moverLook === 'basket' && LEVELS[4].backdrop === 'meteora',
+      shown: LEVELS.map(l => sceneOf(l)), fallback: [...new Set(LEVELS.map(l => l.scene))],
       counted: ['greekcolumn', 'amphora', 'statue'].map(k => LEVELS[2].deco.filter(d => d[0] === k).length),
       plate: [LEVELS[7].keyType, drawItem.toString().includes('kind === "plate"')], horse: LEVELS[6].deco.some(d => d[0] === 'trojanhorse') };
   });
   // a hot summer: no snow, and summer clothes (not Iceland's coats)
   expect(r.summer).toBe(true);
   expect(r.themes).not.toContain('stad'); expect(r.themes).not.toContain('sneeuw');
-  expect(r.themes).toContain('marmer');
+  expect(r.themes).not.toContain('marmer'); expect(r.tiles).toContain('marmer'); // marble only as tiles: an older world.js falls back to the theme
   expect(r.missing).toEqual([]);
+  // the new renderer shows the Greek scenes; an older cached world.js only sees scene "adriatic", which it knows
+  expect(r.shown).toEqual(['cyclades', 'athens', 'olympia', 'delphi', 'meteora', 'santorini', 'ionian', 'crete']);
+  expect(r.fallback).toEqual(['adriatic']);
   expect(r.counted).toEqual([5, 2, 3]); // exactly as many columns, amphoras and statues as the lock in Olympia asks
   expect(r).toMatchObject({ basket: true, plate: ['plate', true], horse: true });
   // the monks' basket carries you up the rock

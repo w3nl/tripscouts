@@ -6,7 +6,7 @@
 const GR = { summer: true };
 const GREECE_LEVELS = [
   genLevel({ ...GR,
-    seed: 14101, w: 210, day: dayLabel(0), name: T("Arrival in Melitaki", "Aankomst in Melitaki"), theme: "kust", scene: "cyclades",
+    seed: 14101, w: 210, day: dayLabel(0), name: T("Arrival in Melitaki", "Aankomst in Melitaki"), theme: "kust", scene: "adriatic", backdrop: "cyclades",
     hills: [12, 10], water: true, swim: true,
     sub: T("A white village on a blue sea, with windmills on the hill and a cat on every doorstep. The keys of the apartment are somewhere in the village.",
       "Een wit dorpje aan een blauwe zee, met windmolens op de heuvel en op elke stoep een kat. De sleutels van het appartement liggen ergens in het dorp."),
@@ -31,7 +31,7 @@ const GREECE_LEVELS = [
     doneMsg: T("Keys found, kitten home, feet in the sea. Kalimera, Greece!", "Sleutels gevonden, katje thuis, voeten in de zee. Kalimera, Griekenland!")
   }),
   genLevel({ ...GR,
-    seed: 14202, w: 215, day: dayLabel(1), name: T("Athens and the Acropolis", "Athene en de Akropolis"), theme: "marmer", scene: "athens",
+    seed: 14202, w: 215, day: dayLabel(1), name: T("Athens and the Acropolis", "Athene en de Akropolis"), theme: "kust", tiles: "marmer", scene: "adriatic", backdrop: "athens",
     hills: [12, 9], spikeKind: "thistles",
     sub: T("High above Athens stands the Parthenon, a temple of 2,500 years old. Climb up the Acropolis and find three old silver coins with an owl on them.",
       "Hoog boven Athene staat het Parthenon, een tempel van 2500 jaar oud. Klim de Akropolis op en zoek drie oude zilveren muntjes met een uil erop."),
@@ -55,7 +55,7 @@ const GREECE_LEVELS = [
     doneMsg: T("Three owl coins, one amphora back home, and a view over the whole of Athens. Wise choice!", "Drie uilenmuntjes, één amfora weer thuis, en uitzicht over heel Athene. Wijze keuze!")
   }),
   genLevel({ ...GR,
-    seed: 14303, w: 205, day: dayLabel(2), name: T("The Games of Olympia", "De Spelen van Olympia"), theme: "marmer", scene: "olympia",
+    seed: 14303, w: 205, day: dayLabel(2), name: T("The Games of Olympia", "De Spelen van Olympia"), theme: "kust", tiles: "marmer", scene: "adriatic", backdrop: "olympia",
     spikeKind: "thistles",
     sub: T("Olympia is where the Olympic Games began, almost 2,800 years ago. Win three laurel wreaths, and run the race in the old stadium!",
       "In Olympia begonnen de Olympische Spelen, bijna 2800 jaar geleden. Win drie lauwerkransen, en loop de race in het oude stadion!"),
@@ -67,19 +67,19 @@ const GREECE_LEVELS = [
       ["Bij de oude Spelen kregen de winnaars geen medaille, maar een krans van olijf- of laurierbladeren.", "En iedereen rende op blote voeten. Houd jij je schoenen maar aan."]),
     npcs: [T(["The Olympic flame for every Games is still lit here, with a mirror and the sun."], ["De olympische vlam voor elke Spelen wordt hier nog steeds aangestoken, met een spiegel en de zon."]),
            T(["The first race was one lap of the stadium: about 192 metres. Max can do that. Twice. If there's ice cream at the end."], ["De eerste wedstrijd was één rondje stadion: ongeveer 192 meter. Max kan dat. Twee keer. Als er aan het eind ijs is."]),
-           T(["Count the columns, the jars and the statues. The judges at the gate love numbers."], ["Tel de zuilen, de kruiken en de beelden. De juryleden bij het hek houden van getallen."])],
+           T(["Count the columns along the path, the jars and the statues. Not the ruins far away: the judges are very strict."], ["Tel de zuilen langs het pad, de kruiken en de beelden. Niet de ruïnes in de verte: de jury is heel streng."])],
     task: { kind: "timer", hud: "🏁", secs: 7, name: T("starting signal", "startsignaal"),
       need: T(["Ready for the race? Ring the starting bell back there, and run to the finish here.", "The gate only stays open for a moment. Like a real race!"],
         ["Klaar voor de race? Luid daarachter de startbel, en ren naar de finish hier.", "Het hek blijft maar heel even open. Net een echte wedstrijd!"]),
       done: T(["What a sprint! The crowd goes wild. Well, the goats do."], ["Wat een sprint! Het publiek wordt wild. Nou ja, de geiten."]),
       after: T(["In the old days, the winner also got free dinners for the rest of his life. That's the best prize."], ["Vroeger kreeg de winnaar ook de rest van zijn leven gratis eten. Dat is de beste prijs."]) },
     code: { kind: "count", answer: "523", title: T("Gate of the judges", "Hek van de jury"),
-      count: [["greekcolumn", T("columns", "zuilen")], ["amphora", T("amphoras", "amfora's")], ["statue", T("statues", "beelden")]] },
-    decoKinds: ["temple", "olive", "greekcolumn", "amphora", "statue"],
+      count: [["greekcolumn", T("columns along the path", "zuilen langs het pad")], ["amphora", T("amphoras", "amfora's")], ["statue", T("statues", "beelden")]] },
+    decoKinds: ["olive", "cats", "olive"],
     doneMsg: T("Three laurel wreaths and a gold medal in sprinting past goats. Bravo!", "Drie lauwerkransen en goud op het onderdeel langs-geiten-sprinten. Bravo!")
   }),
   genLevel({ ...GR,
-    seed: 14404, w: 210, day: dayLabel(3), name: T("The Oracle of Delphi", "Het Orakel van Delphi"), theme: "marmer", scene: "delphi",
+    seed: 14404, w: 210, day: dayLabel(3), name: T("The Oracle of Delphi", "Het Orakel van Delphi"), theme: "kust", tiles: "marmer", scene: "adriatic", backdrop: "delphi",
     hills: [12, 10], spikeKind: "thistles",
     sub: T("The old Greeks came to Delphi to ask the oracle about the future. Find three scrolls with questions, and light the torches of the temple.",
       "De oude Grieken kwamen naar Delphi om het orakel naar de toekomst te vragen. Zoek drie rollen met vragen, en steek de fakkels van de tempel aan."),
@@ -103,7 +103,7 @@ const GREECE_LEVELS = [
     doneMsg: T("Three scrolls, three torches and a prophecy: you will finish the week. The oracle was right!", "Drie rollen, drie fakkels en een voorspelling: jij maakt de week af. Het orakel had gelijk!")
   }),
   genLevel({ ...GR,
-    seed: 14505, w: 220, day: dayLabel(4), name: T("The Monasteries of Meteora", "De kloosters van Meteora"), theme: "bos", scene: "meteora",
+    seed: 14505, w: 220, day: dayLabel(4), name: T("The Monasteries of Meteora", "De kloosters van Meteora"), theme: "bos", scene: "adriatic", backdrop: "meteora",
     hills: [12, 9], movers: "gondola", moverLook: "basket", spikeKind: "thistles",
     sub: T("Meteora means 'floating in the air'. The monasteries stand on top of huge rock pillars, and in the old days the only way up was a basket on a rope. Get in!",
       "Meteora betekent 'zwevend in de lucht'. De kloosters staan boven op enorme rotspilaren, en vroeger kon je alleen omhoog in een mand aan een touw. Stap in!"),
@@ -128,7 +128,7 @@ const GREECE_LEVELS = [
     doneMsg: T("Three candles, three handles and a ride in a basket. That's the best lift in Europe.", "Drie kaarsen, drie hendels en een ritje in een mand. Dat is de beste lift van Europa.")
   }),
   genLevel({ ...GR,
-    seed: 14606, w: 210, day: dayLabel(5), name: T("Santorini", "Santorini"), theme: "zwart", scene: "santorini",
+    seed: 14606, w: 210, day: dayLabel(5), name: T("Santorini", "Santorini"), theme: "zwart", scene: "adriatic", backdrop: "santorini",
     water: true, swim: true, spikeKind: "thistles",
     sub: T("Santorini is what's left of a volcano: a ring of cliffs around a bay, with white villages on top and black beaches below. Find three pumice stones: stones that float!",
       "Santorini is wat er over is van een vulkaan: een ring van kliffen rond een baai, met witte dorpjes erbovenop en zwarte stranden beneden. Zoek drie stukjes puimsteen: steen die drijft!"),
@@ -152,7 +152,7 @@ const GREECE_LEVELS = [
     doneMsg: T("Three pumice stones, a happy donkey and a sunset with applause. Opa!", "Drie stukjes puimsteen, een blij ezeltje en een zonsondergang met applaus. Opa!")
   }),
   genLevel({ ...GR,
-    seed: 14707, w: 225, day: dayLabel(6), name: T("Poseidon's Islands", "De eilanden van Poseidon"), theme: "kust", scene: "ionian",
+    seed: 14707, w: 225, day: dayLabel(6), name: T("Poseidon's Islands", "De eilanden van Poseidon"), theme: "kust", scene: "adriatic", backdrop: "ionian",
     water: true, swim: true, movers: "boat", islands: 2, wind: .35,
     sub: T("The Ionian islands, with the beaches of Lefkas and Ithaca, the home of Odysseus. Poseidon, god of the sea, is in a mood: hold on in his gusts! Find three golden apples.",
       "De Ionische eilanden, met de stranden van Lefkas en Ithaka, het thuis van Odysseus. Poseidon, de god van de zee, is in een bui: hou je vast in zijn windstoten! Zoek drie gouden appels."),
@@ -176,7 +176,7 @@ const GREECE_LEVELS = [
     doneMsg: T("Three golden apples, one trident back and a wooden horse we didn't open. Smart, like Odysseus.", "Drie gouden appels, één drietand terug en een houten paard dat we niet openmaakten. Slim, net als Odysseus.")
   }),
   genLevel({ ...GR,
-    seed: 14808, w: 215, day: dayLabel(7), name: T("Crete and Going Home", "Kreta en naar huis"), theme: "kust", scene: "crete",
+    seed: 14808, w: 215, day: dayLabel(7), name: T("Crete and Going Home", "Kreta en naar huis"), theme: "kust", scene: "adriatic", backdrop: "crete",
     hills: [12, 9], spikeKind: "thistles",
     sub: T("The last day: down the deep Samaria Gorge, past the palace of the Minotaur, to the taverna by the sea. There, the Greeks smash plates for luck. Find three plates and... Opa!",
       "De laatste dag: door de diepe Samaria-kloof, langs het paleis van de Minotaurus, naar de taverna aan zee. Daar gooien Grieken borden kapot voor geluk. Zoek drie borden en... Opa!"),
@@ -187,10 +187,10 @@ const GREECE_LEVELS = [
     intro: T(["The Samaria Gorge is 16 kilometres long, and at its narrowest the walls are only 4 metres apart. Breathe in.", "The goats here are kri-kri, wild Cretan goats. They climb walls. Literally."],
       ["De Samaria-kloof is 16 kilometer lang, en op het smalste stuk staan de wanden maar 4 meter uit elkaar. Buik in.", "De geiten hier zijn kri-kri, wilde Kretenzische geiten. Ze klimmen tegen muren op. Echt."]),
     npcs: [T(["The palace of Knossos had a maze, with the Minotaur in the middle. Half man, half bull, all grumpy."], ["Het paleis van Knossos had een doolhof, met de Minotaurus in het midden. Half mens, half stier, helemaal chagrijnig."]),
-           T(["In the taverna, the dancers do the sirtaki: slow at first, then faster and faster. The numbered dancers show the steps."], ["In de taverna dansen ze de sirtaki: eerst langzaam, dan steeds sneller. De genummerde dansers laten de passen zien."]),
+           T(["In the taverna, the dancers do the sirtaki: slow at first, then faster and faster. The numbered signposts show the steps."], ["In de taverna dansen ze de sirtaki: eerst langzaam, dan steeds sneller. De genummerde wegwijzers laten de passen zien."]),
            T(["Smashing plates is for luck and for joy. But only the plates the owner gives you. Not Laura's."], ["Borden kapotgooien is voor geluk en voor plezier. Maar alleen de borden die de eigenaar je geeft. Niet die van Laura."])],
     code: { kind: "arrows", answer: "→→←↑", title: T("Taverna door", "Deur van de taverna"),
-      riddle: T("The sirtaki: the numbered dancers along the way show the steps. Enter the arrows in order.", "De sirtaki: de genummerde dansers onderweg laten de passen zien. Voer de pijlen op volgorde in.") },
+      riddle: T("The sirtaki: the numbered signposts along the way show the steps. Enter the arrows in order.", "De sirtaki: de genummerde wegwijzers onderweg laten de passen zien. Voer de pijlen op volgorde in.") },
     decoKinds: ["taverna", "olive", "amphora", "cats"],
     doneMsg: T("Three plates smashed, one sirtaki danced and a suitcase full of olives. Antío, Greece! Efcharistó!", "Drie borden kapot, één sirtaki gedanst en een koffer vol olijven. Antío, Griekenland! Efcharistó!")
   })

@@ -1870,7 +1870,7 @@ function buildInterior() {
 
 /* ---------- Kleine voorgrond-details op de grond ---------- */
 function buildGroundDecor() {
-  const list = [], th = L.d.theme, sea = L.d.ride && seaRideKind(L.d.ride.kind) ? L.d.ride : null;
+  const list = [], th = L.d.tiles && PAL[L.d.tiles] ? L.d.tiles : L.d.theme, sea = L.d.ride && seaRideKind(L.d.ride.kind) ? L.d.ride : null;
   if (th === "huis" || th === "dek") return list;
   for (let x = 0; x < L.w; x++) for (let y = 1; y < ROWS; y++) {
     if (L.grid[y][x] !== "#" || L.grid[y - 1][x] !== " ") continue;
@@ -1949,7 +1949,7 @@ function screenCached(key, draw) {
   const m = g.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0); g.setTransform(m);
 }
 function drawBackground(theme, camX) {
-  const scene = arguments.length > 2 ? arguments[2] : L && L.d.scene;
+  const scene = arguments.length > 2 ? arguments[2] : L && sceneOf(L.d);
   if (SCENES.has(scene)) {
     const Ls = getSceneLayers(scene);
     drawSceneSky(scene);
@@ -3716,7 +3716,7 @@ function vignette() {
 /* ---------- Region gameplay: water, movers and darkness ---------- */
 /** Water in the gaps (North Pole and Norway): you see what you would fall into. */
 const ICE_WATER = { faroe: "#2a5a7a", ocean: "#24506e", reykjavik: "#2a5a7a", blackbeach: "#2a5470", glacier: "#4a8aa8", geysir: "#5ab8c8", fossar: "#3a8aa0" };
-function waterColour() { if (L.d.lava) return "#e8601a"; if (ICE_WATER[L.d.scene]) return ICE_WATER[L.d.scene]; return L.d.summer ? (L.d.scene === "falls" ? "#2aa88a" : L.d.scene === "ardeche" ? "#3a9a88" : ["laguna", "venezia", "burano"].includes(L.d.scene) ? "#3a8a96" : L.d.scene === "smaland" ? "#2a6a9a" : "#2aa0b8") : L.d.scene === "pole" ? "#2a5f8f" : "#1d3b66"; }
+function waterColour() { const sc = sceneOf(L.d); if (L.d.lava) return "#e8601a"; if (ICE_WATER[sc]) return ICE_WATER[sc]; return L.d.summer ? (sc === "falls" ? "#2aa88a" : sc === "ardeche" ? "#3a9a88" : ["laguna", "venezia", "burano"].includes(sc) ? "#3a8a96" : sc === "smaland" ? "#2a6a9a" : "#2aa0b8") : sc === "pole" ? "#2a5f8f" : "#1d3b66"; }
 /** Water in the gaps. Each stretch of water is one rectangle (drawn per tile, the edges would show as thin lines).
  *  With `front` (columns from–to, see-through) it is drawn again in front of a swimmer: the same colour as the water
  *  behind, so you only see that the lower half of the swimmer is under water, not a box. */
@@ -4271,7 +4271,10 @@ function drawDark(cx) {
     can bump into (the enemies, the penguin, the moose) stay on the path. */
 const BG_NEAR = new Set(["sneeuw", "bos", "alps", "fjord"]);
 const BG_PAR = { mid: .3, near: .5 }, BG_SIZE = { mid: .42, near: .5 }, BG_CLEAR = 12;
-function bgAnimalLayer() { return L && L.d && BG_NEAR.has(L.d.scene || L.d.theme) ? "near" : "mid"; }
+/** The scene a level shows. backdrop: a scene that only newer versions know (Greece), next to a scene that every version
+ *  knows (scene: "adriatic"), so an older cached world.js next to newer levels draws Dalmatia instead of stopping the game. */
+function sceneOf(d) { return d && d.backdrop && SCENES.has(d.backdrop) ? d.backdrop : d && d.scene; }
+function bgAnimalLayer() { return L && L.d && BG_NEAR.has(sceneOf(L.d) || L.d.theme) ? "near" : "mid"; }
 /** Where a scenery animal is drawn: its x on screen and the y of its feet. */
 function bgAnimalAt(x, cx, layer, which) {
   // a layer without a ridge (the lagoon is only water) gets a flat ground at the usual height
@@ -4308,7 +4311,9 @@ function render() {
     vignette();
     return;
   }
-  const theme = L.d.theme, cx = Math.round(cam);
+  // tiles: a look that only newer versions know (Greek marble), on top of a theme that every version knows (theme),
+  // so an older cached world.js next to newer levels still draws something instead of stopping the game.
+  const theme = L.d.tiles && PAL[L.d.tiles] ? L.d.tiles : L.d.theme, cx = Math.round(cam);
   drawBackground(theme, cx);
   g.save(); g.translate(-cx, 0);
 

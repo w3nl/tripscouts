@@ -13,7 +13,7 @@ let AMB = null; // { kind, master, beds: [], timer }
 function ambKind(d) {
   if (!d) return null;
   const k = { beds: [], events: [] };
-  const sc = d.scene || "", th = d.theme, summer = !!d.summer, night = !!d.dark;
+  const sc = d.backdrop || d.scene || "", th = d.theme, summer = !!d.summer, night = !!d.dark;
   if (th === "huis") { k.beds.push("room"); k.events.push("crackle", "crackle", "clock"); return k; }
   if (th === "grot") { k.beds.push("cave"); k.events.push("drip", "drip", "drip"); return k; }
   if (d.river) k.beds.push("river");
