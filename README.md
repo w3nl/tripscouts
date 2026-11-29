@@ -2,7 +2,7 @@
 
 The Android package (`nl.w3nl.cabinweek`) and the save data keep an older internal name (`cabin-week`), so nothing breaks for players. The repository was called `w3nl/cabin-week` until November 2026; GitHub forwards the old address.
 
-A platform game in the browser about two families, **the Hills and the Woods**, nine people in all. They want to go on holiday together, but they can't agree where. So you go ahead as their **trip scout**: try out every trip and tell them what you think. Choose a trip on the map of Europe (the Ardennes, the North Pole, Tirol, Norway, the Netherlands, Dalmatia, Småland, Scotland, the Ardèche or the Veneto) and play its week: eight days, **one level a day**.
+A platform game in the browser about two families, **the Hills and the Woods**, nine people in all. They want to go on holiday together, but they can't agree where. So you go ahead as their **trip scout**: try out every trip and tell them what you think. Choose a trip on the map of Europe (the Ardennes, the North Pole, Tirol, Norway, the Netherlands, Dalmatia, Småland, Scotland, the Ardèche, the Veneto or Catalonia) and play its week: eight days, **one level a day**.
 
 Play as one of the nine, or **make your own hero** (name, height, skin, hair, coat, glasses, hat and scarf). You walk and jump through the forest, the cabin, the snow and a Christmas market. You find lost things, get through a gate halfway (bring something, pull levers, light lamps, race the bell or walk a lost animal home) and open a lock at the end: a code, a tune, colours, arrows, a word or a clock, with clues along the way. Every trip mixes them differently. Finish a day to unlock the next one.
 
@@ -58,8 +58,9 @@ Choose a trip on the **map of Europe** (🗺️ on the title screen). Every trip
 | 🏰 **Scotland** (summer!) | the fictional Highland village of Glen Rowan | Glen Coe, Loch Ness, an old castle, a ceilidh, island-hopping, Edinburgh's Old Town, music in Glasgow, going home. Long summer daylight and changeable weather |
 | 🌻 **Ardèche** (summer!) | Camping Les Cigales near the fictional village of Roquelune, France | the campsite by the river, canoeing to the Pont d'Arc, market day, the Chauvet Cave with its 36,000-year-old paintings, lavender and sunflowers, the grape harvest, an old village by the river, going home. Swim in the river, and watch out for wasps |
 | 🎭 **Veneto** (summer!) | Camping Laguna near the fictional village of Portoverde, Italy | flamingos in the lagoon, Venice and its islands by vaporetto, Murano and Burano, a flamingo chick to bring home, Verona and its Arena, the Dolomites, a day at the Lido, going home |
+| 🦎 **Catalonia** (summer!) | Camping Cala Brisa near the fictional village of Roca Blava, on the Costa Brava, Spain | arrival in a little bay, Barcelona and the Sagrada Família, Park Güell up the long outdoor escalators, the monastery on Montserrat by cable car, pedal boats on the beach, a flamenco evening and sailing from bay to bay |
 
-Coming later: Iceland, Tuscany, Catalonia and Greece (ideas in [docs/ideas.md](docs/ideas.md)).
+Coming later: Iceland, Tuscany and Greece (ideas in [docs/ideas.md](docs/ideas.md)).
 
 ## Contributing
 

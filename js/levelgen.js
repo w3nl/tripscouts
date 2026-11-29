@@ -22,12 +22,17 @@ const RIDE_SIGNS = {
   sup: [T("SUP boards for hire! Stand up and paddle with ← and →: it takes a moment to get going, and the board glides on.", "SUP-boards te huur! Ga staan en peddel met ← en →: op gang komen duurt even, en het board glijdt door."),
     T("Jump over the buoys. Paddle into a rock and you fall in: splash, a heart less, back to the last flag!", "Spring over de boeien. Peddel je tegen een rots, dan val je in het water: plons, een hartje minder, terug naar de laatste vlag!"),
     T("The water is lovely and warm. Falling in is allowed, but only on purpose.", "Het water is heerlijk warm. Erin vallen mag, maar alleen expres.")],
+  pedalo: [T("Pedal boats for hire! Pedal with ← and →: it takes a moment to get going, and the boat glides on.", "Waterfietsen te huur! Trap met ← en →: op gang komen duurt even, en de waterfiets glijdt door."),
+    T("Jump over the buoys: the whole pedal boat hops. Bump into a rock and you fall in: splash, a heart less, back to the last flag!", "Spring over de boeien: de hele waterfiets wipt mee. Bots je tegen een rots, dan val je in het water: plons, een hartje minder, terug naar de laatste vlag!"),
+    T("Pedalling at sea: a bike that can't get a flat tyre.", "Fietsen op zee: een fiets die nooit een lekke band krijgt.")],
   railbike: [T("A rail bike! Pedal with ← and →. The bike stays on the rails.", "Een spoorfiets! Trap met ← en →. De fiets blijft op de rails."),
     T("Jump over the low ribbons; hold ↓, 💬 or X/B on a controller to duck under branches.", "Spring over de lage linten; houd ↓, 💬 of X/B op een controller vast om onder takken te bukken."),
     T("Some branches are high enough for a small rider to pass without ducking.", "Onder sommige takken passen kleine rijders zonder te bukken."),
     T("A thick curtain of leaves is too high to jump over: duck underneath it.", "Over een dicht bladergordijn kun je niet springen: buk eronderdoor."),
     T("Hit one and you lose a heart and go back to the last flag.", "Raak je er een, dan verlies je een hartje en ga je terug naar de laatste vlag.")]
 };
+/** Rides on the sea (a stretch of water between two beaches, with buoys): the SUP board and the pedal boat. */
+const SEA_RIDES = ["sup", "pedalo"];
 function genLevel(o) {
   // Options that make a region play differently (see AGENTS.md, "Region gameplay"):
   //   hills: [low, high] – the ground goes up and down between those rows (12 = normal ground, 9 = high), like a mountain.
@@ -38,7 +43,7 @@ function genLevel(o) {
   //     carries you, rocks stick out of the water to jump over, and the river drops down two small waterfalls,
   //     each followed by rapids. Gives the level a `river` ({ x0, x1, surf, rapids }) and `rocks`.
   //   ride: { kind, len } – a stretch near the start where you don't walk but ride: "ski" or "sled" down a slope (the
-  //     ground starts at row 9 and drops a row three times), "skates", "bike", "kicksled", "husky", "railbike" or "sup" (a SUP board on the sea) on flat ground.
+  //     ground starts at row 9 and drops a row three times), "skates", "bike", "kicksled", "husky", "railbike", "sup" (a SUP board on the sea) or "pedalo" (a pedal boat on the sea) on flat ground.
   //     Small blocks and tall rocks to jump over, with coins above them; one of the three things hangs above it.
   //     Gives the level a `ride` ({ kind, x0, x1 }); game.js changes how you move there, world.js draws what you ride.
   //   ice, dark, water, interior – used by the game and the drawing code, not by the generator.
@@ -274,10 +279,10 @@ function genLevel(o) {
   } else if (ride) {
     // a ride gets a sign at the start that says how it works, and a flag where you get off again
     const c = free(ride.x0 - 6, 3, ride.x0 - 2);
-    const lines = ["railbike", "husky", "sup"].includes(ride.kind) ? RIDE_SIGNS[ride.kind] : [...RIDE_SIGNS[ride.kind],
+    const lines = ["railbike", "husky", ...SEA_RIDES].includes(ride.kind) ? RIDE_SIGNS[ride.kind] : [...RIDE_SIGNS[ride.kind],
       T("Small bumps stop you. Hit a tall rock and you fall: back to the last flag!", "Kleine hindernissen stoppen je. Raak je een hoge rots, dan val je: terug naar de laatste vlag!")];
     ents.push(["sign", c, yAt(c), lines]);
-    if (["railbike", "bike", "husky", "sup"].includes(ride.kind)) {
+    if (["railbike", "bike", "husky", ...SEA_RIDES].includes(ride.kind)) {
       const start = free(ride.x0 - 2, 3, ride.x0 - 1); ents.push(["check", start, yAt(start)]);
     }
     const f = free(ride.x1 + 5, ride.x1 + 3); ents.push(["check", f, yAt(f)]);
@@ -381,10 +386,10 @@ function lockKeys(c) {
 const DECO_FOOT = {
   bagpipes: [0, 1], balcony: [-1, 2], bath: [-1, 2], bed: [-1, 2], bench: [0, 1], bike: [-1, 1], boatdeco: [0, 2], buranohouse: [-1, 2],
   cake: [-1, 2], canoe: [0, 2], capanna: [0, 1], caravan: [0, 4], casone: [0, 1], castle: [-1, 2], chalet: [-1, 3], cheese: [-1, 1], church: [-1, 5],
-  clogs: [-1, 1], column: [-1, 1], cow: [0, 1], dalahorse: [0, 1], deuche: [0, 3], dune: [-1, 2], fika: [0, 1], fire: [-1, 1], gablehouse: [-1, 1],
+  clogs: [-1, 1], column: [-1, 1], cow: [0, 1], dalahorse: [0, 1], deuche: [0, 3], dune: [-1, 2], fika: [0, 1], fire: [-1, 1], flamenco: [-1, 2], gablehouse: [-1, 1], gaudihouse: [-1, 2],
   gelatocart: [0, 1], glassshop: [-1, 2], gondola: [-1, 3], heather: [-1, 1], highlandhouse: [-1, 2], igloo: [-1, 2], kicksled: [-1, 1],
-  kitchen: [-1, 4], larch: [-1, 1], lavender: [0, 1], legoset: [-1, 3], lighthouse: [-1, 1], mas: [-1, 3], maypole: [0, 1], moosedeco: [0, 1],
-  muskox: [0, 1], palazzo: [-1, 2], parasol: [0, 2], polarbear: [0, 1], presents: [-1, 1], redhouse: [-1, 2], rifugio: [-1, 2], rorbu: [-1, 2],
+  kitchen: [-1, 4], larch: [-1, 1], lavender: [0, 1], lizard: [0, 1], legoset: [-1, 3], lighthouse: [-1, 1], mas: [-1, 3], maypole: [0, 1], moosedeco: [0, 1],
+  muskox: [0, 1], palazzo: [-1, 2], parasol: [0, 2], pedalodeco: [0, 2], polarbear: [0, 1], presents: [-1, 1], redhouse: [-1, 2], rifugio: [-1, 2], rorbu: [-1, 2],
   saab900: [0, 4], saab93: [0, 4], saab96: [0, 3], sauna: [-1, 3], scania: [0, 5], skis: [0, 1], sleigh: [-1, 2], sofa: [-1, 2], stalagmite: [-1, 1],
   stall: [-1, 3], stave: [-1, 3], stonehouse: [-1, 2], stove: [-1, 1], sunflowers: [0, 1], table: [-1, 4], tartan: [-1, 2], tent: [-1, 2],
   thatch: [-1, 3], tulips: [-1, 1], vespa: [0, 1], vines: [0, 2], volvo: [0, 4], walrus: [0, 1], waterfall: [-1, 1], windmill: [0, 1]

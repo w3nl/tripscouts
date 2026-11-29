@@ -17,10 +17,15 @@ function ambKind(d) {
   if (th === "huis") { k.beds.push("room"); k.events.push("crackle", "crackle", "clock"); return k; }
   if (th === "grot") { k.beds.push("cave"); k.events.push("drip", "drip", "drip"); return k; }
   if (d.river) k.beds.push("river");
-  if (th === "kust" || d.water || d.swim || d.movers === "boat" || d.movers === "floe" || /adriatic|laguna|duinen|venezia|burano|fjord/.test(sc)) k.beds.push("waves");
+  // on Montserrat and up in Park Güell the sea is far away: no waves there
+  const inland = /montserrat|guell/.test(sc);
+  if ((th === "kust" && !inland) || d.water || d.swim || d.movers === "boat" || d.movers === "floe" || /adriatic|laguna|duinen|venezia|burano|fjord/.test(sc)) k.beds.push("waves");
   if (summer) {
     k.beds.push("breeze");
     if (th === "straat") k.events.push("bells", "coo", "bike");
+    if (/barcelona|vespre/.test(sc)) k.events.push("chatter", "chatter"); // a busy city, and a tapas bar in the evening
+    if (sc === "montserrat") k.events.push("bells", "bells"); // the monastery
+    if (sc === "guell") k.events.push("coo");
     else if (night) k.events.push("cricket", "cricket", "owl");
     else k.events.push("bird", "bird", "bird");
     if (/ardeche|adriatic|verona/.test(sc) || (th === "kust" && !/laguna|duinen/.test(sc))) k.beds.push("cicadas");
