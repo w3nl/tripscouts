@@ -912,8 +912,11 @@ function getSceneLayers(scene) {
       for (let x = 10; x < LW; x += 26 + R() * 30) { const h = Math.max(0, Math.sin(x / LW * Math.PI * 4)); if (h < .35) continue; const y = 352 - h * 54 + 6;
         g.fillStyle = "#6a4a30"; g.fillRect(x - 1.5, y - 22, 3, 18); g.fillStyle = "#3a6a32"; g.beginPath(); g.ellipse(x, y - 24, 16, 7, 0, 0, 7); g.fill(); g.fillStyle = "#4a7a3a"; g.beginPath(); g.ellipse(x - 3, y - 26, 10, 4, 0, 0, 7); g.fill(); }
       for (const vx of [380, 1150]) {
-        for (let i = 0; i < 9; i++) { const hx = vx + i * 18 - 10 * (i % 3), hy = 336 - (i % 4) * 8; g.fillStyle = "#f6f2ea"; g.fillRect(hx, hy - 16, 18, 22); g.fillStyle = "#c8583a"; g.fillRect(hx - 1, hy - 18, 20, 3); g.fillStyle = "#3a6aa8"; g.fillRect(hx + 6, hy - 10, 4, 6); }
-        g.fillStyle = "#efe6d4"; g.fillRect(vx + 70, 268, 18, 70); g.fillStyle = "#3a2a1a"; g.fillRect(vx + 75, 276, 8, 10); g.fillStyle = "#c8583a"; g.beginPath(); g.moveTo(vx + 68, 268); g.lineTo(vx + 79, 252); g.lineTo(vx + 90, 268); g.fill();
+        // the village stands on its own green hill by the sea, never in the water
+        g.fillStyle = "#b8865a"; g.beginPath(); g.moveTo(vx - 90, 372); g.quadraticCurveTo(vx - 40, 300, vx + 80, 296); g.quadraticCurveTo(vx + 200, 300, vx + 250, 372); g.closePath(); g.fill();
+        g.fillStyle = "#7a9a52"; g.beginPath(); g.moveTo(vx - 70, 340); g.quadraticCurveTo(vx - 30, 302, vx + 80, 299); g.quadraticCurveTo(vx + 190, 302, vx + 230, 340); g.quadraticCurveTo(vx + 80, 318, vx - 70, 340); g.fill();
+        for (let i = 0; i < 9; i++) { const hx = vx + i * 18 - 10 * (i % 3), hy = 318 - (i % 4) * 5 - (i > 2 && i < 7 ? 6 : 0); g.fillStyle = "#f6f2ea"; g.fillRect(hx, hy - 16, 18, 22); g.fillStyle = "#c8583a"; g.fillRect(hx - 1, hy - 18, 20, 3); g.fillStyle = "#3a6aa8"; g.fillRect(hx + 6, hy - 10, 4, 6); }
+        g.fillStyle = "#efe6d4"; g.fillRect(vx + 70, 250, 18, 60); g.fillStyle = "#3a2a1a"; g.fillRect(vx + 75, 258, 8, 10); g.fillStyle = "#c8583a"; g.beginPath(); g.moveTo(vx + 68, 250); g.lineTo(vx + 79, 234); g.lineTo(vx + 90, 250); g.fill();
       }
     });
     out.near = layerCanvas(() => {
@@ -964,8 +967,10 @@ function getSceneLayers(scene) {
     // Park Güell: high on the hill above Barcelona. The city and the sea far below (with the Sagrada Família),
     // the two gatehouses that look like gingerbread, the long wavy bench covered in broken tiles, and the columns
     out.far = layerCanvas(() => {
-      g.fillStyle = "#4a9ad0"; g.fillRect(0, 280, LW, 200);
-      g.fillStyle = "rgba(255,255,255,.45)"; for (let x = 0; x < LW; x += 18) g.fillRect(x + R() * 10, 284 + R() * 14, 8, 1.2);
+      g.fillStyle = "#4a9ad0"; g.fillRect(0, 270, LW, 200);
+      g.fillStyle = "rgba(255,255,255,.45)"; for (let x = 0; x < LW; x += 18) g.fillRect(x + R() * 10, 273 + R() * 8, 8, 1.2);
+      // the city stands on land: a strip of beach and land between the sea and the houses
+      g.fillStyle = "#e8d8b0"; g.fillRect(0, 284, LW, 4); g.fillStyle = "#c8b48a"; g.fillRect(0, 288, LW, 200);
       for (let x = 0; x < LW; x += 6 + R() * 8) { const h = 6 + R() * 16; g.fillStyle = ["#e0cdb0", "#d6c2a4", "#ecdcc4"][Math.floor(R() * 3)]; g.fillRect(x, 300 - h, 7, h + 30); }
       // the Sagrada Família, small in the distance
       for (const sx of [520, 1290]) { g.fillStyle = "#b8a27e"; [[-12, 40], [-6, 52], [0, 62], [6, 52], [12, 40]].forEach(([dx, h]) => g.fillRect(sx + dx - 2, 300 - h, 4, h)); }
