@@ -346,3 +346,30 @@ test('een oudere generator (zonder SEA_RIDES) naast een nieuwere game.js en worl
   }
   expect(errors).toEqual([]);
 });
+
+test('een oudere pagina zonder region-iceland.js naast een nieuwere regions.js laat het spel niet vastlopen', async ({ page }) => {
+  // After an update a cached older index.html can load a newer regions.js, without the script of a new region:
+  // the trips that are there must still work (here region-iceland.js is not served, as if the old page never asked for it).
+  await page.route('**/js/region-iceland.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await seed(page, { region: 'veneto', unlocked: 8 });
+  expect(await page.evaluate(() => [REGION.id, REGIONS.some(r => r.id === 'iceland'), REGIONS.every(r => r.levels.length === 8)])).toEqual(['veneto', false, true]);
+  await startDay(page, 0);
+  await page.waitForTimeout(300);
+  expect(errors).toEqual([]);
+});
+
+test('een oudere game.js (zonder geisers) naast een nieuwere world.js laat het spel niet vastlopen', async ({ page }) => {
+  // An older game.js builds levels without L.geysers; the newer world.js must still draw them.
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'game.js'), 'utf8').replace('geysers: [],', '').replace(/of L\.geysers\b[^)]*\)/g, 'of [])');
+  await page.route('**/js/game.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: src }));
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await seed(page, { unlocked: 8 });
+  await startDay(page, 0);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => L.geysers)).toBeUndefined();
+  const f = await page.evaluate(() => frame);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => frame)).toBeGreaterThan(f);
+  expect(errors).toEqual([]);
+});

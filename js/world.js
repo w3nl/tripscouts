@@ -3776,9 +3776,9 @@ function drawGeyser(gs) {
     const k = (ph - (GEYSER.erupt - GEYSER.warn)) / GEYSER.warn;
     g.fillStyle = "#5ac8e0"; g.beginPath(); g.ellipse(x, y - 2, 14, 2 + k * k * 10, 0, Math.PI, 0); g.fill();
     g.fillStyle = "rgba(255,255,255,.8)"; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x - 8 + i * 8, y - 4 - ((L.time * (1 + k) + i * 7) % 8), 1.8, 0, 7); g.fill(); }
-  } else if (ph >= GEYSER.erupt) {
+  } else if (ph >= GEYSER.erupt && ph < GEYSER.erupt + GEYSER.len) {
     // the eruption: up fast, then it falls back in a cloud of steam
-    const k = (ph - GEYSER.erupt) / (GEYSER.period - GEYSER.erupt), h = Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) * 230 * (k < .7 ? 1 : (1 - k) / .3);
+    const k = (ph - GEYSER.erupt) / GEYSER.len, h = Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) * 230 * (k < .7 ? 1 : (1 - k) / .3);
     g.fillStyle = grad("geyser", () => { const gr = g.createLinearGradient(0, -230, 0, 0); gr.addColorStop(0, "rgba(255,255,255,.2)"); gr.addColorStop(.4, "rgba(240,250,255,.9)"); gr.addColorStop(1, "rgba(160,220,240,.95)"); return gr; });
     g.save(); g.translate(0, y);
     g.beginPath(); g.moveTo(x - 7, 0); g.quadraticCurveTo(x - 9, -h * .6, x - 18, -h); g.lineTo(x + 18, -h); g.quadraticCurveTo(x + 9, -h * .6, x + 7, 0); g.fill();
@@ -4004,7 +4004,7 @@ function render() {
   if (L.d.ride && L.d.ride.kind === "railbike") drawRailTrack(x0, x1);
   if (L.d.ride && L.d.ride.hazards) drawRideHazards(x0, x1);
   for (const m of L.movers) drawMover(m);
-  for (const gs of L.geysers) drawGeyser(gs);
+  for (const gs of L.geysers || []) drawGeyser(gs); // (a level built by an older cached game.js has no geysers)
   if (!L.groundDecor) L.groundDecor = buildGroundDecor();
   for (const d of L.groundDecor) if (d.x > cx - 20 && d.x < cx + viewW + 20) drawGroundDecor(d, theme);
 

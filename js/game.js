@@ -217,7 +217,7 @@ function burst(x, y, color, n = 12) {
 }
 
 /** Geysers (Iceland): every `period` steps one erupts for `len` steps, starting at `erupt`; it bubbles just before. */
-const GEYSER = { period: 260, erupt: 200, len: 50, warn: 120 };
+const GEYSER = { period: 260, erupt: 200, len: 60, warn: 120 };
 function geyserPhase(gs) { return (L.time + gs.off) % GEYSER.period; }
 function hurt(msg) {
   if (P.inv > 0) return;
@@ -584,9 +584,9 @@ function step() {
   P.anim += Math.abs(P.vx) * .09;
 
   // geysers (Iceland): stand on one when it erupts and it shoots you up high
-  for (const gs of L.geysers) {
+  for (const gs of L.geysers || []) {
     const ph = geyserPhase(gs);
-    if (ph < GEYSER.erupt) { gs.fired = false; continue; }
+    if (ph < GEYSER.erupt || ph >= GEYSER.erupt + GEYSER.len) { gs.fired = false; continue; }
     if (!gs.fired) { gs.fired = true; if (Math.abs(gs.x - P.x) < 12 * TS) SFX.geyser(); }
     if (Math.abs(P.x + P.w / 2 - (gs.x + TS / 2)) < 20 && P.y + P.h >= gs.y - 6 && P.y + P.h <= gs.y + 2 && P.vy >= 0 && !P.ride) {
       P.vy = -16; P.boost = 40; P.onGround = false; P.coyote = 0; P.slide = 0; P.mover = null;

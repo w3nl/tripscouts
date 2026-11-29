@@ -373,7 +373,7 @@ test('Iceland: a cool summer cruise with geysers that shoot you up, ice floes to
     const missing = [...new Set(LEVELS.flatMap(l => l.deco.map(d => d[0])))].filter(k => !src.includes(`kind === "${k}"`));
     return { summer: LEVELS.every(l => l.summer && l.cool), themes: [...new Set(LEVELS.map(l => l.theme))], missing,
       geysers: LEVELS.filter(l => l.ents.some(e => e[0] === 'geyser')).length, lava: LEVELS.filter(l => l.lava).length,
-      whales: LEVELS[1].deco.filter(d => d[0] === 'whale').length, horses: LEVELS[4].deco.filter(d => d[0] === 'icehorse').length };
+      whales: LEVELS[1].deco.filter(d => d[0] === 'whale').length, horses: LEVELS[4].deco.filter(d => d[0] === 'icehorse').length, grass: LEVELS[4].deco.filter(d => d[0] === 'grasshouse').length };
   });
   // summer, but twelve degrees: no snow anywhere, and the coats stay on
   expect(r.summer).toBe(true);
@@ -381,7 +381,7 @@ test('Iceland: a cool summer cruise with geysers that shoot you up, ice floes to
   expect(r.themes).toEqual(expect.arrayContaining(['lava', 'zwart', 'dek']));
   expect(r.missing).toEqual([]);
   expect(r.geysers).toBe(1); expect(r.lava).toBe(1);
-  expect([r.whales, r.horses]).toEqual([5, 4]); // exactly as many as the counting locks ask
+  expect([r.whales, r.horses, r.grass]).toEqual([5, 4, 2]); // exactly as many as the counting locks ask (no counted waterfalls: the scene has waterfalls of its own)
   // skyr on the volcano: three pots, drawn by the game itself, for enough protein to climb
   expect(await page.evaluate(() => [LEVELS[5].keyType, drawItem.toString().includes('kind === "skyr"'), LEVELS[5].keyPop])).toEqual(['skyr', true, 'Protein! 💪']);
 
