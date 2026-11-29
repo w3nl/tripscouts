@@ -315,6 +315,14 @@ test('de privacypagina (voor Google Play) bestaat, staat op de site en zegt dat 
   await page.goto('/privacy.html');
   await expect(page.locator('h1').first()).toHaveText('Privacy');
   await expect(page.locator('main')).toContainText('collects no personal data');
+  // Google Play wants the policy to name the app as in the store listing: its name and its package name, in both languages
+  await expect(page.locator('main')).toContainText('Which app this policy is for');
+  await expect(page.locator('main')).toContainText('Voor welke app dit beleid geldt');
+  // in each language on its own: the English part (directly in main) and the Dutch part (section#nl), the exact package name once each
+  await expect(page.locator('main > ul code')).toHaveText(['nl.w3nl.cabinweek']);
+  await expect(page.locator('#nl ul code')).toHaveText(['nl.w3nl.cabinweek']);
+  await expect(page.locator('main > p strong', { hasText: /^TripScouts$/ })).toHaveCount(1);
+  await expect(page.locator('#nl p strong', { hasText: /^TripScouts$/ })).toHaveCount(1);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(overflow).toBe(false);
 });
