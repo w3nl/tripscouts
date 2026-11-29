@@ -1061,7 +1061,7 @@ function getSceneLayers(scene) {
         towers.forEach(([dx, h]) => { const x = sx + dx, w = h > 200 ? 16 : 12; g.beginPath(); g.moveTo(x - w / 2, 340); g.lineTo(x - w / 2 + 2, 340 - h + 20); g.quadraticCurveTo(x, 340 - h - 8, x + w / 2 - 2, 340 - h + 20); g.lineTo(x + w / 2, 340); g.fill(); });
         // holes in the spires and the coloured fruit on top
         towers.forEach(([dx, h]) => { const x = sx + dx; g.fillStyle = "#8a7656"; for (let y = 340 - h + 34; y < 320; y += 14) g.fillRect(x - 1.5, y, 3, 6);
-          g.fillStyle = ["#e8423a", "#f2c42a", "#4ab868", "#f4f4f0"][Math.floor(R() * 4)]; g.beginPath(); g.arc(x, 340 - h - 6, 4, 0, 7); g.fill(); });
+          g.fillStyle = ["#e8423a", "#f2c42a", "#4ab868", "#d4d4cc"][Math.floor(R() * 4)]; g.beginPath(); g.arc(x, 340 - h - 6, 4, 0, 7); g.fill(); });
         g.fillStyle = "#b89e76"; g.fillRect(sx - 70, 290, 140, 50);
         g.fillStyle = "#8a7656"; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(sx - 56 + i * 26, 340); g.lineTo(sx - 56 + i * 26, 312); g.arc(sx - 48 + i * 26, 312, 8, Math.PI, 0); g.lineTo(sx - 40 + i * 26, 340); g.fill(); }
         // the crane: the church is still being built (since 1882!)
@@ -1651,7 +1651,7 @@ function getSceneLayers(scene) {
         if (R() < .7) {
           // a monastery on the top: white walls, red-brown roofs, a little dome
           const mx = x + w * .2, mw = w * .6, my = top - 2;
-          g.fillStyle = "#e8e0cc"; g.fillRect(mx, my - 20, mw, 20); g.fillStyle = "#a84a30"; g.beginPath(); g.moveTo(mx - 3, my - 20); g.lineTo(mx + mw / 2, my - 32); g.lineTo(mx + mw + 3, my - 20); g.fill();
+          g.fillStyle = "#d8ccb0"; g.fillRect(mx, my - 20, mw, 20); g.fillStyle = "#a84a30"; g.beginPath(); g.moveTo(mx - 3, my - 20); g.lineTo(mx + mw / 2, my - 32); g.lineTo(mx + mw + 3, my - 20); g.fill();
           g.fillStyle = "#3a3a44"; for (let i = 0; i < 3; i++) g.fillRect(mx + 6 + i * mw / 3, my - 14, 4, 6);
           g.fillStyle = "#b85a3a"; g.beginPath(); g.arc(mx + mw * .8, my - 22, 6, Math.PI, 0); g.fill();
         }
@@ -1853,8 +1853,10 @@ function getSceneLayers(scene) {
       for (const tx of [520]) {
         const y = groundUnder(xx => ridge(base, a, xx), tx - 10, 30);
         // the Torre del Mangia: very tall and thin, with a white stone crown
-        g.fillStyle = "#a05a34"; g.fillRect(tx, y - 200, 18, 200); g.fillStyle = "#f0e8d8"; g.fillRect(tx - 4, y - 214, 26, 14); battlements(tx - 4, tx + 22, y - 214, 4);
-        g.fillStyle = "#f0e8d8"; g.fillRect(tx + 4, y - 236, 10, 22);
+        // (its crown is light stone, but not as pale as the sun, and with a dark edge: the sun is always behind it)
+        g.fillStyle = "#a05a34"; g.fillRect(tx, y - 200, 18, 200); g.fillStyle = "#d4bf9c"; g.fillRect(tx - 4, y - 214, 26, 14); battlements(tx - 4, tx + 22, y - 214, 4);
+        g.fillRect(tx + 4, y - 236, 10, 22);
+        g.strokeStyle = "#7a4428"; g.lineWidth = 1.5; g.strokeRect(tx - 4, y - 214, 26, 14); g.strokeRect(tx + 4, y - 236, 10, 22);
         // the cathedral: black and white stripes, and its striped bell tower
         const dx = tx + 380, dy = groundUnder(xx => ridge(base, a, xx), dx - 70, 140);
         for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? "#2a2a30" : "#f2ece0"; g.fillRect(dx - 70, dy - 80 + k * 10, 140, 10); }
@@ -1951,6 +1953,14 @@ function auroraCurtains(strength) {
     g.lineTo(viewW + 24, base + 60); g.fill();
   }
 }
+/** Where the summer sun stands: [share of the screen's width, y]. The sun is part of the sky, so everything in the
+    layers is drawn in front of it; nothing in a layer that can pass in front of it may be nearly as pale as the sun,
+    or it seems to vanish into it, as if the sun were in front (tests/beeld.spec.js checks every scene). */
+const SUN_DISC = [255, 248, 216], SUN_R = 30;
+function sunPos(scene) {
+  return [scene === "oldtown" || scene === "ardeche" || scene === "barcelona" || scene === "vespre" ? .78 : scene === "highlands" ? .76 : .2,
+    scene === "oldtown" ? 150 : scene === "highlands" ? 74 : scene === "vespre" ? VIEW_H * .5 : 80];
+}
 function drawSceneSky(scene) {
   const skies = { pole: ["#061024", "#14385a", "#3a6f92"], alps: ["#1a2a5a", "#5a6aa8", "#e0a5a0"], fjord: ["#050b22", "#1a2350", "#3b3f7a"],
     polder: ["#4a6488", "#8ea6c4", "#d8c8b8"], grachten: ["#0a1430", "#2a3466", "#6a5a82"], duinen: ["#5a7ca8", "#a8c4dc", "#f0dcc0"],
@@ -1970,10 +1980,10 @@ function drawSceneSky(scene) {
     g.fillRect(0, 0, viewW, VIEW_H);
     if (summer) {
       // summer: a big warm sun, no stars
-      const sx = viewW * (scene === "oldtown" || scene === "ardeche" || scene === "barcelona" || scene === "vespre" ? .78 : scene === "highlands" ? .76 : .2), sy = scene === "oldtown" ? 150 : scene === "highlands" ? 74 : scene === "vespre" ? VIEW_H * .5 : 80;
+      const [fx, sy] = sunPos(scene), sx = viewW * fx;
       g.fillStyle = grad("sun-" + scene, () => { const sg = g.createRadialGradient(sx, sy, 10, sx, sy, 160); sg.addColorStop(0, "rgba(255,250,210,1)"); sg.addColorStop(.25, "rgba(255,236,160,.7)"); sg.addColorStop(1, "rgba(255,236,160,0)"); return sg; });
       g.fillRect(sx - 160, sy - 160, 320, 320);
-      g.fillStyle = scene === "vespre" ? "#ffb878" : "#fff8d8"; g.beginPath(); g.arc(sx, sy, 30, 0, 7); g.fill();
+      g.fillStyle = scene === "vespre" ? "#ffb878" : "#fff8d8"; g.beginPath(); g.arc(sx, sy, SUN_R, 0, 7); g.fill();
     }
   });
   if (scene === "grotte" || scene === "volcano" || summer) return; // inside a cave: no sun, no stars; in summer: no stars
