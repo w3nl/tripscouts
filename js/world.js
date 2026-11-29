@@ -1383,7 +1383,7 @@ function buildInterior() {
 
 /* ---------- Kleine voorgrond-details op de grond ---------- */
 function buildGroundDecor() {
-  const list = [], th = L.d.theme, sea = L.d.ride && SEA_RIDES.includes(L.d.ride.kind) ? L.d.ride : null;
+  const list = [], th = L.d.theme, sea = L.d.ride && seaRideKind(L.d.ride.kind) ? L.d.ride : null;
   if (th === "huis") return list;
   for (let x = 0; x < L.w; x++) for (let y = 1; y < ROWS; y++) {
     if (L.grid[y][x] !== "#" || L.grid[y - 1][x] !== " ") continue;
@@ -3142,6 +3142,9 @@ function drawSup(cx, y, face, rock) {
   g.fillStyle = "#f07a3a"; g.fillRect(-4, -1, 9, 1.2);
   g.restore();
 }
+/** Is this a ride on the sea (SUP board, pedal boat)? world.js keeps its own check (like rideOnSea() in game.js), so a
+ *  newer world.js still works next to an older cached levelgen.js without SEA_RIDES. */
+function seaRideKind(kind) { return kind === "sup" || kind === "pedalo"; }
 /** A pedal boat (Catalonia): two white floats, a seat with a backrest and a little yellow slide behind it, and a
  *  paddle wheel at the back that turns with the pedalling. Drawn in two parts around the rider: "back" (floats, seat,
  *  slide) before, "front" (the near float and the wheel cover, over the legs) after. */
@@ -3449,7 +3452,7 @@ function render() {
   g.imageSmoothingEnabled = false;
   const x0 = Math.max(0, fl(cx / TS) - 1), x1 = Math.min(L.w - 1, fl((cx + viewW) / TS) + 1);
   // on a SUP ride the blocks are buoys, drawn with the sea (drawRideSea())
-  const sup = L.d.ride && SEA_RIDES.includes(L.d.ride.kind) ? L.d.ride : null;
+  const sup = L.d.ride && seaRideKind(L.d.ride.kind) ? L.d.ride : null;
   for (let ty = 0; ty < ROWS; ty++) for (let tx = x0; tx <= x1; tx++) { const c = L.grid[ty][tx]; if (c !== " " && c !== "G" && c !== "H" && !(c === "S" && sup && tx >= sup.x0 && tx <= sup.x1)) drawTile(c, tx * TS, ty * TS, theme, tx, ty, T); }
   g.imageSmoothingEnabled = true;
 
@@ -3512,7 +3515,7 @@ function render() {
     const pHat = L.d.birthday === ch.name ? "party" : hat;
     if (P.rideCrash) {
       const crash = P.rideCrash, cx = P.x + P.w / 2, feet = crash.feet, k = ch.size || 1, face = P.face;
-      if (SEA_RIDES.includes(crash.kind)) {
+      if (seaRideKind(crash.kind)) {
         // fallen in: the board (or the pedal boat) drifts on, you bob in the water next to it
         const px = cx - face * 34, water = feet - 2;
         if (crash.kind === "pedalo") { drawPedalo(cx, feet, face, Math.sin(frame / 8) * .05, 0, "back"); drawPedalo(cx, feet, face, Math.sin(frame / 8) * .05, 0, "front"); }
@@ -3560,7 +3563,7 @@ function render() {
       // on a SUP board both hands hold the paddle, which moves with the distance paddled
       const supPhase = P.x * .045, supRock = Math.sin(frame / 16 + P.x * .01) * .04;
       if (rd === "sup") handle = { x: 11 + 3 * Math.sin(supPhase), y: -19 };
-      if (P.onGround && !P.canoe && !SEA_RIDES.includes(rd)) shadowAt(rx, feet, rd ? 24 : 11);
+      if (P.onGround && !P.canoe && !seaRideKind(rd)) shadowAt(rx, feet, rd ? 24 : 11);
       if (rd === "sup") drawSup(rx, feet, P.face, supRock);
       // a pedal boat: the seat and the slide behind you, then you, then the hull in front of your legs
       if (rd === "pedalo") drawPedalo(rx, feet, P.face, supRock, pedal, "back");

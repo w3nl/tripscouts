@@ -31,7 +31,8 @@ const RIDE_SIGNS = {
     T("A thick curtain of leaves is too high to jump over: duck underneath it.", "Over een dicht bladergordijn kun je niet springen: buk eronderdoor."),
     T("Hit one and you lose a heart and go back to the last flag.", "Raak je er een, dan verlies je een hartje en ga je terug naar de laatste vlag.")]
 };
-/** Rides on the sea (a stretch of water between two beaches, with buoys): the SUP board and the pedal boat. */
+/** Rides on the sea (a stretch of water between two beaches, with buoys): the SUP board and the pedal boat.
+ *  game.js (rideOnSea()) and world.js (seaRideKind()) keep their own copy of this check on purpose: see AGENTS.md. */
 const SEA_RIDES = ["sup", "pedalo"];
 function genLevel(o) {
   // Options that make a region play differently (see AGENTS.md, "Region gameplay"):
@@ -393,8 +394,8 @@ const DECO_FOOT = {
   cake: [-1, 2], canoe: [0, 2], capanna: [0, 1], caravan: [0, 4], casone: [0, 1], castle: [-1, 2], chalet: [-1, 3], cheese: [-1, 1], church: [-1, 5],
   clogs: [-1, 1], column: [-1, 1], cow: [0, 1], dalahorse: [0, 1], deuche: [0, 3], dune: [-1, 2], fika: [0, 1], fire: [-1, 1], flamenco: [-1, 2], gablehouse: [-1, 1], gaudihouse: [-1, 2],
   gelatocart: [0, 1], glassshop: [-1, 2], gondola: [-1, 3], heather: [-1, 1], highlandhouse: [-1, 2], igloo: [-1, 2], kicksled: [-1, 1],
-  kitchen: [-1, 4], larch: [-1, 1], lavender: [0, 1], lizard: [0, 1], legoset: [-1, 3], lighthouse: [-1, 1], mas: [-1, 3], maypole: [0, 1], moosedeco: [0, 1],
-  muskox: [0, 1], palazzo: [-1, 2], parasol: [0, 2], pedalodeco: [0, 2], polarbear: [0, 1], presents: [-1, 1], redhouse: [-1, 2], rifugio: [-1, 2], rorbu: [-1, 2],
+  kitchen: [-1, 4], larch: [-1, 1], lavender: [0, 1], lizard: [-1, 1], legoset: [-1, 3], lighthouse: [-1, 1], mas: [-1, 3], maypole: [0, 1], moosedeco: [0, 1],
+  muskox: [0, 1], palazzo: [-1, 2], parasol: [0, 2], pedalodeco: [-1, 2], polarbear: [0, 1], presents: [-1, 1], redhouse: [-1, 2], rifugio: [-1, 2], rorbu: [-1, 2],
   saab900: [0, 4], saab93: [0, 4], saab96: [0, 3], sauna: [-1, 3], scania: [0, 5], skis: [0, 1], sleigh: [-1, 2], sofa: [-1, 2], stalagmite: [-1, 1],
   stall: [-1, 3], stave: [-1, 3], stonehouse: [-1, 2], stove: [-1, 1], sunflowers: [0, 1], table: [-1, 4], tartan: [-1, 2], tent: [-1, 2],
   thatch: [-1, 3], tulips: [-1, 1], vespa: [0, 1], vines: [0, 2], volvo: [0, 4], walrus: [0, 1], waterfall: [-1, 1], windmill: [0, 1]
