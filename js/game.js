@@ -609,8 +609,10 @@ function step() {
     }
   }
 
-  // the tide (Brittany): in the water you wade slowly; when it is over your head, you are swept off: back to the flag
-  if (L.d.tide) {
+  // the tide (Brittany): in the water you wade slowly; when it is over your head, you are swept off: back to the flag.
+  // Only when the renderer can show the water and the tide bar: next to an older cached world.js (no drawTide) the bay
+  // stays harmless sand, never an invisible hazard.
+  if (L.d.tide && typeof drawTide === "function") {
     const t = L.d.tide, c = (P.x + P.w / 2) / TS, s = tideSurface();
     if (s !== null && c >= t.x0 && c <= t.x1 + 1) {
       if (P.y + 6 > s) { P.inv = 0; hurt(T("Swept away by the tide!", "Meegesleurd door het getij!")); respawn(); }

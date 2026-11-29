@@ -417,7 +417,15 @@ test.describe('gemengde versies', () => {
     expect(counted.filter(k => !old.includes(`kind === "${k}"`))).toEqual([]);
     for (const day of [0, 1, 4, 5]) { // the village (granite), the tide, the pink rocks and the storm
       await startDay(page, day);
-      if (day === 1) await page.evaluate(() => { L.time = 1000; });
+      if (day === 1) {
+        // the old renderer cannot show the tide, so the bay must stay harmless: standing in it at high water keeps you there
+        const stay = await page.evaluate(() => {
+          window.hurt = () => {}; L.enemies.length = 0;
+          const td = L.d.tide; L.time = 1000; P.x = (td.x0 + 3) * TS; P.y = 12 * TS - P.h; P.vx = P.vy = 0; P.onGround = true;
+          const x = P.x; step(); return P.x >= x - 8;
+        });
+        expect(stay).toBe(true);
+      }
       const f = await page.evaluate(() => frame);
       await page.waitForTimeout(400);
       expect(errors).toEqual([]);
