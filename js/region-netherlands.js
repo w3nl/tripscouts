@@ -25,7 +25,8 @@ const NL_LEVELS = [
       need: T(["A lamb escaped from the farm by the windmills.", "Find it and walk it back to me. It follows anyone who smells of cheese. So, everyone here."],
         ["Er is een lammetje ontsnapt van de boerderij bij de molens.", "Zoek het en loop ermee terug naar mij. Het loopt iedereen achterna die naar kaas ruikt. Dus iedereen hier."]),
       done: T(["Baa! Back home. The gate is open."], ["Bèè! Weer thuis. Het hek is open."]),
-      after: T(["It's eating my clogs. Wooden ones. Weird lamb."], ["Hij eet mijn klompen op. Houten. Rare lammetje."]) },
+      after: T(["It's eating my clogs. Wooden ones. Weird lamb."], ["Hij eet mijn klompen op. Houten. Rare lammetje."]),
+      hideIn: "windmill", hideAt: .13 },
     decoKinds: ["windmill", "gablehouse", "cow", "clogs"], decoExtra: [["windmill", .08]],
     doneMsg: T("Keys found, little house open, the windmill turning outside the window. Gezellig!", "Sleutels gevonden, huisje open, de molen draait voor het raam. Gezellig!")
   }),

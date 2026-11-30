@@ -106,11 +106,19 @@
   <div class="overlay" id="settingsWrap" hidden>
     <div class="sheet menu-sheet">
       <h2 data-nl="⚙️ Instellingen">⚙️ Settings</h2>
-      <p data-nl="Taal en beeld">Language and graphics</p>
+      <p data-nl="Taal">Language</p>
       <div class="settings-options">
         <button type="button" class="lang" data-lang="en" lang="en">English</button>
         <button type="button" class="lang" data-lang="nl" lang="nl">Nederlands</button>
-        <button type="button" class="lang" id="gfxBtn">🖼️ Graphics: auto</button>
+      </div>
+      <div class="settings-options" id="gfxOptions" role="group" aria-label="Graphics quality" data-nl-label="Beeldkwaliteit">
+        <span class="settings-caption" data-nl="Beeldkwaliteit">Graphics quality</span>
+        <button type="button" class="lang" id="gfxAuto" data-gfx-mode="auto" aria-pressed="true" data-nl="Auto">Auto</button>
+        <button type="button" class="lang" id="gfxLow" data-gfx-mode="low" aria-pressed="false" data-nl="Laag">Low</button>
+        <button type="button" class="lang" id="gfxBalanced" data-gfx-mode="balanced" aria-pressed="false" data-nl="Gebalanceerd">Balanced</button>
+        <button type="button" class="lang" id="gfxFull" data-gfx-mode="full" aria-pressed="false" data-nl="Volledig">Full</button>
+      </div>
+      <div class="settings-options">
         <button type="button" class="lang" id="fpsBtn" aria-pressed="false">📊 FPS off</button>
       </div>
       <p data-nl="Geluid en installatie">Sound and installation</p>

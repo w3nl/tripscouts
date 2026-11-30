@@ -2,7 +2,7 @@
 // Start het spel: versie, service worker, updatebalk en de spellus.
 
 /** Staat op het titelscherm. Altijd hetzelfde getal als CACHE in sw.js (tests/pwa.spec.js controleert dat). */
-const GAME_VERSION = 108;
+const GAME_VERSION = 113;
 $("version").textContent = "v" + GAME_VERSION;
 if (legacyMenu) $("update-bar").hidden = false;
 
@@ -123,22 +123,75 @@ function renderSmooth(a) {
     if (mvSame) L.movers.forEach((m, i) => { m.x = mv[i][0]; m.y = mv[i][1]; });
   }
 }
-/* ---------- Graphics (settings): the #gfxBtn cycles auto → sharp → smooth (see resize() in canvas.js) ---------- */
-// (an older cached page has no #gfxBtn: then graphics stay on auto)
-function showGfx() {
-  const b = $("gfxBtn");
-  if (!b) return;
-  b.textContent = { auto: T("🖼️ Graphics: auto", "🖼️ Beeld: automatisch"), sharp: T("🖼️ Graphics: sharp", "🖼️ Beeld: scherp"), smooth: T("🖼️ Graphics: smooth", "🖼️ Beeld: soepel") }[gfxMode];
-  b.title = { auto: T("Sharp, and a little less sharp by itself if the game doesn't run smoothly on this device.", "Scherp, en vanzelf iets minder scherp als het spel op dit apparaat niet soepel loopt."),
-    sharp: T("Always as sharp as the screen. Can stutter on TVs and slower phones.", "Altijd zo scherp als het scherm. Kan haperen op tv's en tragere telefoons."),
-    smooth: T("Fewer pixels: a little softer, but much smoother on TVs and slower phones.", "Minder pixels: iets zachter, maar veel soepeler op tv's en tragere telefoons.") }[gfxMode];
+/* ---------- Graphics quality (settings): Auto, Low, Balanced or Full ---------- */
+const HAS_GFX_EFFECTS_API = typeof gfxEffectsLevel === "function";
+const APP_GFX_EFFECTS_KEY = "cabin-week-graphics-effects";
+const GFX_OPTIONS = [...document.querySelectorAll("[data-gfx-mode]")];
+const LEGACY_GFX_BUTTON = $("gfxBtn");
+let selectedGfxMode = gfxMode, legacyAutoEffects = false;
+if (!HAS_GFX_EFFECTS_API) {
+  let storedMode = gfxMode;
+  try { storedMode = localStorage.getItem(GFX_KEY) || storedMode; } catch (e) {}
+  selectedGfxMode = storedMode === "sharp" || storedMode === "full" ? "full"
+    : storedMode === "smooth" || storedMode === "balanced" ? "balanced"
+      : storedMode === "low" ? "low" : "auto";
+  gfxMode = selectedGfxMode === "full" ? "sharp"
+    : selectedGfxMode === "balanced" ? "smooth" : "auto";
+  if (selectedGfxMode === "low") gfxAuto = Math.min(.75, 720 / innerHeight);
+  else if (selectedGfxMode === "balanced") gfxAuto = 1;
+  else if (selectedGfxMode === "full" || selectedGfxMode === "auto") gfxAuto = 2;
+  try { legacyAutoEffects = localStorage.getItem(APP_GFX_EFFECTS_KEY) === "1"; } catch (e) {}
+  window.gfxEffectsLevel = () => selectedGfxMode === "low" || (selectedGfxMode === "auto" && legacyAutoEffects)
+    ? 0 : selectedGfxMode === "balanced" ? 1 : 2;
+  resize();
 }
-if ($("gfxBtn")) $("gfxBtn").onclick = () => {
-  gfxMode = { auto: "sharp", sharp: "smooth", smooth: "auto" }[gfxMode];
-  // choosing auto again starts sharp and learns anew
-  if (gfxMode === "auto") gfxAuto = 2;
-  try { localStorage.setItem(GFX_KEY, gfxMode); localStorage.setItem(GFX_AUTO_KEY, String(gfxAuto)); } catch (e) {}
+function setAutoEffects(value) {
+  if (HAS_GFX_EFFECTS_API) gfxAutoEffects = value;
+  else legacyAutoEffects = value;
+}
+function getAutoEffects() { return HAS_GFX_EFFECTS_API ? gfxAutoEffects : legacyAutoEffects; }
+function showGfx() {
+  const titles = {
+    auto: T("Starts sharp, reduces resolution when needed, then limits ambient motion if it still struggles.",
+      "Begint scherp, verlaagt zo nodig de resolutie en beperkt sfeereffecten als het nog steeds hapert."),
+    low: T("Lowest resolution; seasonal, weather and water effects are reduced. Gameplay is unchanged.",
+      "Laagste resolutie; seizoens-, weer- en watereffecten zijn beperkt. Het spel blijft hetzelfde werken."),
+    balanced: T("Fewer pixels and fewer ambient effects.", "Minder pixels en minder sfeereffecten."),
+    full: T("Full screen resolution and all ambient effects.", "Volledige schermresolutie en alle sfeereffecten.")
+  };
+  for (const b of GFX_OPTIONS) {
+    const mode = b.dataset.gfxMode;
+    b.setAttribute("aria-pressed", String(selectedGfxMode === mode));
+    b.title = titles[mode];
+  }
+  if (!GFX_OPTIONS.length && LEGACY_GFX_BUTTON) {
+    const labels = { auto: T("Auto", "Auto"), low: T("Low", "Laag"), balanced: T("Balanced", "Gebalanceerd"), full: T("Full", "Volledig") };
+    LEGACY_GFX_BUTTON.textContent = T(`🖼️ Graphics: ${labels[selectedGfxMode]}`, `🖼️ Beeldkwaliteit: ${labels[selectedGfxMode]}`);
+    LEGACY_GFX_BUTTON.setAttribute("aria-pressed", String(selectedGfxMode !== "auto"));
+    LEGACY_GFX_BUTTON.title = titles[selectedGfxMode];
+  }
+}
+function chooseGfx(mode) {
+  selectedGfxMode = mode;
+  setAutoEffects(false);
+  if (HAS_GFX_EFFECTS_API) gfxMode = mode;
+  else {
+    gfxMode = mode === "full" ? "sharp" : mode === "balanced" ? "smooth" : "auto";
+    if (mode === "auto" || mode === "full") gfxAuto = 2;
+    else if (mode === "balanced") gfxAuto = 1;
+    else gfxAuto = Math.min(.75, 720 / innerHeight);
+  }
+  try {
+    localStorage.setItem(GFX_KEY, selectedGfxMode);
+    localStorage.setItem(GFX_AUTO_KEY, String(gfxAuto));
+    localStorage.setItem(APP_GFX_EFFECTS_KEY, "0");
+  } catch (e) {}
   resize(); showGfx(); tone(700, .04, "triangle", .04);
+}
+for (const b of GFX_OPTIONS) b.onclick = () => chooseGfx(b.dataset.gfxMode);
+if (!GFX_OPTIONS.length && LEGACY_GFX_BUTTON) LEGACY_GFX_BUTTON.onclick = () => {
+  const modes = ["auto", "low", "balanced", "full"];
+  chooseGfx(modes[(modes.indexOf(selectedGfxMode) + 1) % modes.length]);
 };
 showGfx();
 /* Graphics "auto": while you play, count the frames that come late (more than 22 ms: a missed frame on a 60 Hz screen,
@@ -152,7 +205,7 @@ function watchFrames(dt) {
   if (state !== gfxWatch.state || resizes !== gfxWatch.size) { gfxWatch.state = state; gfxWatch.size = resizes; gfxWatch.skip = 2000; gfxWatch.t = gfxWatch.late = 0; }
   // A pause of more than a second is the page waiting (another tab, the device asleep), not a slow frame. Slower frames
   // than that do count, capped, so a device at 10 frames a second or less steps down too.
-  if (gfxMode !== "auto" || state !== "play" || dialog || document.hidden || dt > 1000 || (navigator.webdriver && !window.__gfxWatch)) return;
+  if (selectedGfxMode !== "auto" || state !== "play" || dialog || document.hidden || dt > 1000 || (navigator.webdriver && !window.__gfxWatch)) return;
   dt = Math.min(dt, 250);
   if (gfxWatch.skip > 0) { gfxWatch.skip -= dt; return; }
   gfxWatch.t += dt; if (dt > 22) gfxWatch.late += dt;
@@ -162,7 +215,13 @@ function watchFrames(dt) {
   // late counts the time spent in late frames: at 50 fps a fifth of the frames late is about a third of the time
   if (late <= .3) return;
   const next = GFX_STEPS.find(r => r < renderRatio - .01);
-  if (!next) return;
+  if (!next) {
+    if (!getAutoEffects()) {
+      setAutoEffects(true);
+      try { localStorage.setItem(APP_GFX_EFFECTS_KEY, "1"); } catch (e) {}
+    }
+    return;
+  }
   gfxAuto = next;
   try { localStorage.setItem(GFX_AUTO_KEY, String(gfxAuto)); } catch (e) {}
   resize(); gfxWatch.skip = 2000;

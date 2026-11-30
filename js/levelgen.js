@@ -100,7 +100,14 @@ function genLevel(o) {
       // the tide (an older cached game.js) it is just a beach, so the level always plays.
       if (gy !== 12) { ground.push([cur, x, gy]); cur = x + 1; bad.add(x); bad.add(x + 1); gy = 12; }
       const len = o.tide.len, x0 = x + 3, x1 = x0 + len - 1;
-      for (let c = x0 - 1; c <= x1 + 1; c++) bad.add(c);
+      const leftOuter = ground.reduce((top, [a, b, row]) => x0 - 3 >= a && x0 - 3 <= b ? Math.min(top, row) : top, gy);
+      const leftStep = Math.max(10, Math.min(11, leftOuter));
+      if (cur <= x0 - 3) ground.push([cur, x0 - 3, gy]);
+      // These raised banks are solid steps: the player has to jump up onto each dune before crossing the bay.
+      ground.push([x0 - 2, x0 - 2, leftStep], [x0 - 1, x0 - 1, 10], [x0, x1, 12],
+        [x1 + 1, x1 + 1, 10], [x1 + 2, x1 + 2, 11]);
+      cur = x1 + 3; gy = 12;
+      for (let c = x0 - 2; c <= x1 + 2; c++) bad.add(c);
       for (let c = x0 + 8; c < x1 - 5; c += 15) {
         plats.push([c, 9, 3]);
         [0, 1, 2].forEach(dd => coin(c + dd, 8));
@@ -335,11 +342,11 @@ function genLevel(o) {
     const f = free(ride.x1 + 5, ride.x1 + 3); ents.push(["check", f, yAt(f)]);
   } else if (tide) {
     // the bay of the tide: a sign at the start that says how it works, a flag before the sand and one after it
-    const c = free(tide.x0 - 4, 3, tide.x0 - 1);
+    const c = free(tide.x0 - 4, 3, tide.x0 - 4);
     ents.push(["sign", c, yAt(c), [T("The bay at low tide: walk across! But the sea comes back fast, and goes out again. Watch the bar at the top of the screen.", "De baai bij eb: loop erover! Maar de zee komt snel terug, en gaat weer weg. Let op de balk bovenaan het scherm."),
       T("When the water comes, wait on one of the wooden boardwalks. Deeper than your head? Swept away: back to the flag!", "Komt het water, wacht dan op een van de houten vlonders. Dieper dan je hoofd? Meegesleurd: terug naar de vlag!")]]);
-    const start = free(tide.x0 - 2, 3, tide.x0 - 1); ents.push(["check", start, yAt(start)]);
-    const f = free(tide.x1 + 4, tide.x1 + 2); ents.push(["check", f, yAt(f)]);
+    const start = free(tide.x0 - 2, 3, tide.x0 - 3); ents.push(["check", start, yAt(start)]);
+    const f = free(tide.x1 + 4, tide.x1 + 3, tide.x1 + 5); ents.push(["check", f, yAt(f)]);
   } else { const c = free(w * .3); ents.push(["check", c, yAt(c)]); }
   if (!gated) { const c = free(w * .62); ents.push(["check", c, yAt(c)]); } // a gate already has a flag right behind it
   (o.npcs || []).forEach((lines, i) => { const c = free(w * [.2, .46, .8][i]); ents.push(["npc", c, yAt(c), { lines }]); });
@@ -430,6 +437,35 @@ function genLevel(o) {
   riverDeco.forEach(c => deco.push(["canoe", fitNear("canoe", c, 4) ?? c]));
   // a landmark that exists only once in the world stands only once in a level: keep the last one (a decoExtra wins)
   for (let i = deco.length - 1; i >= 0; i--) if (UNIQUE_DECO.has(deco[i][0]) && !counted.includes(deco[i][0]) && deco.slice(i + 1).some(([k]) => k === deco[i][0])) deco.splice(i, 1);
+  if (o.task?.kind === "follow" && o.task.hideIn) {
+    const animal = ents.find(e => e[0] === "animal");
+    const kind = o.task.hideIn, target = Math.round(w * (o.task.hideAt ?? .35));
+    const hideLimit = gate ? gate[0] - 3 : w - 4, hideRadius = Math.max(12, Math.round(w * .12));
+    const safe = c => c > 1 && c < hideLimit && fits(kind, c) && !ents.some(e => e !== animal && Math.abs(e[1] - c) < 3);
+    let shelters = deco.filter(([k, c]) => k === kind && Math.abs(c - target) <= hideRadius && safe(c));
+    if (!shelters.length) {
+      const existing = deco.find(([k]) => k === kind);
+      const feet = DECO_FOOT[kind] || [0, 0];
+      let c = null;
+      for (let d = 0; d < w && c == null; d++) for (const t of [target + d, target - d]) {
+        if (!safe(t) || used.has(t)) continue;
+        const overlaps = deco.some(entry => {
+          if (entry === existing) return false;
+          const [other, at] = entry;
+          const [left, right] = DECO_FOOT[other] || [0, 0];
+          return at + right >= t + feet[0] && at + left <= t + feet[1];
+        });
+        if (!overlaps) { c = t; break; }
+      }
+      if (c == null) throw new Error(`No place to hide the ${o.task.name} in level ${o.seed}`);
+      if (existing) existing[1] = c;
+      else deco.push([kind, c]);
+      shelters = [[kind, c]];
+    }
+    shelters.sort((a, b) => Math.abs(a[1] - target) - Math.abs(b[1] - target));
+    animal[1] = shelters[0][1];
+    animal[2] = yAt(animal[1]);
+  }
   return Object.assign({}, o, { ground, plats, blocks, spikes, gate, code, ents, deco, keysNeeded, ladderCols, river, rocks, ride, ...(tide ? { tide } : {}) });
 }
 /** The keys on the lock for each kind of lock: digits, notes, colours, arrows or letters. */

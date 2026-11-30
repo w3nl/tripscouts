@@ -43,6 +43,61 @@ test.describe('een oudere offline pagina met nieuwe scripts', () => {
   });
 });
 
+test.describe('gemengde graphicsversies na een update', () => {
+  test.use({ serviceWorkers: 'block' });
+
+  test('de nieuwe instellingen werken met de vorige canvascode, ook wanneer Auto de effecten beperkt', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route('**/js/canvas.js', route => route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: fs.readFileSync(path.join(__dirname, 'fixtures', 'canvas-v108.js'), 'utf8')
+    }));
+    await seed(page);
+    await page.locator('#settingsOpen').click();
+    await page.locator('#gfxLow').click();
+    await expect(page.locator('#gfxLow')).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => gfxEffectsLevel())).toBe(0);
+    await page.locator('#gfxAuto').click();
+    await page.locator('#settingsBack').click();
+    await startDay(page, 0);
+    const effectSetting = await page.evaluate(() => {
+      window.__gfxWatch = true;
+      gfxAuto = .75; resize();
+      gfxWatch.state = state; gfxWatch.size = resizes; gfxWatch.skip = 0; gfxWatch.t = gfxWatch.late = 0;
+      for (let i = 0; i < 12; i++) watchFrames(250);
+      return localStorage.getItem('cabin-week-graphics-effects');
+    });
+    expect(effectSetting).toBe('1');
+    expect(errors).toEqual([]);
+  });
+
+  test('de oude graphics-knop blijft werken met de nieuwe scripts', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route('**/index.html**', async route => {
+      const response = await route.fetch();
+      let html = await response.text();
+      const previous = '<div class="settings-options" id="gfxOptions" role="group" aria-label="Graphics quality" data-nl-label="Beeldkwaliteit">';
+      expect(html).toContain(previous);
+      html = html.replace(/<div class="settings-options" id="gfxOptions"[\s\S]*?<\/div>/,
+        '<div class="settings-options"><button type="button" class="lang" id="gfxBtn">🖼️ Graphics: Auto</button></div>');
+      await route.fulfill({ response, body: html });
+    });
+    await page.goto('/index.html?lang=en');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await expect(page.locator('html')).toHaveClass(/ready/);
+    await page.locator('#settingsOpen').click();
+    await expect(page.locator('#gfxBtn')).toBeVisible();
+    await page.locator('#gfxBtn').click();
+    expect(await page.evaluate(() => localStorage.getItem('cabin-week-graphics'))).toBe('low');
+    await expect(page.locator('#gfxBtn')).toContainText('Low');
+    expect(errors).toEqual([]);
+  });
+});
+
 test('het spel is een installeerbare app die offline werkt', async ({ page, context }) => {
   await page.goto('/');
   await page.evaluate(() => navigator.serviceWorker.ready);
