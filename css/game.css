@@ -247,7 +247,7 @@ html.wide #cardWrap .card .missions li { padding: 7px 11px; font-size: 14px; }
 .scene-illustration { height: 70px; overflow: hidden; border-radius: 10px; }
 .scene-illustration svg { display: block; width: 100%; height: 100%; }
 .cruise-intro { background: linear-gradient(#a9c8da 64.5%, #2a6280 64.5%); }
-.iceland-intro { background: linear-gradient(var(--scene-sky) 64.5%, var(--scene-ground) 64.5%); }
+.illustrated-intro { background: linear-gradient(var(--scene-sky) 64.5%, var(--scene-ground) 64.5%); }
 .cruise-departure { max-width: 360px; }
 html.wide #cardWrap .card:has(.cruise-departure) { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0 18px; align-items: start; }
 html.wide #cardWrap .card:has(.cruise-departure) > * { grid-column: 1; }

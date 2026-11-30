@@ -187,26 +187,28 @@ test('arrival and departure cards fit on a small landscape screen in both langua
   }
 });
 
-test('every Iceland day has its own illustration and can start immediately', async ({ page }) => {
-  await seed(page, { region: 'iceland', unlocked: 8 });
-  const illustrations = [];
-  for (let day = 0; day < 8; day++) {
-    await page.evaluate(day => startLevel(day), day);
-    const scene = page.locator('#card .scene-illustration');
-    await expect(scene).toBeVisible();
-    await expect(scene).toHaveAttribute('aria-hidden', 'true');
-    illustrations.push(await scene.locator('svg').innerHTML());
-    await page.locator('#card .btn').first().click();
-    await expect(page.locator('#hud')).toBeVisible();
+test('every illustrated day has its own picture and can start immediately', async ({ page }) => {
+  for (const region of ['iceland', 'ardennes']) {
+    await seed(page, { region, unlocked: 8 });
+    const illustrations = [];
+    for (let day = 0; day < 8; day++) {
+      await page.evaluate(day => startLevel(day), day);
+      const scene = page.locator('#card .scene-illustration');
+      await expect(scene).toBeVisible();
+      await expect(scene).toHaveAttribute('aria-hidden', 'true');
+      illustrations.push(await scene.locator('svg').innerHTML());
+      await page.locator('#card .btn').first().click();
+      await expect(page.locator('#hud')).toBeVisible();
+    }
+    expect(new Set(illustrations).size, region).toBe(8);
   }
-  expect(new Set(illustrations).size).toBe(8);
   await page.evaluate(() => { setRegion('brittany'); startLevel(2); });
   await expect(page.locator('#card .scene-illustration')).toHaveCount(0);
 });
 
-test('Iceland intro illustrations fit in both languages and respect reduced motion', async ({ page }) => {
-  for (const lang of ['en', 'nl']) {
-    await seed(page, { region: 'iceland', unlocked: 8, lang });
+test('intro illustrations fit in both languages and respect reduced motion', async ({ page }) => {
+  for (const [region, lang] of [['iceland', 'en'], ['iceland', 'nl'], ['ardennes', 'en'], ['ardennes', 'nl']]) {
+    await seed(page, { region, unlocked: 8, lang });
     for (const size of [{ width: 960, height: 540 }, { width: 740, height: 360 }, { width: 390, height: 844 }]) {
       await page.setViewportSize(size);
       for (let day = 0; day < 8; day++) {
@@ -220,7 +222,7 @@ test('Iceland intro illustrations fit in both languages and respect reduced moti
             const missions = document.querySelector('#card .missions').getBoundingClientRect();
             return card.top >= 0 && button.bottom <= innerHeight && missions.bottom <= innerHeight;
           });
-          expect(fits, `${lang}, ${size.width}x${size.height}, day ${day + 1}`).toBe(true);
+          expect(fits, `${region}, ${lang}, ${size.width}x${size.height}, day ${day + 1}`).toBe(true);
         } else {
           await page.locator('#card .btn').first().scrollIntoViewIfNeeded();
           await expect(page.locator('#card .btn').first()).toBeInViewport();
@@ -228,6 +230,9 @@ test('Iceland intro illustrations fit in both languages and respect reduced moti
       }
     }
   }
+  await page.evaluate(() => { setRegion('ardennes', false); startLevel(2); });
+  await expect(page.locator('.scene-motion')).toHaveCount(0);
+  await page.evaluate(() => setRegion('iceland', false));
   await page.evaluate(() => { chooseGfx('full'); startLevel(3); });
   await expect(page.locator('.scene-motion')).toHaveCSS('animation-name', 'scene-shimmer');
   await page.evaluate(() => { chooseGfx('low'); startLevel(3); });

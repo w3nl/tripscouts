@@ -159,9 +159,64 @@ function icelandScene(idx) {
     ["#accde0", "#637982"], ["#a8c9dd", "#758b70"], ["#b4d5e0", "#76a46e"],
     ["#b9756d", "#303036"], ["#b8d5e1", "#49839a"], ["#abc7d4", "#47778e"]
   ][idx - 2];
-  return `<div class="scene-illustration iceland-intro${typeof gfxEffectsLevel === "function" && !gfxEffectsLevel() ? " still" : ""}" style="--scene-sky:${colours[0]};--scene-ground:${colours[1]}" aria-hidden="true">
-    <svg viewBox="0 0 320 76" preserveAspectRatio="xMidYMid meet">${scenes[idx - 2]}</svg>
+  return introScene(scenes[idx - 2], colours);
+}
+
+function introScene(art, colours) {
+  return `<div class="scene-illustration illustrated-intro${typeof gfxEffectsLevel === "function" && !gfxEffectsLevel() ? " still" : ""}" style="--scene-sky:${colours[0]};--scene-ground:${colours[1]}" aria-hidden="true">
+    <svg viewBox="0 0 320 76" preserveAspectRatio="xMidYMid meet">${art}</svg>
   </div>`;
+}
+
+function ardennesScene(idx) {
+  const forest = `<path d="M0 50l18-26 13 17 20-30 20 31 16-21 22 29 18-24 18 24 20-28 20 28 16-23 18 23 19-30 20 30 18-23 21 23 13-21 10 21z" fill="#41645e"/>
+    <path d="M0 49h320v27H0z" fill="#dde9e4"/><path d="M0 58q45-6 91-1t83 0q68-6 146 1v18H0z" fill="#f3f5ed"/>`;
+  const indoor = `<path d="M0 0h320v49H0z" fill="#b79069"/><path d="M0 12h320M0 24h320M0 36h320" stroke="#a27b5b" stroke-width="1"/><path d="M0 49h320v27H0z" fill="#7e5d4c"/>`;
+  const scenes = [
+    // The cabin and Paul's silver Saab with its roof box.
+    `<rect width="320" height="76" fill="#a9c5d0"/>${forest}
+     <path d="M100 58V31l34-19 35 19v27z" fill="#ad7350" stroke="#5d4a3e" stroke-width="2"/><path d="M95 32l39-23 40 23-5 3-35-19-34 19z" fill="#f4f3e8" stroke="#64736c" stroke-width="2"/>
+     <path d="M108 38h12v12h-12zm41 0h12v12h-12z" fill="#f8d889" stroke="#704b35" stroke-width="2"/><path d="M129 58V39h11v19" fill="#6b4937"/>
+     <g transform="translate(200 45)"><path d="M1 14l4-7h29l8 7v7H1z" fill="#aebbc1" stroke="#51616a" stroke-width="2"/><path d="M11 7l4-5h13l6 5z" fill="#c8e1e4" stroke="#51616a"/><path d="M15 0h15" stroke="#3b4953" stroke-width="3"/><circle cx="10" cy="21" r="4" fill="#303f49"/><circle cx="34" cy="21" r="4" fill="#303f49"/></g>`,
+    // Rail bike in the winter forest.
+    `<rect width="320" height="76" fill="#abc7d1"/>${forest}
+     <path d="M0 68h320M0 73h320" stroke="#58666a" stroke-width="2"/><path d="M10 65v10m30-10v10m30-10v10m30-10v10m30-10v10m30-10v10m30-10v10m30-10v10m30-10v10m30-10v10m30-10v10" stroke="#8b644e" stroke-width="3"/>
+     <g transform="translate(128 31)" stroke="#4b4d4a" stroke-width="2" fill="none"><circle cx="8" cy="32" r="6"/><circle cx="53" cy="32" r="6"/><path d="M8 32h45M13 30l7-15h20l8 15M28 15v-6m-5 0h10"/><path d="M20 15l8 13 12-13"/></g>
+     <circle cx="157" cy="32" r="5" fill="#eac4a2"/><path d="M152 38l8 1 4 11h-15z" fill="#c65b4a"/>`,
+    // Luxembourg market: a church and warmly lit stalls, without celebration.
+    `<rect width="320" height="76" fill="#aab9c5"/><path d="M0 49h320v27H0z" fill="#d9e2df"/>
+     <path d="M122 52V22h9V11l8-8 8 8v11h9v30z" fill="#d1c5b6" stroke="#6b6b70" stroke-width="2"/><path d="M135 52V36h8v16m-7-32h6v7h-6z" fill="#798e9a"/>
+     <path d="M45 56V37h41v19m113 0V37h41v19" fill="#986e55" stroke="#64564c" stroke-width="2"/><path d="M39 37l27-14 27 14m100 0l27-14 27 14" fill="#eee9dc" stroke="#7d6656" stroke-width="2"/><path d="M51 42h29v8H51zm154 0h29v8h-29z" fill="#eac986"/>
+     <path d="M0 66q82-4 160 0t160 0" fill="none" stroke="#b7c8c8" stroke-width="2"/>`,
+    // Birthday cake and bricks inside the cabin.
+    `<rect width="320" height="76" fill="#b79069"/>${indoor}
+     <path d="M35 10q30 10 60 0t60 0q30 10 60 0t60 0" fill="none" stroke="#e9dac7" stroke-width="1.5"/><path d="M51 13l5 8 5-7m34-1l5 8 5-7m50-1l5 8 5-7m50-1l5 8 5-7m50-1l5 8 5-7" fill="#d65750"/>
+     <path d="M82 61h156v7H82z" fill="#5b4239"/><path d="M119 60V49h43v11zm5-11V40h33v9z" fill="#f4d0b1" stroke="#835d4b" stroke-width="1.5"/><path d="M126 40h29" stroke="#f4eee0" stroke-width="3"/><path d="M132 39v-7m9 7v-7m9 7v-7" stroke="#e65d50" stroke-width="2"/><path d="M132 30l1-3m8 3l1-3m8 3l1-3" stroke="#f5d166" stroke-width="2"/>
+     <path d="M186 61V50h19v11m3 0V54h17v7" fill="#cf5149" stroke="#7d4438" stroke-width="1.5"/><path d="M189 49v-2h4v2m6 0v-2h4v2m8 6v-2h4v2m5 0v-2h4v2" stroke="#7d4438" stroke-width="2"/>`,
+    // Christmas tree and red Saab 900 with a tree on its roof.
+    `<rect width="320" height="76" fill="#a5c4d2"/>${forest}
+     <path d="M141 63V53h7v10" fill="#73503e"/><path d="M118 55l13-16-5 1 11-14-4 1 11-18 11 18-4-1 11 14-5-1 13 16z" fill="#285d4f" stroke="#244d46" stroke-width="1.5"/>
+     <g class="scene-motion" fill="#e9c66c"><circle cx="136" cy="31" r="2"/><circle cx="152" cy="39" r="2"/><circle cx="134" cy="48" r="2"/><circle cx="155" cy="51" r="2"/></g><path d="M144 5l2 3 4 1-3 2 1 4-4-2-3 2 1-4-3-2 4-1z" fill="#edce73"/>
+     <g transform="translate(209 45)"><path d="M1 14l5-7h28l9 7v7H1z" fill="#bf4840" stroke="#693d3b" stroke-width="2"/><path d="M12 7l4-5h12l6 5z" fill="#d4e5e3" stroke="#693d3b"/><path d="M13 0l8-6 10 6z" fill="#386e51"/><circle cx="10" cy="21" r="4" fill="#303f49"/><circle cx="34" cy="21" r="4" fill="#303f49"/></g>`,
+    // Deer in the wildlife park.
+    `<rect width="320" height="76" fill="#aac6d1"/>${forest}
+     <g transform="translate(132 27)" fill="#a77c59" stroke="#725848" stroke-width="1.5" stroke-linejoin="round"><path d="M0 22q0-9 10-9h23q8 1 7 9l-3 16h-4l-1-12H12L9 38H5l1-13z"/><path d="M33 17l3-12 8-3 5 5-2 6-7 2-1 7z"/></g>
+     <path d="M169 32l-4-9-3-2m4 5l-4 1m13 4l4-9 4-2m-5 6l4 1" fill="none" stroke="#725848" stroke-width="2" stroke-linecap="round"/><circle cx="178" cy="35" r="1" fill="#303a38"/>
+     <path d="M80 61l7-10 7 10m118 0l7-10 7 10" fill="#71916e"/>`,
+    // Raclette and cards for the last evening.
+    `<rect width="320" height="76" fill="#b79069"/>${indoor}
+     <path d="M56 59h208v8H56z" fill="#5f463a"/><path d="M92 57v-9h75v9z" fill="#3c4447"/><path d="M103 48q8-11 19 0m7 0q8-11 19 0" fill="#e9c77f"/><path d="M98 59v5m63-5v5" stroke="#3c4447" stroke-width="3"/>
+     <path d="M200 37l17 3-4 20-17-3z" fill="#e6d9bb" stroke="#65483f" stroke-width="1.5"/><path d="M219 39l17-2 2 20-17 2z" fill="#c95448" stroke="#65483f" stroke-width="1.5"/><ellipse cx="227" cy="48" rx="4" ry="3" fill="#f0d892" transform="rotate(-20 227 48)"/>
+     <path d="M175 47q-5-6 0-11m9 11q-5-6 0-11" fill="none" stroke="#f1e2c6" stroke-width="2" stroke-linecap="round"/>`,
+    // Two estate cars on the journey home.
+    `<rect width="320" height="76" fill="#a9c5d0"/>${forest}
+     <path d="M0 65h320v11H0z" fill="#8c9a98"/><path d="M0 70h320" stroke="#e5e7db" stroke-width="1.5" stroke-dasharray="14 12"/>
+     <g transform="translate(71 43)"><path d="M0 14l6-8h32l10 8v7H0z" fill="#aebbc1" stroke="#51616a" stroke-width="2"/><path d="M13 6l4-5h14l6 5z" fill="#c8e1e4" stroke="#51616a"/><path d="M16-1h17" stroke="#3b4953" stroke-width="3"/><circle cx="10" cy="21" r="4" fill="#303f49"/><circle cx="39" cy="21" r="4" fill="#303f49"/></g>
+     <g transform="translate(182 43)"><path d="M0 14l6-8h32l10 8v7H0z" fill="#445767" stroke="#303e4b" stroke-width="2"/><path d="M13 6l4-5h14l6 5z" fill="#c8e1e4" stroke="#303e4b"/><circle cx="10" cy="21" r="4" fill="#303f49"/><circle cx="39" cy="21" r="4" fill="#303f49"/></g>`
+  ];
+  const colours = idx === 3 || idx === 6 ? ["#b79069", "#7e5d4c"]
+    : idx === 2 ? ["#aab9c5", "#d9e2df"] : ["#a9c5d0", "#dde9e4"];
+  return introScene(scenes[idx], colours);
 }
 
 function showIntro() {
@@ -169,7 +224,8 @@ function showIntro() {
   setScreen("intro");
   const illustration = REGION.id === "iceland" && L.idx === 0 ? cruiseScene("arrival")
     : d.theme === "dek" && d.scene === "ocean" ? cruiseScene("sea")
-      : REGION.id === "iceland" && L.idx >= 2 && L.idx <= 7 ? icelandScene(L.idx) : "";
+      : REGION.id === "iceland" && L.idx >= 2 && L.idx <= 7 ? icelandScene(L.idx)
+        : REGION.id === "ardennes" && L.idx >= 0 && L.idx <= 7 ? ardennesScene(L.idx) : "";
   const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2>${illustration}<p>${d.sub}</p>`;
   card(head + `<ul class="missions">
       <li>${d.keyHud} ${T(`Find <b>3 ${d.keyName}</b>. Without them you can't get to the exit.`, `Vind <b>3 ${d.keyName}</b>. Zonder kom je niet bij de uitgang.`)}</li>
