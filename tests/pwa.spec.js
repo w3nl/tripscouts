@@ -405,6 +405,35 @@ test.describe('gemengde versies', () => {
     }
   });
 
+  test('een oudere world.js (v104) naast de nieuwe Bretonse levels laat het spel niet vastlopen, ook niet bij het getij', async ({ page }) => {
+    // Brittany: scene "duinen" or "highlands" with the Breton scene as backdrop, granite as tiles on "kust", and the tide
+    // only drawn by a newer world.js (its own copy of the cycle). Counted things must be drawn by the older one too.
+    const old = require('fs').readFileSync(path.join(__dirname, 'fixtures', 'world-v104.js'), 'utf8');
+    await page.route('**/js/world.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: old }));
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await seed(page, { region: 'brittany', unlocked: 8 });
+    const counted = await page.evaluate(() => LEVELS.flatMap(l => l.code && l.code.count ? l.code.count.map(c => c[0]) : []));
+    expect(counted.length).toBeGreaterThan(0);
+    expect(counted.filter(k => !old.includes(`kind === "${k}"`))).toEqual([]);
+    for (const day of [0, 1, 4, 5]) { // the village (granite), the tide, the pink rocks and the storm
+      await startDay(page, day);
+      if (day === 1) {
+        // the old renderer cannot show the tide, so the bay must stay harmless: standing in it at high water keeps you there
+        const stay = await page.evaluate(() => {
+          window.hurt = () => {}; L.enemies.length = 0;
+          const td = L.d.tide; L.time = 1000; P.x = (td.x0 + 3) * TS; P.y = 12 * TS - P.h; P.vx = P.vy = 0; P.onGround = true;
+          const x = P.x; step(); return P.x >= x - 8;
+        });
+        expect(stay).toBe(true);
+      }
+      const f = await page.evaluate(() => frame);
+      await page.waitForTimeout(400);
+      expect(errors).toEqual([]);
+      expect(await page.evaluate(() => frame)).toBeGreaterThan(f);
+      await page.evaluate(() => toTitle());
+    }
+  });
+
   test('een oudere pagina zonder region-iceland.js naast een nieuwere regions.js laat het spel niet vastlopen', async ({ page }) => {
     // After an update a cached older index.html can load a newer regions.js, without the script of a new region:
     // the trips that are there must still work (here region-iceland.js is not served, as if the old page never asked for it).

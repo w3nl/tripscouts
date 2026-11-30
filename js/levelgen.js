@@ -65,7 +65,7 @@ function genLevel(o) {
   const gated = !!(o.quest || o.task), gateX = gated ? Math.round(w * .6) : -99, codeX = o.code ? w - 14 : -99;
   const ground = [], plats = [], blocks = [], spikes = [], ents = [], slots = [], bad = new Set(), used = new Set();
   const coin = (x, y) => { if (o.coins !== false) ents.push(["coin", x, y]); };
-  let cur = 0, x = 12, towerDone = !o.quest, gy = 12, ferries = o.movers ? (o.islands || 1) : 0, fi = 0, floeFields = 0, lofts = 0, riverDone = !o.river, river = null, rideDone = !o.ride, ride = null;
+  let cur = 0, x = 12, towerDone = !o.quest, gy = 12, ferries = o.movers ? (o.islands || 1) : 0, fi = 0, floeFields = 0, lofts = 0, riverDone = !o.river, river = null, rideDone = !o.ride, ride = null, tideDone = !o.tide, tide = null;
   const rocks = [], riverDeco = [];
   const ladderCols = [], ladderSigns = [];
   const [hLow, hHigh] = o.hills || [12, 12];
@@ -75,6 +75,7 @@ function genLevel(o) {
     let type;
     if (!riverDone) type = "river";
     else if (!rideDone) type = "ride";
+    else if (!tideDone && x > w * .08) type = "tide";
     else if (!towerDone && x > w * .3) type = "tower";
     // islands (Venice): several boat crossings spread over the level, so you hop from island to island
     else if (fi < ferries && x > w * (o.islands ? .1 + .8 * fi / ferries : .12)) type = "ferry";
@@ -84,16 +85,32 @@ function genLevel(o) {
     // ladders: a loft too high to jump onto, with a ladder up (twice per level: before and after the gate)
     else if (o.ladders && lofts < 2 && x > w * (lofts ? .66 : .2)) type = "loft";
     else { const r = R(); type = r < .22 && o.pits ? "pit" : r < .3 && o.movers ? "ferry" : r < .45 ? "plat2" : r < .6 ? "steps" : r < .72 ? "tower" : "run"; }
-    const width = { pit: 8, plat2: 10, steps: 9, tower: 10, run: 11, ferry: (o.ferryGap || 7) + 4, floes: 17, loft: 10, river: o.river ? o.river.len + 6 : 0, ride: o.ride ? o.ride.len + 12 : 0 }[type];
+    const width = { pit: 8, plat2: 10, steps: 9, tower: 10, run: 11, ferry: (o.ferryGap || 7) + 4, floes: 17, loft: 10, river: o.river ? o.river.len + 6 : 0, ride: o.ride ? o.ride.len + 12 : 0, tide: o.tide ? o.tide.len + 6 : 0 }[type];
     if (x + width > limit || (gated && x <= gateX - 9 && x + width > gateX - 9)) { x += 3; continue; }
     // Hills: before a piece the ground may go up (at most 2 rows, so you can always jump it) or down.
-    if (o.hills && type !== "ferry" && type !== "floes" && type !== "river" && type !== "ride") {
+    if (o.hills && type !== "ferry" && type !== "floes" && type !== "river" && type !== "ride" && type !== "tide") {
       let ny = gy + [-2, -1, 0, 1, 2][Math.floor(R() * 5)];
       ny = Math.max(hHigh, Math.min(hLow, ny));
       if (ny !== gy) { ground.push([cur, x, gy]); cur = x + 1; gy = ny; bad.add(x); bad.add(x + 1); }
     }
     const d = gy - 12; // everything in a piece is placed relative to the ground here
-    if (type === "river") {
+    if (type === "tide") {
+      // The tide (Brittany, Mont-Saint-Michel): a wide, flat bay of sand at row 12. game.js lets the sea come in over it
+      // and go out again (tideSurface()); wooden boardwalks (planks) every 15 tiles stay above the water, to wait on. Without
+      // the tide (an older cached game.js) it is just a beach, so the level always plays.
+      if (gy !== 12) { ground.push([cur, x, gy]); cur = x + 1; bad.add(x); bad.add(x + 1); gy = 12; }
+      const len = o.tide.len, x0 = x + 3, x1 = x0 + len - 1;
+      for (let c = x0 - 1; c <= x1 + 1; c++) bad.add(c);
+      for (let c = x0 + 8; c < x1 - 5; c += 15) {
+        plats.push([c, 9, 3]);
+        [0, 1, 2].forEach(dd => coin(c + dd, 8));
+      }
+      for (let c = x0 + 4; c < x1 - 2; c += 7) coin(c, 11);
+      slots.push([x0 + Math.floor(len / 2), 8, "river"]);
+      tide = { x0, x1, len };
+      tideDone = true;
+      x = x1 + 3; continue;
+    } else if (type === "river") {
       // The river: first a bank that steps up to row 10, so the river can drop down two small waterfalls (10 → 11 → 12).
       if (gy > 10) { ground.push([cur, x, gy]); cur = x + 1; bad.add(x); bad.add(x + 1); gy = 10; }
       const len = o.river.len, x0 = x + 3, x1 = x0 + len - 1, third = Math.floor(len / 3);
@@ -316,6 +333,13 @@ function genLevel(o) {
       const start = free(ride.x0 - 2, 3, ride.x0 - 1); ents.push(["check", start, yAt(start)]);
     }
     const f = free(ride.x1 + 5, ride.x1 + 3); ents.push(["check", f, yAt(f)]);
+  } else if (tide) {
+    // the bay of the tide: a sign at the start that says how it works, a flag before the sand and one after it
+    const c = free(tide.x0 - 4, 3, tide.x0 - 1);
+    ents.push(["sign", c, yAt(c), [T("The bay at low tide: walk across! But the sea comes back fast, and goes out again. Watch the bar at the top of the screen.", "De baai bij eb: loop erover! Maar de zee komt snel terug, en gaat weer weg. Let op de balk bovenaan het scherm."),
+      T("When the water comes, wait on one of the wooden boardwalks. Deeper than your head? Swept away: back to the flag!", "Komt het water, wacht dan op een van de houten vlonders. Dieper dan je hoofd? Meegesleurd: terug naar de vlag!")]]);
+    const start = free(tide.x0 - 2, 3, tide.x0 - 1); ents.push(["check", start, yAt(start)]);
+    const f = free(tide.x1 + 4, tide.x1 + 2); ents.push(["check", f, yAt(f)]);
   } else { const c = free(w * .3); ents.push(["check", c, yAt(c)]); }
   if (!gated) { const c = free(w * .62); ents.push(["check", c, yAt(c)]); } // a gate already has a flag right behind it
   (o.npcs || []).forEach((lines, i) => { const c = free(w * [.2, .46, .8][i]); ents.push(["npc", c, yAt(c), { lines }]); });
@@ -404,7 +428,7 @@ function genLevel(o) {
   if (o.lantern) { const l = ents.find(e => e[0] === "lantern"); deco.push(o.lanternDeco === "church" ? ["church", l[1] - 3] : ["bench", l[1] + 1]); }
   (o.decoExtra || []).filter(([k]) => !counted.includes(k)).forEach(([k, f]) => { const c = Math.round(w * f); deco.push([k, fitNear(k, c, 8) ?? c]); });
   riverDeco.forEach(c => deco.push(["canoe", fitNear("canoe", c, 4) ?? c]));
-  return Object.assign({}, o, { ground, plats, blocks, spikes, gate, code, ents, deco, keysNeeded, ladderCols, river, rocks, ride });
+  return Object.assign({}, o, { ground, plats, blocks, spikes, gate, code, ents, deco, keysNeeded, ladderCols, river, rocks, ride, ...(tide ? { tide } : {}) });
 }
 /** The keys on the lock for each kind of lock: digits, notes, colours, arrows or letters. */
 const NOTES = [["1", "do", 523, "#e8423a"], ["2", "re", 587, "#f2a03a"], ["3", "mi", 659, "#f5d23a"], ["4", "sol", 784, "#4cb860"], ["5", "la", 880, "#4a8ae8"]];
@@ -425,7 +449,7 @@ function lockKeys(c) {
 const DECO_FOOT = {
   bagpipes: [0, 1], balcony: [-1, 2], bath: [-1, 2], bed: [-1, 2], bench: [0, 1], bike: [-1, 1], boatdeco: [0, 2], buranohouse: [-1, 2],
   cake: [-1, 2], canoe: [0, 2], capanna: [0, 1], caravan: [0, 4], casone: [0, 1], castle: [-1, 2], chalet: [-1, 3], cheese: [-1, 1], church: [-1, 5],
-  clogs: [-1, 1], column: [-1, 1], cow: [0, 1], dalahorse: [0, 1], deuche: [0, 3], fiat500: [0, 2], pisatower: [-1, 2], pisapose: [0, 1], pizzaoven: [-1, 2], haybale: [0, 1], contradaflag: [0, 1], farmhouse: [-1, 4], well: [0, 1], umbrellas: [-2, 3], dune: [-1, 2], fika: [0, 1], fire: [-1, 1], flamenco: [-1, 2], gablehouse: [-1, 1], gaudihouse: [-1, 2],
+  clogs: [-1, 1], column: [-1, 1], cow: [0, 1], dalahorse: [0, 1], deuche: [0, 3], fiat500: [0, 2], pisatower: [-1, 2], pisapose: [0, 1], pizzaoven: [-1, 2], haybale: [0, 1], contradaflag: [0, 1], farmhouse: [-1, 4], well: [0, 1], umbrellas: [-2, 3], menhirs: [0, 2], dolmen: [-1, 2], pinkrock: [0, 2], breizhhouse: [-1, 3], lobsterpots: [0, 1], creperie: [-1, 2], ciderpress: [0, 2], appletree: [-1, 1], dune: [-1, 2], fika: [0, 1], fire: [-1, 1], flamenco: [-1, 2], gablehouse: [-1, 1], gaudihouse: [-1, 2],
   gelatocart: [0, 1], glassshop: [-1, 2], gondola: [-1, 3], heather: [-1, 1], highlandhouse: [-1, 2], igloo: [-1, 2], kicksled: [-1, 1],
   kitchen: [-1, 4], larch: [-1, 1], lavender: [0, 1], lizard: [-1, 1], legoset: [-1, 3], lighthouse: [-1, 1], mas: [-1, 3], maypole: [0, 1], moosedeco: [0, 1],
   muskox: [0, 1], amphora: [0, 0], bluedome: [-1, 2], cats: [0, 1], donkey: [0, 1], greekcolumn: [0, 0], greekmill: [-1, 1],

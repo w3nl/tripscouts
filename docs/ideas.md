@@ -16,6 +16,7 @@ Catalonia is built now: see `js/region-catalonia.js` and AGENTS.md.
 Iceland is built now (a summer cruise via the Faroe Islands): see `js/region-iceland.js` and AGENTS.md.
 Greece is built now (Melitaki, Athens, Olympia, Delphi, Meteora, Santorini, the Ionian islands and Crete): see `js/region-greece.js` and AGENTS.md.
 Tuscany is built now (Le Lucciole, Pisa, Florence, Lucca, Siena, the Val d'Orcia, Saturnia and the Maremma coast): see `js/region-tuscany.js` and AGENTS.md.
+Brittany is built now (an autumn half-term: Plouminou, the tide at Mont-Saint-Michel, Locronan, Carnac, the pink granite coast, the Pointe du Raz, Saint-Malo and a fest-noz): see `js/region-brittany.js` and AGENTS.md. With it came the compact map on small screens.
 
 ## Transport for each trip
 
@@ -34,10 +35,16 @@ Some already exist; the others are ideas rather than plans or promises.
 - **Iceland:** the cruise ship (day 2 is on its deck) and ice floes to jump across in the glacier lagoon. Built on days 2 and 7. Still an idea: a ride on an Icelandic horse that tölts, or a super jeep through a glacier river.
 - **Greece:** the monks' basket up the rocks of Meteora. Built on day 5. Still an idea: a donkey ride up the steps of Santorini, or a little boat into the blue caves.
 - **Tuscany:** a hired bike on the walls of Lucca and a Vespa through the Val d'Orcia. Built on days 4 and 6. Still an idea: a Fiat 500 up the hairpins to a hill town, or a hot-air balloon over the hills.
+- **Brittany:** the tide at Mont-Saint-Michel (on foot, racing the sea). Built on day 2. Still an idea: a sand yacht on the beach, or a ferry to the islands.
 
 ## The other dots
 
 Short notes to start from; add ideas here when they come up.
 
+- **Slovenia** (the owner's idea, for later): Lake Bled with the island church and its wishing bell, rowing on the lake in a *pletna* boat, Bled cream cake; Mount Triglav (on the 50-cent coin; climbing it makes you a "real Slovene"); Ljubljana with its dragon bridge and the triple bridge; Lake Bohinj and the Savica waterfall; the emerald-green Soča river for rafting; the Postojna cave with its little train and the "baby dragons" (olms). A ride: rafting on the Soča.
+- **Czechia** (the owner's idea, for later): Český Krumlov with the castle tower, the bears in the castle moat and the river bend for canoes; Prague with the Charles Bridge, the astronomical clock (its apostles at the hour), the castle and trams; Brno; glassblowing (a furnace, a blowpipe, a glass bauble to make); dumplings and *trdelník*. A lock: the astronomical clock.
+- **Black Forest** (the owner's idea, for later): cuckoo clocks (a lock that chimes the hour, a giant cuckoo clock), Lake Titisee with pedal boats, Todtnau and its waterfall and summer toboggan run, the little lake Nonnenmattweiher with its floating island, Black Forest gateau, the red pom-pom hats (*Bollenhut*), timber-framed farmhouses with huge roofs. A ride: the summer toboggan run.
+- **Switzerland** (the owner's idea, for later): mountains and lakes, cows with big bells, alphorns (a melody lock), cheese and chocolate; Lake Maggiore and Lugano with palm trees on the Italian-speaking side; the Gotthard (the old road with its hairpins, or the long tunnel); Zermatt and the Matterhorn, a cogwheel railway, electric taxis because cars are not allowed. A ride: the cogwheel railway or a paddle steamer.
+- **Denmark** (the owner's idea, for later): Lego and Billund (a Lego theme day, careful: the bricks are the Ardennes' birthday joke too), Copenhagen with the Little Mermaid, Nyhavn's coloured houses and bikes everywhere; the white chalk cliffs of Møns Klint; islands, dunes, long bridges over the sea; *hygge* with candles; Skagen, where two seas meet and you can stand with a foot in each. A ride: cycling over a long bridge.
+
 - **Iceland in winter** (a second trip, maybe): the northern lights, ice caves and hot springs to swim in while it snows.
-- **Brittany:** lighthouses on rocks, the tide (a path across the mudflats that floods when the tide comes in: a timer, but with water), Mont-Saint-Michel, crêpes and galettes, the standing stones of Carnac, the pink granite coast, a fishing harbour with boats, Breton stripes. Summer. On a phone the map is already full around northern France: the label would cover the Ardennes and the Ardèche (measured at 412×839, 740×360 and 960×540; only 1280×800 has room). So before building it, make the map compact on small screens: only the round pins with their icons, and the name in the text panel beside the map when a pin has focus (as it already is). Since Tuscany (left of its pin, `labelDy: .9`), its label also touches Catalonia's at 412×839, 740×360 and 960×540; there is no spot without overlap there (measured; only 1280×800 is clear).

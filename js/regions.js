@@ -143,10 +143,25 @@ const REGIONS = [
     finale: [T("Arrivederci, Toscana! 🍕🚗", "Arrivederci, Toscana! 🍕🚗"),
       T("A truffle dog in the vineyards, a tower we held up, a gelato for a painter in Florence, a flower fair on the walls of Lucca, a practice race for the Palio in Siena, a Vespa through the green hills and the poppies, warm pools in Saturnia and a last pizza by the sea. Grazie mille!",
         "Een truffelhond tussen de wijnranken, een toren die we tegenhielden, een gelato voor een schilder in Florence, een bloemenmarkt op de muren van Lucca, een oefenrace voor de Palio in Siena, een Vespa door de groene heuvels en de klaprozen, warme badjes in Saturnia en een laatste pizza aan zee. Grazie mille!")] }
+,
+  { id: "brittany", name: T("Brittany", "Bretagne"), icon: "⚓", lon: -3.2, lat: 48.1, labelLeft: true, scene: "plouminou", summer: true, autumn: true,
+    place: "Plouminou", blurb: T("An autumn half-term in a fishing village: the tide at Mont-Saint-Michel, crêpes, the stones of Carnac, the pink granite coast, a lighthouse in a storm, Saint-Malo and a fest-noz.",
+      "Een herfstvakantie in een vissersdorp: het getij bij Mont-Saint-Michel, crêpes, de stenen van Carnac, de roze granietkust, een vuurtoren in de storm, Saint-Malo en een fest-noz."),
+    levels: typeof BRITTANY_LEVELS !== "undefined" ? BRITTANY_LEVELS : [],
+    week: regionWeek([["⚓", "Plouminou", "Plouminou"], ["🌊", "The tide", "Het getij"], ["🥞", "Crêpes", "Crêpes"], ["🗿", "Carnac", "Carnac"],
+      ["🪨", "Pink rocks", "Roze rotsen"], ["💨", "Storm", "Storm"], ["🏰", "Saint-Malo", "Saint-Malo"], ["🎶", "Fest-noz", "Fest-noz"]]),
+    verdict: T("⭐⭐⭐⭐⭐ Wet feet, salty hair, crêpes for breakfast, lunch and dinner. Kenavo!", "⭐⭐⭐⭐⭐ Natte voeten, zout haar, crêpes bij het ontbijt, de lunch en het avondeten. Kenavo!"),
+    finale: [T("Kenavo, Breizh! ⚓🚗", "Kenavo, Breizh! ⚓🚗"),
+      T("A seal pup back in the sea, a race against the tide to Mont-Saint-Michel, butter for the crêpe maker, thousands of stones nobody can explain, pink rocks, a lighthouse in a storm, the ramparts of Saint-Malo and a long chain of dancers at the fest-noz.",
+        "Een zeehondje terug in zee, een race tegen het getij naar Mont-Saint-Michel, boter voor de crêpebakker, duizenden stenen die niemand kan verklaren, roze rotsen, een vuurtoren in de storm, de stadsmuren van Saint-Malo en een lange ketting dansers op de fest-noz.")] }
 ].filter(r => r.levels.length); // a region whose script an older cached page did not load is left out, instead of stopping the game
 /** Places on the map that are not playable yet. */
-const SOON = [
-  { name: T("Brittany", "Bretagne"), lon: -3.2, lat: 48.1 }
+const SOON = [ // ideas for later (docs/ideas.md); built one by one, only when the owner asks
+  { name: T("Slovenia", "Slovenië"), lon: 14.1, lat: 46.4 },
+  { name: T("Czechia", "Tsjechië"), lon: 14.6, lat: 49.8 },
+  { name: T("Black Forest", "Zwarte Woud"), lon: 8.1, lat: 48.0 },
+  { name: T("Switzerland", "Zwitserland"), lon: 8.2, lat: 46.7 },
+  { name: T("Denmark", "Denemarken"), lon: 9.6, lat: 55.9 }
 ];
 let REGION = REGIONS[0];
 /** Progress of a region: the Ardennes keep the top-level unlocked/best (old saves keep working), the others save.regions[id]. */

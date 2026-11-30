@@ -88,6 +88,16 @@ const RIDE_FEEL = {
 /** What you actually ride: a bike ride with look "vespa" is a Vespa (older cached files just see a bike). */
 function rideLook(kind) { const r = L.d.ride; return kind && r && r.look && RIDE_FEEL[r.look] ? r.look : kind; }
 const HUSKY_LEAD = 100;
+/** The tide (Brittany, `tide` on a level): a cycle of TIDE.period steps. Low water first (time to cross), then the sea
+    rises over the bay, stays high, and goes out again. tideFrac() is 0 at low water and 1 at high water; the surface
+    stands up to TIDE.depth above the sand (row 12). world.js keeps its own copy (tideWater()) on purpose: see AGENTS.md. */
+const TIDE = { period: 1560, low: 660, rise: 240, high: 360, fall: 300, depth: 50 };
+function tideFrac(time) {
+  const p = ((time % TIDE.period) + TIDE.period) % TIDE.period, a = TIDE.low, b = a + TIDE.rise, c = b + TIDE.high, d = c + TIDE.fall;
+  return p < a ? 0 : p < b ? (p - a) / TIDE.rise : p < c ? 1 : p < d ? 1 - (p - c) / TIDE.fall : 0;
+}
+/** The y of the water in the bay now, or null when the sand is dry. */
+function tideSurface() { const f = tideFrac(L.time || 0); return f > 0 ? 12 * TS + 6 - (TIDE.depth + 6) * f : null; }
 function rideAt(col) { const r = L.d.ride; return r && col >= r.x0 && col <= r.x1 ? r.kind : null; }
 /** The rider's bounds on either bike, including the lean and the height of a jump. */
 function bikeRiderBounds(ch, rail) {
@@ -596,6 +606,17 @@ function step() {
       P.vy = -16; P.boost = 40; P.onGround = false; P.coyote = 0; P.slide = 0; P.mover = null;
       pop(gs.x + 16, gs.y - 50, T("Whoosh!", "Woesj!"), "#e8fbff");
       for (let i = 0; i < 14; i++) particles.push({ x: gs.x + 16 + (Math.random() - .5) * 24, y: gs.y - 4, vx: (Math.random() - .5) * 3, vy: -2 - Math.random() * 3, life: 30, c: "#e8fbff", s: 3 });
+    }
+  }
+
+  // the tide (Brittany): in the water you wade slowly; when it is over your head, you are swept off: back to the flag.
+  // Only when the renderer can show the water and the tide bar: next to an older cached world.js (no drawTide) the bay
+  // stays harmless sand, never an invisible hazard.
+  if (L.d.tide && typeof drawTide === "function") {
+    const t = L.d.tide, c = (P.x + P.w / 2) / TS, s = tideSurface();
+    if (s !== null && c >= t.x0 && c <= t.x1 + 1) {
+      if (P.y + 6 > s) { P.inv = 0; hurt(T("Swept away by the tide!", "Meegesleurd door het getij!")); respawn(); }
+      else if (P.y + P.h - s > 12) P.vx *= .9;
     }
   }
 

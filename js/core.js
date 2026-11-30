@@ -114,6 +114,8 @@ const ANIMAL_SFX = {
   "🦔": l => [0, .07, .14].forEach(t => hiss(.04, .04 * l, 2200, t, 3)),
   "🐴": l => [0, .12, .24].forEach((t, i) => call(900 - i * 120, 700 - i * 100, .14, "sawtooth", .03 * l, t, 20, 30, 2200)),
   "🐈": l => call(700, 520, .45, "sawtooth", .025 * l, 0, 8, 12, 2400),
+  // a seal pup: a little honking bark, twice
+  "🦭": l => [0, .32].forEach(t => call(520, 380, .22, "sawtooth", .035 * l, t, 7, 14, 1400)),
   "🫏": l => [0, .45].forEach((t, i) => call(i ? 300 : 820, i ? 260 : 700, .4, "sawtooth", .04 * l, t, 6, 10, 1600)),
   "🐢": l => call(200, 150, .12, "sine", .03 * l)
 };
