@@ -219,13 +219,46 @@ function ardennesScene(idx) {
   return introScene(scenes[idx], colours);
 }
 
+function laplandScene(idx) {
+  const snow = `<rect width="320" height="76" fill="#9ebed2"/><path d="M0 49q35-9 68-2 42-11 84 1 36-9 80 0 42-8 88 1v27H0z" fill="#dcecf0"/><path d="M0 61q45-7 91 0t92-1q63-6 137 2v14H0z" fill="#f3f8f5"/>`;
+  const workshop = `<rect width="320" height="76" fill="#f0ddca"/><path d="M0 0h19v49H0zm43 0h19v49H43zm43 0h19v49H86zm43 0h19v49h-19zm43 0h19v49h-19zm43 0h19v49h-19zm43 0h19v49h-19zm43 0h19v49h-19z" fill="#cc675b" opacity=".8"/><path d="M0 49h320v27H0z" fill="#9b745d"/>`;
+  const cabin = `<path d="M54 57V34l25-16 25 16v23z" fill="#bd5c50" stroke="#674b4b" stroke-width="1.5"/><path d="M50 34l29-19 29 19-4 3-25-16-25 16z" fill="#f2f6f1" stroke="#788c91"/><path d="M62 39h10v10H62zm23 0h10v10H85z" fill="#f5d894"/><path d="M75 57V43h8v14" fill="#785347"/>`;
+  const scenes = [
+    // A little plane has landed on the ice.
+    `${snow}<path d="M37 67h246" stroke="#9fc6d7" stroke-width="2"/><g transform="translate(97 25)" stroke="#455f72" stroke-width="1.5" stroke-linejoin="round"><path d="M8 22l13-8h43l17 8-7 7H20z" fill="#f1f3eb"/><path d="M30 14l-7-10h8l14 10m8 15l-6 8h7l11-8" fill="#d55c4f"/><path d="M20 14l-7-8H6l4 15" fill="#d55c4f"/><path d="M48 17h15l8 5H48z" fill="#9ecbd9"/><circle cx="23" cy="31" r="3" fill="#3c4e5e"/><circle cx="67" cy="31" r="3" fill="#3c4e5e"/></g>`,
+    // Reindeer stables and a calf in the snow.
+    `${snow}${cabin}<path d="M40 57h96m-88-9v12m80-12v12" fill="none" stroke="#896a57" stroke-width="2"/>
+     <g transform="translate(174 28)" fill="#a88364" stroke="#6b554b" stroke-width="1.5"><path d="M0 23q0-9 10-9h24q8 1 7 9l-3 15h-4l-1-12H12L9 38H5l1-12z"/><path d="M33 18l3-12 8-3 5 5-2 6-7 2-1 7z"/></g><path d="M211 34l-4-8-4-2m4 5l-4 1m13 4l4-9 4-2m-5 6l4 1" fill="none" stroke="#6b554b" stroke-width="2"/><circle cx="219" cy="37" r="1" fill="#303a38"/>`,
+    // Teddy bears and presents on the toy workshop conveyor.
+    `${workshop}<path d="M39 59h242v8H39z" fill="#4a5961"/><path d="M47 64h226" stroke="#b3c5c6" stroke-width="2" stroke-dasharray="8 8"/>
+     <g transform="translate(94 24)" fill="#ac7858" stroke="#714b3e" stroke-width="1.5"><circle cx="-6" cy="4" r="4"/><circle cx="6" cy="4" r="4"/><circle cy="8" r="8"/><ellipse cy="23" rx="10" ry="12"/><circle cx="-10" cy="23" r="4"/><circle cx="10" cy="23" r="4"/></g><path d="M151 58V38h24v20m-12-20v20m-12-12h24" fill="#76a99b" stroke="#477c72" stroke-width="2"/><path d="M207 58V42h22v16m-11-16v16m-11-10h22" fill="#e1ae65" stroke="#a67849" stroke-width="2"/>`,
+    // An igloo built from blocks of snow.
+    `${snow}<path d="M101 61q0-33 32-37 34 4 34 37z" fill="#f5fbf8" stroke="#9abac9" stroke-width="2"/><path d="M102 49h64m-59-11h54m-43-10h30m-20 1v9m20-9v9m-29 0v11m20-11v11m19-11v11m-49 0v12m20-12v12m20-12v12" fill="none" stroke="#b2cdd5" stroke-width="1"/><path d="M145 61V51q0-9 9-9t9 9v10" fill="#789ba9" stroke="#abc6d0"/>
+     <path d="M209 60V49h13v11m2 0V47h13v13" fill="#c6e7ed" stroke="#92bbc7" stroke-width="1.5"/>`,
+    // Letters and parcels in Santa's post office.
+    `${workshop}<path d="M46 59h227v8H46z" fill="#795743"/><path d="M79 55V36h28v19z" fill="#f8efd9" stroke="#8f7565" stroke-width="1.5"/><path d="M79 37l14 10 14-10" fill="none" stroke="#bc9b83"/><path d="M130 57V33h38v24m-19-24v24m-19-13h38" fill="#c6604d" stroke="#804c42" stroke-width="2"/>
+     <path d="M200 58V41h30v17z" fill="#e2bb84" stroke="#93745a" stroke-width="1.5"/><path d="M207 46h16m-16 4h11" stroke="#a7886c" stroke-width="1.5"/>`,
+    // Lanterns under the northern lights.
+    `<rect width="320" height="76" fill="#253b58"/><g class="scene-motion" fill="none" stroke-linecap="round"><path d="M13 18q60-19 110 0t106-3q40-15 80 2" stroke="#6bc8a7" stroke-width="7" opacity=".7"/><path d="M9 25q60-17 114 1t104-4q45-12 84 3" stroke="#91ded0" stroke-width="3" opacity=".7"/></g><path d="M0 50q67-7 130 0t100-2q52-5 90 2v26H0z" fill="#dbeaf0"/>
+     <path d="M70 61V41m90 20V37m90 24V42" stroke="#69574d" stroke-width="2"/><path d="M64 41h12v10H64zm90-4h12v10h-12zm90 5h12v10h-12z" fill="#f3c96e" stroke="#765c48" stroke-width="1.5"/><path d="M65 39h10m80-4h10m80 5h10" stroke="#765c48" stroke-width="2"/>`,
+    // Christmas Eve: a present-laden sleigh outside Santa's village.
+    `${snow}${cabin}<g transform="translate(169 34)"><path d="M0 19h58l-7 10H12z" fill="#c25448" stroke="#7d4542" stroke-width="2"/><path d="M5 31h52q6 0 8-5M12 30l-3-7m39 7l4-7" fill="none" stroke="#876b54" stroke-width="2"/><path d="M12 18V4h15v14m-7-14v14m-8-7h15" fill="#7fae9a" stroke="#578273" stroke-width="1.5"/><path d="M31 18V8h16v10m-8-10v10m-8-5h16" fill="#e7bc6c" stroke="#a8784f" stroke-width="1.5"/></g>`,
+    // Leaving with the aeroplane above the village.
+    `${snow}${cabin}<g transform="translate(172 12)" stroke="#455f72" stroke-width="1.5" stroke-linejoin="round"><path d="M8 19l13-7h43l17 7-7 7H20z" fill="#f1f3eb"/><path d="M30 12L23 2h8l14 10m8 14l-6 8h7l11-8" fill="#d55c4f"/><path d="M20 12l-7-8H6l4 14" fill="#d55c4f"/><path d="M48 15h15l8 5H48z" fill="#9ecbd9"/></g><path d="M132 45h28m-37 5h22" stroke="#f8f9f4" stroke-width="2" stroke-linecap="round"/>`
+  ];
+  const colours = idx === 2 || idx === 4 ? ["#f0ddca", "#9b745d"]
+    : idx === 5 ? ["#253b58", "#dbeaf0"] : ["#9ebed2", "#dcecf0"];
+  return introScene(scenes[idx], colours);
+}
+
 function showIntro() {
   const d = L.d;
   setScreen("intro");
   const illustration = REGION.id === "iceland" && L.idx === 0 ? cruiseScene("arrival")
     : d.theme === "dek" && d.scene === "ocean" ? cruiseScene("sea")
       : REGION.id === "iceland" && L.idx >= 2 && L.idx <= 7 ? icelandScene(L.idx)
-        : REGION.id === "ardennes" && L.idx >= 0 && L.idx <= 7 ? ardennesScene(L.idx) : "";
+        : REGION.id === "ardennes" && L.idx >= 0 && L.idx <= 7 ? ardennesScene(L.idx)
+          : REGION.id === "pole" && L.idx >= 0 && L.idx <= 7 ? laplandScene(L.idx) : "";
   const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2>${illustration}<p>${d.sub}</p>`;
   card(head + `<ul class="missions">
       <li>${d.keyHud} ${T(`Find <b>3 ${d.keyName}</b>. Without them you can't get to the exit.`, `Vind <b>3 ${d.keyName}</b>. Zonder kom je niet bij de uitgang.`)}</li>
