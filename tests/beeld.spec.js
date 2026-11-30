@@ -187,7 +187,7 @@ test('arrival and departure cards fit on a small landscape screen in both langua
   }
 });
 
-for (const region of ['iceland', 'ardennes', 'pole', 'tirol']) {
+for (const region of ['iceland', 'ardennes', 'pole', 'tirol', 'norway']) {
   test(`${region}: every day has its own picture and can start immediately`, async ({ page }) => {
     await seed(page, { region, unlocked: 8 });
     const illustrations = [];
