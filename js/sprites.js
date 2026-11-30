@@ -527,13 +527,27 @@ function drawEnemy(e, t) {
 }
 
 /* ---------- Voorwerpen ---------- */
-function drawItem(kind, cx, cy, t) {
+function drawItem(kind, cx, cy, t, look) {
   g.save();
   const gl = g.createRadialGradient(cx, cy, 2, cx, cy, 19);
   gl.addColorStop(0, "rgba(255,240,170,.55)"); gl.addColorStop(1, "rgba(255,240,170,0)");
   g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, 19, 0, 7); g.fill();
   g.lineJoin = "round"; g.lineCap = "round"; g.lineWidth = 1.6; g.strokeStyle = OUT;
-  if (kind === "key") {
+  if (kind === "🧸" && look === "puffin") {
+    g.save(); g.translate(cx, cy);
+    blob("#30343e", () => g.ellipse(0, 2, 10, 12, 0, 0, 7));
+    blob("#f6f4eb", () => g.ellipse(3, 5, 6, 8, 0, 0, 7), false);
+    blob("#30343e", () => g.ellipse(-9, 3, 3, 7, .3, 0, 7));
+    blob("#f0782b", () => g.ellipse(-5, 12, 5, 3, -.15, 0, 7));
+    blob("#f0782b", () => g.ellipse(5, 12, 5, 3, .15, 0, 7));
+    blob("#30343e", () => g.ellipse(0, -10, 9, 8, 0, 0, 7));
+    blob("#f6f4eb", () => g.ellipse(3, -9, 5, 5, 0, 0, 7), false);
+    g.fillStyle = "#1d1d26"; g.beginPath(); g.arc(3, -10, 1.3, 0, 7); g.fill();
+    blob("#f0782b", () => { g.moveTo(7, -14); g.quadraticCurveTo(14, -11, 14, -6); g.lineTo(7, -5); g.closePath(); });
+    g.fillStyle = "#5a6a8a"; g.fillRect(7, -13, 2, 7);
+    g.fillStyle = "#f5d23a"; g.fillRect(10, -12, 1.5, 6);
+    g.restore();
+  } else if (kind === "key") {
     g.save(); g.translate(cx, cy); g.rotate(-.35);
     blob("#ffcf3f", () => { g.arc(-6, 0, 6, 0, 7); g.moveTo(-3.5, 0); g.arc(-6, 0, 2.5, 0, 7, true); });
     blob("#ffcf3f", () => { g.rect(-1, -2, 14, 4); g.rect(8, 1, 2.8, 5); g.rect(11.5, 1, 2.6, 3.5); });

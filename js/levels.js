@@ -23,8 +23,8 @@ const LEVELS = [
       riddle: T("Four digits: bedrooms, people, parking spaces, and seasons in a year. Read the signs and work each one out.",
         "Vier cijfers: slaapkamers, personen, parkeerplaatsen en seizoenen in een jaar. Lees de bordjes en reken of tel ze uit.") },
     ents: [
-      ["sign", 5, 11, T(["Welcome to Pinebrook!", "Wifi: theoretically present. Signal: only by the kitchen window, standing on one leg."],
-        ["Welkom in Pinebrook!", "Wifi: theoretisch aanwezig. Bereik: alleen bij het keukenraam, op één been."])],
+      ["sign", 5, 11, T(["Welcome to Pinebrook!", "In French, bonjour means hello and merci means thank you.", "Wifi: theoretically present. Signal: only by the kitchen window, standing on one leg."],
+        ["Welkom in Pinebrook!", "In het Frans betekent bonjour hallo en merci dank je wel.", "Wifi: theoretisch aanwezig. Bereik: alleen bij het keukenraam, op één been."])],
       ...[8, 9, 10, 11, 12, 13, 14].map(x => ["coin", x, 10]), ["coin", 11, 7], ["coin", 12, 7],
       ["enemy", 18, 11], ["coin", 25, 9], ["coin", 26, 8], ["coin", 27, 9],
       ["sign", 30, 11, T(["The Ardennes have spring, summer, autumn and winter.", "How many seasons make a year? That's the last digit."],

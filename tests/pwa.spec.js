@@ -365,6 +365,23 @@ test('een oudere generator (zonder SEA_RIDES) naast een nieuwere game.js en worl
 test.describe('gemengde versies', () => {
   test.use({ serviceWorkers: 'block' });
 
+  test('een oudere world.js toont de knuffelpapegaaiduikers als verzamelbare knuffels', async ({ page }) => {
+    const old = fs.readFileSync(path.join(__dirname, 'fixtures', 'world-v104.js'), 'utf8');
+    await page.route('**/js/world.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: old }));
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await seed(page, { region: 'iceland', unlocked: 8 });
+    await startDay(page, 7);
+    const result = await page.evaluate(() => {
+      const calls = [], original = drawItem;
+      drawItem = (...args) => { calls.push(args); original(...args); };
+      render();
+      drawItem = original;
+      return { keys: L.items.filter(i => i.type === 'key').length, bears: calls.filter(c => c[0] === '🧸' && c.length === 4).length };
+    });
+    expect(result).toEqual({ keys: 3, bears: 3 });
+    expect(errors).toEqual([]);
+  });
+
   test('een oudere world.js (v104, zonder marmer) naast de nieuwe Griekse levels laat het spel niet vastlopen', async ({ page }) => {
     // The renderer of v104 knows neither the Greek scenes nor marble, and has no background for "kust" without a scene
     // it knows. The Greek levels say theme "kust" and scene "adriatic" (which every version knows); only a newer

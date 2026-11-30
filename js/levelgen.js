@@ -472,8 +472,8 @@ const DAY22 = genLevel({
   questType: "🩹", questHud: "🩹", questName: T("plaster", "pleister"),
   coin: "🍟", coinName: T("chips", "frietjes"), enemy: "zwijn", spikeMsg: T("Ouch, brambles!", "Au, bramen!"),
   pits: true, enemies: true, spikes: true, exitStyle: "arch", exitLabel: T("Trail → cabin", "Spoorpad → huis"),
-  intro: T(["The old railway: part is a walking path, part still has rails for a rail bike.", "Flat as a pancake, they say. We call it a challenge."],
-    ["De oude spoorlijn: deels een wandelpad, deels rails voor een spoorfiets.", "Plat als een pannenkoek, zeggen ze. Wij noemen het een uitdaging."]),
+  intro: T(["The old railway: part is a walking path, part still has rails for a rail bike.", "In French, s'il vous plaît means please and au revoir means goodbye.", "Flat as a pancake, they say. We call it a challenge."],
+    ["De oude spoorlijn: deels een wandelpad, deels rails voor een spoorfiets.", "In het Frans betekent s'il vous plaît alstublieft en au revoir tot ziens.", "Plat als een pannenkoek, zeggen ze. Wij noemen het een uitdaging."]),
   quest: {
     need: T(["Ouch! I fell over and grazed my knee.", "The first aid bag with plasters is hanging somewhere high up in the trees. Don't ask how it got there."],
       ["Au! Ik ben gevallen en heb mijn knie geschaafd.", "Ergens hoog in de bomen hangt de EHBO-tas met pleisters. Vraag niet hoe die daar komt."]),

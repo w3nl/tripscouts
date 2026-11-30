@@ -2,6 +2,100 @@
 const { test, expect } = require('@playwright/test');
 const { KEY, seed, startDay, playDay, skip } = require('./helpers');
 
+test('local words appear on the signs in both languages and fit the dialogue at small and large sizes', async ({ browser, baseURL }) => {
+  const words = {
+    ardennes: [['bonjour', 'merci'], ["s'il vous plaît", 'au revoir']],
+    pole: [['hei', 'kiitos'], ['poro', 'lumi']],
+    tirol: [['Grüß Gott', 'danke'], ['Schnee', 'Berg']],
+    norway: [['hei', 'takk'], ['brunost', 'vaffel']],
+    netherlands: [['hallo', 'dank je wel'], ['dijk', 'polder']],
+    dalmatia: [['dobar dan', 'hvala'], ['voda', 'rijeka']],
+    smaland: [['hej', 'tack'], ['te', 'kanelbulle']],
+    scotland: [['wee', 'braw'], ['loch', 'aye']],
+    ardeche: [['bonjour', 'merci'], ['eau', 'rivière']],
+    veneto: [['ciao', 'grazie'], ['acqua', 'ponte']],
+    catalonia: [['bon dia', 'gràcies'], ['si us plau', 'adéu']],
+    iceland: [['góðan dag', 'takk'], ['halló', 'takk']],
+    greece: [['efcharistó', 'parakaló'], ['neró', 'yassas']],
+    tuscany: [['buongiorno', 'grazie'], ['torre', 'foto']],
+    brittany: [['trugarez', 'kenavo'], ['mer', 'eau']]
+  };
+  for (const lang of ['en', 'nl']) {
+    const context = await browser.newContext({ hasTouch: true, baseURL });
+    const page = await context.newPage();
+    await seed(page, { lang });
+    await startDay(page, 0);
+    const signs = await page.evaluate(() => REGIONS.map(r => ({
+      id: r.id,
+      lines: r.levels.slice(0, 2).map(d => d.ents.find(e => e[0] === 'sign')[3])
+        .concat(r.id === 'netherlands' ? [r.levels[6].ents.find(e => e[0] === 'sign')[3]] : [])
+    })));
+    expect(signs.map(s => s.id).sort()).toEqual(Object.keys(words).sort());
+    for (const sign of signs) for (let day = 0; day < 2; day++) {
+      for (const word of words[sign.id][day]) {
+        expect(sign.lines[day].join(' ').toLowerCase(), `${lang} ${sign.id} day ${day + 1}`).toContain(word.toLowerCase());
+      }
+      expect(signs.find(s => s.id === 'netherlands').lines[2].join(' ')).toContain('moai');
+      expect(signs.find(s => s.id === 'netherlands').lines[2].join(' ')).toContain('tank');
+    }
+    for (const viewport of [{ width: 320, height: 568 }, { width: 740, height: 360 }, { width: 960, height: 540 }, { width: 1366, height: 768 }]) {
+      await page.setViewportSize(viewport);
+      const failures = await page.evaluate(signs => {
+        const failures = [];
+        for (const sign of signs) for (const [day, lines] of sign.lines.entries()) {
+          say(T('Sign', 'Bordje'), lines);
+          for (const line of lines) {
+            const box = document.getElementById('dialog').getBoundingClientRect();
+            const textEl = document.getElementById('dText'), moreEl = document.getElementById('dMore');
+            const text = textEl.getBoundingClientRect(), more = moreEl.getBoundingClientRect();
+            const buttons = [...document.querySelectorAll('#touch button')].map(button => button.getBoundingClientRect());
+            if (box.top < 0 || box.left < 0 || box.right > innerWidth || box.bottom > innerHeight ||
+                text.left < box.left || text.right > box.right || text.bottom > more.top || more.bottom > box.bottom ||
+                textEl.scrollWidth > textEl.clientWidth || moreEl.scrollWidth > moreEl.clientWidth ||
+                buttons.some(button => box.left < button.right && box.right > button.left && box.top < button.bottom && box.bottom > button.top)) {
+              failures.push(`${sign.id} day ${day + 1}: ${line}`);
+            }
+            advanceDialog();
+          }
+        }
+        return failures;
+      }, signs);
+      expect(failures, `${lang} ${viewport.width}x${viewport.height}`).toEqual([]);
+    }
+    await context.close();
+  }
+});
+
+test('Iceland cuddly puffins are drawn as puffins while keeping the old teddy fallback', async ({ page }) => {
+  await seed(page, { region: 'iceland', unlocked: 8 });
+  await startDay(page, 7);
+  const result = await page.evaluate(() => {
+    const calls = [], original = drawItem;
+    drawItem = (...args) => { calls.push([args[0], args[4]]); original(...args); };
+    render();
+    drawItem = original;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    withCtx(ctx, () => drawItem(L.d.keyType, 32, 32, 0, L.d.keyLook));
+    const pixels = ctx.getImageData(0, 0, 64, 64).data;
+    let orange = 0, dark = 0, light = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] < 200) continue;
+      if (pixels[i] > 200 && pixels[i + 1] > 60 && pixels[i + 1] < 165 && pixels[i + 2] < 80) orange++;
+      if (pixels[i] < 80 && pixels[i + 1] < 80 && pixels[i + 2] < 80) dark++;
+      if (pixels[i] > 220 && pixels[i + 1] > 220 && pixels[i + 2] > 210) light++;
+    }
+    return { type: L.d.keyType, look: L.d.keyLook, calls: calls.filter(c => c[0] === '🧸'), orange, dark, light };
+  });
+  expect(result.type).toBe('🧸');
+  expect(result.look).toBe('puffin');
+  expect(result.calls).toEqual(Array(3).fill(['🧸', 'puffin']));
+  expect(result.orange).toBeGreaterThan(10);
+  expect(result.dark).toBeGreaterThan(10);
+  expect(result.light).toBeGreaterThan(10);
+});
+
 test('the map shows the regions; choosing one switches the days, and the choice is remembered', async ({ page }) => {
   await seed(page);
   await expect(page.locator('#regionName')).toHaveText('Ardennes');

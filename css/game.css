@@ -68,6 +68,9 @@ button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   padding: 14px 18px 12px; box-shadow: 0 10px 40px rgba(0,0,0,.5);
 }
 #dialog.calm { border-color: var(--calm); }
+@media (pointer: coarse) {
+  #dialog { bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+}
 #dName { font-family: var(--display); font-weight: 700; color: var(--gold); font-size: 15px; letter-spacing: .02em; }
 #dialog.calm #dName { color: var(--calm); }
 #dText { font-size: 17px; line-height: 1.45; margin-top: 4px; min-height: 2.9em; }
