@@ -31,7 +31,7 @@ function resize() {
   dpr = Math.min(2, window.devicePixelRatio || 1);
   renderRatio = gfxMode === "full" ? dpr
     : gfxMode === "balanced" ? Math.min(dpr, 1, 720 / innerHeight)
-      : gfxMode === "low" ? Math.min(dpr, .75) : Math.min(dpr, gfxAuto);
+      : gfxMode === "low" ? Math.min(dpr, .75, 720 / innerHeight) : Math.min(dpr, gfxAuto);
   cv.width = Math.round(innerWidth * renderRatio); cv.height = Math.round(innerHeight * renderRatio);
   scale = cv.height / VIEW_H; viewW = cv.width / scale;
   // fewer pixels than the screen has: let the browser scale up smoothly instead of in blocks

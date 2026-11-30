@@ -35,6 +35,17 @@ test('graphics quality: auto, low, balanced and full; selection and effect level
   expect(await page.evaluate(() => gfxAuto)).toBe(2); // Choosing Auto starts learning again.
 });
 
+test('Low never draws more pixels than Balanced on a tall screen', async ({ page }) => {
+  await seed(page);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.locator('#settingsOpen').click();
+  await page.locator('#gfxBalanced').click();
+  const balanced = await page.evaluate(() => cv.width * cv.height);
+  await page.locator('#gfxLow').click();
+  const low = await page.evaluate(() => cv.width * cv.height);
+  expect(low).toBeLessThanOrEqual(balanced);
+});
+
 test('Auto reduces decorative motion after the lowest resolution still misses frames', async ({ page }) => {
   await seed(page);
   await startDay(page, 0);
@@ -50,6 +61,33 @@ test('Auto reduces decorative motion after the lowest resolution still misses fr
     return { ratio: renderRatio, effects: gfxEffectsLevel(), reduced: gfxAutoEffects, saved: localStorage.getItem('cabin-week-graphics-effects') };
   });
   expect(result).toEqual({ ratio: .75, effects: 0, reduced: true, saved: '1' });
+});
+
+test('Low keeps static wind and rapids direction cues', async ({ page }) => {
+  await seed(page, { region: 'netherlands' });
+  await startDay(page, 0);
+  const windStrokes = await page.evaluate(() => {
+    chooseGfx('low');
+    let strokes = 0;
+    const original = g.stroke;
+    g.stroke = function (...args) { strokes++; return original.apply(this, args); };
+    try { drawWind(); } finally { g.stroke = original; }
+    return strokes;
+  });
+  expect(windStrokes).toBeGreaterThan(0);
+
+  await seed(page, { region: 'ardeche', unlocked: 8 });
+  await startDay(page, 1);
+  const rapids = await page.evaluate(() => {
+    chooseGfx('low');
+    let strokes = 0;
+    const original = g.stroke;
+    g.stroke = function (...args) { strokes++; return original.apply(this, args); };
+    try { drawWater(Math.max(0, L.d.river.rapids[0][0] * TS - viewW / 2), false); } finally { g.stroke = original; }
+    return { strokes, sections: L.d.river.rapids.length };
+  });
+  expect(rapids.sections).toBeGreaterThan(0);
+  expect(rapids.strokes).toBeGreaterThan(0);
 });
 
 test('beeld automatisch: komen de beelden te laat tijdens het spelen, dan een stap minder scherp (en onthouden)', async ({ page }) => {

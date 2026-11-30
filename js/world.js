@@ -4535,6 +4535,15 @@ function drawWater(cx, front) {
       if (effects > 0) {
         g.fillStyle = "rgba(255,255,255,.75)";
         for (const [a, b] of r.rapids) for (let c = Math.max(a, x); c <= Math.min(b, e); c++) for (let i = 0; i < (effects === 1 ? 1 : 3); i++) g.fillRect(c * TS + ((frame * 2.4 + i * 11 + c * 5) % (TS - 6)), top + 2 + i * 6, 6, 1.5);
+      } else {
+        g.save();
+        g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 1.5;
+        for (const [a, b] of r.rapids) for (let c = Math.max(a, x); c <= Math.min(b, e); c += 3) {
+          const fx = c * TS + 9, fy = top + 8;
+          g.beginPath(); g.moveTo(fx, fy - 3); g.lineTo(fx + 4, fy); g.lineTo(fx, fy + 3);
+          g.moveTo(fx + 6, fy - 3); g.lineTo(fx + 10, fy); g.lineTo(fx + 6, fy + 3); g.stroke();
+        }
+        g.restore();
       }
     }
     // lava (the volcano): a glow above it, dark crust drifting on top and bright cracks
@@ -5046,8 +5055,21 @@ function drawMover(m) {
 let gusts = [];
 function drawWind() {
   const effects = worldEffectsLevel();
-  if (effects === 0) { gusts.length = 0; return; }
   const w = windNow();
+  if (effects === 0) {
+    gusts.length = 0;
+    const dir = Math.sign(w);
+    if (!dir) return;
+    g.save(); g.strokeStyle = `rgba(255,255,255,${.35 + Math.min(.3, Math.abs(w) * .5)})`; g.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
+      const x = viewW * (.2 + i * .3), y = 110 + i * 85;
+      g.beginPath(); g.moveTo(x - dir * 7, y); g.lineTo(x + dir * 7, y);
+      g.moveTo(x + dir * 7, y); g.lineTo(x + dir * 2, y - 4);
+      g.moveTo(x + dir * 7, y); g.lineTo(x + dir * 2, y + 4); g.stroke();
+    }
+    g.restore();
+    return;
+  }
   const count = effects === 1 ? 11 : 22;
   if (gusts.length > count) gusts.length = count;
   while (gusts.length < count) gusts.push({ x: Math.random() * viewW, y: 40 + Math.random() * (VIEW_H - 120), l: 20 + Math.random() * 40 });
