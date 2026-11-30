@@ -435,6 +435,23 @@ function greeceScene(idx) {
   return introScene(scenes[idx], ["#b9dfe8", "#639faf"]);
 }
 
+function tuscanyScene(idx) {
+  const hills = `<rect width="320" height="76" fill="#c6e2df"/><circle cx="270" cy="14" r="9" fill="#ffe5aa"/><path d="M0 49q46-20 92-8t77-3q43-18 83-1t68 8v31H0z" fill="#9fba92"/><path d="M0 57q65-18 130-4t111-5q41-8 79 4v24H0z" fill="#b5c693"/><path d="M0 67q75-10 150-3t170-4v16H0z" fill="#d2c99e"/>`;
+  const cypress = `<path d="M0 61V29" stroke="#667957" stroke-width="2"/><path d="M-5 53q-5-23 5-39 10 16 5 39z" fill="#66865f"/>`;
+  const farmhouse = `<path d="M-29 60V35h58v25z" fill="#e1ceb0" stroke="#a7977e"/><path d="M-33 35L0 19l33 16" fill="#bf8064" stroke="#9e715b" stroke-width="2"/><path d="M-21 39h9v9h-9zm32 0h9v9h-9z" fill="#879c8f"/><path d="M-4 60V44h8v16" fill="#876d5b"/>`;
+  const scenes = [
+    `${hills}<g transform="translate(107 0)">${farmhouse}</g><g transform="translate(58 0)">${cypress}</g><g transform="translate(165 0)">${cypress}</g><path d="M203 60q2-9 13-9t12 9" fill="#9d7e5d" stroke="#7f6d54"/><circle cx="230" cy="55" r="4" fill="#9d7e5d"/><path d="M231 52l3-5" stroke="#7f6d54" stroke-width="2"/>`,
+    `${hills}<g transform="translate(149 61) rotate(7)"><path d="M-18 0v-43h36V0z" fill="#eee7d7" stroke="#a9a69a" stroke-width="1.5"/><path d="M-22-43h44v-4h-44zm3-5v-6h38v6" fill="#e5dece" stroke="#a9a69a"/><path d="M-16-34h32m-32 9h32m-32 9h32m-32 9h32" stroke="#b7b1a3" stroke-width="2"/><path d="M-11-40v36m11-36v36m11-36v36" stroke="#c7c1b4" stroke-width="2"/></g><circle cx="215" cy="38" r="4" fill="#e5b996"/><path d="M211 43h8v13h-8zm1 13l-4 8m9-8l4 8" fill="#b96c5a" stroke="#806a5b"/><path d="M211 44l-14-6" stroke="#e5b996" stroke-width="2"/>`,
+    `${hills}<path d="M45 61V34h64v27zm72 0V28h24v33zm29 0V37h32v24zm36 0V32h39v29z" fill="#e4d5bb" stroke="#ad9e89"/><path d="M55 34q22-30 44 0z" fill="#bd7961" stroke="#a06d5b"/><path d="M64 34V22q13-20 26 0v12" fill="#c77d62" stroke="#a06d5b"/><path d="M74 14v-5h6v5m-4-5V4" stroke="#a06d5b" fill="none"/><path d="M119 28l10-17 10 17m43 4l20-12 20 12" fill="#b77c65" stroke="#9d735f"/><path d="M126 35h7v8h-7zm62 3h7v8h-7zm16 0h7v8h-7z" fill="#859f9b"/>`,
+    `${hills}<path d="M0 57h320v19H0z" fill="#b7a792"/><path d="M0 60h320M0 69h320" stroke="#d3c3a9" stroke-width="2"/><path d="M211 57V25h25v32z" fill="#c0a184" stroke="#987d68"/><path d="M209 25h29" stroke="#e3d2bc" stroke-width="3"/><path d="M216 25V17m14 8V17" stroke="#735d49" stroke-width="2"/><path d="M206 17q8-11 16 0 8-11 16 0" fill="#78946d"/><g transform="translate(92 45)" fill="none" stroke="#526468" stroke-width="2"><circle cx="0" cy="13" r="9"/><circle cx="36" cy="13" r="9"/><path d="M0 13L11-1l12 14H0L17-1l19 14-7-19h-5m-16 5h9"/></g><circle cx="110" cy="31" r="4" fill="#e6b99b"/><path d="M107 35l-5 10 13 3 6-7" fill="none" stroke="#bc715b" stroke-width="5"/>`,
+    `${hills}<path d="M48 61V30h27v31zm30 0V21h22v40zm25 0V34h35v27zm40 0V30h30v31z" fill="#c69778" stroke="#9e7c68"/><path d="M77 21l12-10 12 10m40 9l17-10 18 10" fill="#aa715c"/><path d="M89 11V5" stroke="#80695b" stroke-width="2"/><path d="M200 25v38m-2-36h34l-6 7 6 7h-34" fill="#e2c76d" stroke="#816c56" stroke-width="2"/><path d="M212 28v12m-5-6h10" stroke="#a95c52" stroke-width="3"/><path d="M42 64h235" stroke="#e5ddc8" stroke-width="3"/>`,
+    `${hills}<g transform="translate(59 0)">${cypress}</g><g transform="translate(244 0)">${cypress}</g><path d="M0 66q80-12 160 0t160-4v14H0z" fill="#e3dac3"/><g transform="translate(135 39)"><circle cx="4" cy="22" r="7" fill="#45565b"/><circle cx="40" cy="22" r="7" fill="#45565b"/><path d="M4 20h15l5-12h13l6 12H30l-5-5-6 5z" fill="#8bbcaf" stroke="#5d827b" stroke-width="2"/><path d="M23 8l-3-7h-8m19 7l4-7h5" fill="none" stroke="#566b67" stroke-width="2"/><circle cx="24" cy="-4" r="5" fill="#dfb798"/><path d="M21 1h7l4 10H20z" fill="#bd705a"/></g>`,
+    `${hills}<path d="M0 49q54-6 108 0t103-2q52-5 109 1v28H0z" fill="#eee8d7"/><path d="M18 53q53-9 104 0t100-1q42-5 80 0v7q-70 5-142 1T18 61zM43 65q64-6 127 0t108-1v6H43z" fill="#91c8c9"/><path d="M74 48q-4-6 0-11m50 11q-4-6 0-11m97 11q-4-6 0-11" fill="none" stroke="#f6f7ed" stroke-width="2"/>`,
+    `<rect width="320" height="76" fill="#c3e2e4"/><circle cx="268" cy="15" r="9" fill="#ffe5aa"/><path d="M0 43h320v33H0z" fill="#77b5c0"/><path d="M0 60q70-7 140 0t180-3v19H0z" fill="#e1d4b5"/><path d="M81 63V42m-21 0q21-17 42 0z" fill="#eabf9e" stroke="#a98b78" stroke-width="2"/><path d="M145 62V38q0-12 17-12t17 12v24z" fill="#d2b798" stroke="#9e8d77" stroke-width="2"/><path d="M152 60V46q0-8 10-8t10 8v14z" fill="#65554a"/><path d="M155 55q6-7 13 0" fill="none" stroke="#edb65f" stroke-width="3"/><path d="M209 60h54" stroke="#876e57" stroke-width="3"/><path d="M218 58l16-10 15 10z" fill="#e7bc70" stroke="#ae8f64"/><g fill="#b76555"><circle cx="231" cy="54" r="2"/><circle cx="238" cy="55" r="2"/></g>`
+  ];
+  return introScene(scenes[idx], ["#c6e2df", "#b5c693"]);
+}
+
 function showIntro() {
   const d = L.d;
   setScreen("intro");
@@ -452,7 +469,8 @@ function showIntro() {
                         : REGION.id === "ardeche" && L.idx >= 0 && L.idx <= 7 ? ardecheScene(L.idx)
                           : REGION.id === "veneto" && L.idx >= 0 && L.idx <= 7 ? venetoScene(L.idx)
                             : REGION.id === "catalonia" && L.idx >= 0 && L.idx <= 7 ? cataloniaScene(L.idx)
-                              : REGION.id === "greece" && L.idx >= 0 && L.idx <= 7 ? greeceScene(L.idx) : "";
+                              : REGION.id === "greece" && L.idx >= 0 && L.idx <= 7 ? greeceScene(L.idx)
+                                : REGION.id === "tuscany" && L.idx >= 0 && L.idx <= 7 ? tuscanyScene(L.idx) : "";
   const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2>${illustration}<p>${d.sub}</p>`;
   card(head + `<ul class="missions">
       <li>${d.keyHud} ${T(`Find <b>3 ${d.keyName}</b>. Without them you can't get to the exit.`, `Vind <b>3 ${d.keyName}</b>. Zonder kom je niet bij de uitgang.`)}</li>
