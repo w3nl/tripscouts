@@ -72,7 +72,7 @@ function gpMove(dir) {
   const list = gpFocusables(); if (!list.length) return;
   const cur = gpCurrent(); if (!cur) return gpFocus(gpDefault(list));
   if (state === "settings") {
-    const pairs = { voiceBtn: "voiceVolume", ambBtn: "ambienceVolume", musicBtn: "musicVolume" };
+    const pairs = { effectsBtn: "effectsVolume", voiceBtn: "voiceVolume", ambBtn: "ambienceVolume", musicBtn: "musicVolume" };
     const target = dir === "down" ? pairs[cur.id] : dir === "up" ? Object.keys(pairs).find(id => pairs[id] === cur.id) : null;
     if (target && list.includes($(target))) return gpFocus($(target));
   }

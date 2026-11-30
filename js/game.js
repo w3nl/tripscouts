@@ -577,14 +577,14 @@ function step() {
   }
   if (P.mover && P.onGround) { P.x += P.mover.dx; P.y += P.mover.dy; }
   // Wind (the Netherlands): gusts that push you, now this way, then the other way. Less in the air than on the ground.
-  if (L.d.wind) P.x += windNow() * (P.onGround ? 1 : .6);
+  const wind = L.d.wind ? windNow() * (P.onGround ? 1 : .6) : 0;
 
   // The river (the Ardèche): in the canoe, the current carries you along, also while you jump. Standing on a rock it doesn't.
-  const pcol = Math.floor((P.x + P.w / 2) / TS);
+  const pcol = Math.floor((P.x + wind + P.w / 2) / TS);
   P.canoe = inRiver(pcol);
   const drift = P.canoe && (P.swim || !P.onGround) ? riverCurrent(pcol) : 0;
   // move X
-  const prevX = P.x, dxMove = P.vx + drift;
+  const prevX = P.x, dxMove = P.vx + drift + wind;
   P.x += dxMove;
   {
     const y0 = Math.floor(P.y / TS), y1 = Math.floor((P.y + P.h - .01) / TS);

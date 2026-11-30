@@ -4,6 +4,38 @@ const { seed, startDay } = require('./helpers');
 // Deze tests laten de spellus zelf rekenen (step() in één keer, zonder tijd), zodat ze niet afhangen van de snelheid van de computer.
 async function simulate(page, fn) { return page.evaluate(fn); }
 
+test('wind duwt niet door muren, blokken of gesloten deuren en hekken', async ({ page }) => {
+  await seed(page);
+  await startDay(page, 0);
+  const results = await simulate(page, () => {
+    const originalWind = window.windNow;
+    L.d.wind = 1;
+    L.enemies = []; L.icicles = []; L.movers = []; L.items = []; L.checks = [];
+    for (let x = 5; x <= 15; x++) {
+      for (let y = 0; y < 12; y++) L.grid[y][x] = ' ';
+      L.grid[12][x] = '#';
+    }
+    const run = (tile, direction, open = false) => {
+      for (let y = 8; y < 12; y++) L.grid[y][10] = tile;
+      L.gateOpen = L.codeOpen = open;
+      P.x = direction > 0 ? 10 * TS - P.w : 11 * TS;
+      P.y = 12 * TS - P.h; P.vx = P.vy = 0; P.onGround = true; P.inv = 0;
+      window.windNow = () => direction * .7;
+      for (let i = 0; i < 80; i++) step();
+      return P.x;
+    };
+    const closed = ['#', 'S', 'G', 'H'].flatMap(tile => [-1, 1].map(direction => ({ tile, direction, x: run(tile, direction) })));
+    const open = ['G', 'H'].map(tile => ({ tile, x: run(tile, 1, true) }));
+    window.windNow = originalWind;
+    return { closed, open };
+  });
+  for (const { tile, direction, x } of results.closed) {
+    if (direction > 0) expect(x, tile).toBeLessThanOrEqual(10 * 32 - 22);
+    else expect(x, tile).toBeGreaterThanOrEqual(11 * 32);
+  }
+  for (const { tile, x } of results.open) expect(x, tile).toBeGreaterThan(10 * 32);
+});
+
 test('lopen en springen met het toetsenbord', async ({ page }) => {
   await seed(page);
   await startDay(page, 0);

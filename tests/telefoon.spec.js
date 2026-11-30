@@ -100,6 +100,8 @@ for (const [width, height] of [[580, 288], [740, 360], [960, 540], [1366, 768]])
     await page.locator('#settingsOpen').tap();
     await expect(page.locator('#installAgain')).toBeInViewport({ ratio: .99 });
     await expect(page.locator('#musicBtn')).toBeInViewport({ ratio: .99 });
+    await expect(page.locator('#effectsBtn')).toBeInViewport({ ratio: .99 });
+    await expect(page.locator('#effectsVolume')).toBeInViewport({ ratio: .99 });
     await expect(page.locator('#ambienceVolume')).toBeInViewport({ ratio: .99 });
     await expect(page.locator('#musicVolume')).toBeInViewport({ ratio: .99 });
     await expect(page.locator('#settingsBack')).toBeInViewport({ ratio: .99 });

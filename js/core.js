@@ -11,6 +11,24 @@ function persist() { try { localStorage.setItem("cabin-week", JSON.stringify(sav
    GELUID
    ===================================================================== */
 let actx = null, muted = false;
+const EFFECTS_KEY = "cabin-week-effects";
+let effectsOn = (() => { try { return localStorage.getItem(EFFECTS_KEY) !== "0"; } catch (e) { return true; } })();
+let EFFECTS_GAIN = null;
+function effectsVolume() {
+  const volume = typeof soundVolume === "function" ? soundVolume("effects") : 1;
+  return effectsOn ? (Number.isFinite(volume) ? volume : 1) : 0;
+}
+function effectsOutput(a) {
+  if (!EFFECTS_GAIN) {
+    EFFECTS_GAIN = a.createGain();
+    EFFECTS_GAIN.gain.value = effectsVolume();
+    EFFECTS_GAIN.connect(a.destination);
+  }
+  return EFFECTS_GAIN;
+}
+function updateEffectsVolume() {
+  if (EFFECTS_GAIN) EFFECTS_GAIN.gain.setTargetAtTime(effectsVolume(), actx.currentTime, .02);
+}
 /* iPhone en iPad (en Chrome) starten geluid pas na een tik of toets van de speler, en zetten het stil als de app even
    op de achtergrond was. Daarom: bij de eerste tik of toets het geluid aanzetten, en bij terugkomen weer aan. */
 function unlockAudio() {
@@ -31,7 +49,7 @@ function tone(f, d = .08, type = "square", vol = .04, slide = 0, delay = 0) {
     o.type = type; o.frequency.setValueAtTime(f, t0);
     if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + d);
     gn.gain.setValueAtTime(vol, t0); gn.gain.exponentialRampToValueAtTime(.0001, t0 + d);
-    o.connect(gn).connect(actx.destination); o.start(t0); o.stop(t0 + d + .02);
+    o.connect(gn).connect(effectsOutput(actx)); o.start(t0); o.stop(t0 + d + .02);
   } catch (e) {}
 }
 const SFX = {
@@ -63,7 +81,7 @@ function call(f, f2, d, type = "sawtooth", vol = .04, delay = 0, vib = 0, depth 
     gn.gain.setValueAtTime(.0001, t0); gn.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(.04, d / 4)); gn.gain.exponentialRampToValueAtTime(.0001, t0 + d);
     let out = o;
     if (filt) { const bq = a.createBiquadFilter(); bq.type = "lowpass"; bq.frequency.value = filt; out = o.connect(bq); }
-    out.connect(gn).connect(a.destination); o.start(t0); o.stop(t0 + d + .02);
+    out.connect(gn).connect(effectsOutput(a)); o.start(t0); o.stop(t0 + d + .02);
   } catch (e) {}
 }
 let NOISE = null;
@@ -74,7 +92,7 @@ function hiss(d, vol = .04, freq = 1200, delay = 0, q = 1) {
     const t0 = a.currentTime + delay, s = a.createBufferSource(), bq = a.createBiquadFilter(), gn = a.createGain();
     s.buffer = NOISE; bq.type = "bandpass"; bq.frequency.value = freq; bq.Q.value = q;
     gn.gain.setValueAtTime(vol, t0); gn.gain.exponentialRampToValueAtTime(.0001, t0 + d);
-    s.connect(bq).connect(gn).connect(a.destination); s.start(t0); s.stop(t0 + d + .02);
+    s.connect(bq).connect(gn).connect(effectsOutput(a)); s.start(t0); s.stop(t0 + d + .02);
   } catch (e) {}
 }
 /* One sound per animal (the enemies, the moose and the lost animals you bring back, by their emoji). l = loudness, 0–1. */

@@ -490,9 +490,16 @@ function showIntro() {
                                 : REGION.id === "tuscany" && L.idx >= 0 && L.idx <= 7 ? tuscanyScene(L.idx)
                                   : REGION.id === "brittany" && L.idx >= 0 && L.idx <= 7 ? brittanyScene(L.idx) : "";
   const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2>${illustration}<p>${d.sub}</p>`;
+  const task = d.task;
+  const mission = !d.gate ? "" : task
+    ? `<li>${task.hud} ${task.kind === "levers" ? T(`Use all three <b>${task.name}</b>.`, `Bedien alle drie <b>${task.name}</b>.`)
+      : task.kind === "lights" ? T(`Light all three <b>${task.name}</b>.`, `Steek alle drie <b>${task.name}</b> aan.`)
+        : task.kind === "timer" ? T("Ring the bell and reach the gate in time.", "Luid de bel en bereik op tijd het hek.")
+          : T(`Find the <b>${task.name}</b> and bring it to its owner at the gate.`, `Zoek de <b>${task.name}</b> en breng die naar de eigenaar bij het hek.`)}</li>`
+    : `<li>${d.questHud} ${T(`Task: someone needs a <b>${d.questName}</b>. Talk to the people with a <b>!</b> above their head.`, `Opdracht: iemand zoekt een <b>${d.questName}</b>. Praat met de mensen met een <b>!</b> boven hun hoofd.`)}</li>`;
   card(head + `<ul class="missions">
       <li>${d.keyHud} ${T(`Find <b>3 ${d.keyName}</b>. Without them you can't get to the exit.`, `Vind <b>3 ${d.keyName}</b>. Zonder kom je niet bij de uitgang.`)}</li>
-      <li>${d.questHud} ${T(`Task: someone needs a <b>${d.questName}</b>. Talk to the people with a <b>!</b> above their head.`, `Opdracht: iemand zoekt een <b>${d.questName}</b>. Praat met de mensen met een <b>!</b> boven hun hoofd.`)}</li>
+      ${mission}
       <li>🔒 ${T("Crack the <b>code lock</b>. Read the signs along the way carefully.", "Kraak het <b>codeslot</b>. Lees de bordjes onderweg goed.")}</li>
       <li>${d.coinHud || d.coin} ${T(`Bonus: collect ${d.coinName}. 🍫 Chocolate gives you a heart back.`, `Bonus: verzamel ${d.coinName}. 🍫 Chocolade geeft een hartje terug.`)}</li>
     </ul>`, [[T("Play", "Spelen"), () => { setScreen("play"); updateHud(); }], [T("Back to menu", "Terug naar menu"), toTitle, true]]);

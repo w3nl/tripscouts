@@ -305,7 +305,7 @@ html.wide #padWrap .pad .cta { justify-content: flex-start !important; margin-to
 .settings-options #installAgain { color: var(--pine); border-color: var(--pine); }
 .settings-options .lang[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
 .sound-volumes { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; }
-.sound-volumes label { display: flex; align-items: center; gap: 5px; flex: 1 1 155px; font-size: 13px; font-weight: 700; }
+.sound-volumes label { display: flex; align-items: center; gap: 5px; flex: 1 1 calc(50% - 6px); font-size: 13px; font-weight: 700; }
 .sound-volumes input { min-width: 55px; width: 100%; accent-color: var(--gold); }
 .sound-volumes input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .sound-volumes output { min-width: 3em; text-align: right; }
@@ -324,14 +324,19 @@ html.wide .menu-sheet { margin: auto; padding: 16px 20px; }
   html.wide #settingsWrap .menu-sheet h2 { margin-bottom: 4px; font-size: 18px; }
   html.wide #settingsWrap .menu-sheet p { margin: 4px 0; line-height: 1.25; }
   html.wide #settingsWrap .settings-options { gap: 6px; }
-  html.wide #settingsWrap .settings-options .lang { padding: 6px 10px; }
+  html.wide #settingsWrap .settings-options .lang { font-size: 12px; padding: 5px 6px; }
+  html.wide #settingsWrap #soundOptions { flex-wrap: nowrap; gap: 3px; }
+  html.wide #settingsWrap #soundOptions .lang { min-width: 0; font-size: 10px; white-space: nowrap; padding-inline: 4px; }
   html.wide #settingsWrap .sound-volumes { margin-top: 4px; gap: 4px 8px; }
+  html.wide #settingsWrap .sound-volumes label { flex: 1 1 0; min-width: 0; font-size: 10px; }
+  html.wide #settingsWrap .sound-volumes input { min-width: 20px; }
+  html.wide #settingsWrap .sound-volumes output { min-width: 2.5em; }
   html.wide #settingsWrap .cta { margin-top: 6px; }
 }
 @media (max-height: 320px) {
   html.wide #settingsWrap .menu-sheet h2 { font-size: 16px; }
   html.wide #settingsWrap .menu-sheet p { font-size: 13px; margin: 2px 0; }
-  html.wide #settingsWrap .settings-options .lang { font-size: 13px; padding: 4px 8px; }
+  html.wide #settingsWrap .settings-options .lang { font-size: 12px; padding: 4px 6px; }
   html.wide #settingsWrap .sound-volumes label { font-size: 11px; }
   html.wide #settingsWrap .cta .btn { font-size: 14px; padding: 5px 16px; }
 }

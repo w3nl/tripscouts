@@ -44,7 +44,7 @@ test('de controller kan de afzonderlijke volumes aanpassen', async ({ page }) =>
   await fakePad(page);
   await seed(page);
   await page.locator('#settingsOpen').click();
-  for (const [button, id] of [['voiceBtn', 'voiceVolume'], ['ambBtn', 'ambienceVolume'], ['musicBtn', 'musicVolume']]) {
+  for (const [button, id] of [['effectsBtn', 'effectsVolume'], ['voiceBtn', 'voiceVolume'], ['ambBtn', 'ambienceVolume'], ['musicBtn', 'musicVolume']]) {
     if (!await page.locator('#' + id).isVisible()) continue;
     await page.locator('#' + button).focus();
     await press(page, BTN.DOWN);
