@@ -754,6 +754,17 @@ test('Brittany in autumn: granite villages, the tide at Mont-Saint-Michel, menhi
   expect(tide).toEqual([true, false, true, 0, true]);
 });
 
+test('a landmark there is only one of stands at most once in a level', async ({ page }) => {
+  await seed(page);
+  const extra = await page.evaluate(() => {
+    const bad = [];
+    for (const reg of REGIONS) { setRegion(reg.id, false);
+      LEVELS.forEach((lv, i) => { for (const k of UNIQUE_DECO) { const n = (lv.deco || []).filter(d => d[0] === k).length; if (n > 1) bad.push(`${reg.id} ${i + 1}: ${k} ×${n}`); } }); }
+    return bad;
+  });
+  expect(extra).toEqual([]);
+});
+
 test('a summer or spring region says so on the title screen', async ({ page }) => {
   await seed(page, { region: 'dalmatia' });
   await expect(page.locator('#cdWord')).toHaveText('summer days to scout');

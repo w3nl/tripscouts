@@ -892,7 +892,7 @@ function getSceneLayers(scene) {
     out.far = layerCanvas(() => {
       fillRidge(292, [[6, 2, 1], [3, 7, 2]], "#9ab0c0");
       // Venice on the horizon: towers and domes
-      for (const vx of [380, 1150]) {
+      for (const vx of [380]) {
         g.fillStyle = "#8a98a8"; for (let i = 0; i < 14; i++) g.fillRect(vx + i * 9, 296 - 8 - (i * 7) % 12, 8, 14 + (i * 7) % 12);
         g.fillRect(vx + 50, 248, 9, 50); g.beginPath(); g.moveTo(vx + 48, 248); g.lineTo(vx + 54.5, 234); g.lineTo(vx + 61, 248); g.fill();
         g.beginPath(); g.arc(vx + 90, 286, 10, Math.PI, 0); g.fill();
@@ -970,7 +970,7 @@ function getSceneLayers(scene) {
       const a = [[20, 2, 1], [10, 6, 2]];
       fillRidge(262, a, "#8aa06a");
       for (let x = 10; x < LW; x += 18 + R() * 30) { const y = ridge(262, a, x) + 6; g.fillStyle = "#2a4a2a"; g.beginPath(); g.ellipse(x, y - 12, 3.5, 12, 0, 0, 7); g.fill(); }
-      for (const tx of [260, 1040]) { g.fillStyle = "#b86a4a"; g.fillRect(tx, 200, 16, 120); g.fillStyle = "#e8d8c0"; g.fillRect(tx - 2, 190, 20, 12); g.fillStyle = "#b86a4a"; g.beginPath(); g.moveTo(tx - 2, 190); g.lineTo(tx + 8, 172); g.lineTo(tx + 18, 190); g.fill(); }
+      for (const tx of [260]) { g.fillStyle = "#b86a4a"; g.fillRect(tx, 200, 16, 120); g.fillStyle = "#e8d8c0"; g.fillRect(tx - 2, 190, 20, 12); g.fillStyle = "#b86a4a"; g.beginPath(); g.moveTo(tx - 2, 190); g.lineTo(tx + 8, 172); g.lineTo(tx + 18, 190); g.fill(); }
     });
     out.mid = layerCanvas(() => {
       // terracotta roofs
@@ -1078,8 +1078,9 @@ function getSceneLayers(scene) {
       for (let x = 0; x < LW; x += 10 + R() * 12) { const h = 14 + R() * 30; g.fillStyle = ["#e0cdb0", "#d6c2a4", "#e8d8c0"][Math.floor(R() * 3)]; g.fillRect(x, 306 - h, 12, h + 20); }
     });
     out.mid = layerCanvas(() => {
-      // the Sagrada Família: a cluster of tall spires with rounded tops, still with a crane beside it
-      for (const sx of [300, 1068]) {
+      // the Sagrada Família: a cluster of tall spires with rounded tops, still with a crane beside it.
+      // There is only one, so it is drawn once per layer (the layer is wider than any screen)
+      for (const sx of [300]) {
         const towers = [[-58, 120], [-38, 160], [-18, 196], [4, 232], [26, 196], [46, 160], [66, 120]];
         g.fillStyle = "#c8b28a";
         towers.forEach(([dx, h]) => { const x = sx + dx, w = h > 200 ? 16 : 12; g.beginPath(); g.moveTo(x - w / 2, 340); g.lineTo(x - w / 2 + 2, 340 - h + 20); g.quadraticCurveTo(x, 340 - h - 8, x + w / 2 - 2, 340 - h + 20); g.lineTo(x + w / 2, 340); g.fill(); });
@@ -1092,8 +1093,8 @@ function getSceneLayers(scene) {
         g.strokeStyle = "#e8b83a"; g.lineWidth = 3; g.beginPath(); g.moveTo(sx + 104, 340); g.lineTo(sx + 104, 100); g.moveTo(sx + 50, 104); g.lineTo(sx + 170, 104); g.stroke();
         g.lineWidth = 1; g.beginPath(); g.moveTo(sx + 140, 104); g.lineTo(sx + 140, 160); g.stroke();
       }
-      // city blocks with cut-off corners and little balconies, between the two
-      for (let x = 0; x < LW; x += 42 + R() * 18) { if ((x > 210 && x < 400) || (x > 978 && x < 1170)) continue;
+      // city blocks with cut-off corners and little balconies, around it
+      for (let x = 0; x < LW; x += 42 + R() * 18) { if (x > 210 && x < 400) continue;
         const h = 54 + R() * 30, w = 40; g.fillStyle = ["#e6d2b4", "#dcc6a6", "#ead9c2", "#d8b892"][Math.floor(R() * 4)];
         g.beginPath(); g.moveTo(x, 344); g.lineTo(x, 344 - h); g.lineTo(x + w, 344 - h); g.lineTo(x + w, 344); g.fill();
         g.fillStyle = "#5a4a3a"; for (let wy = 344 - h + 8; wy < 336; wy += 14) for (let wx = x + 5; wx < x + w - 6; wx += 11) { g.fillRect(wx, wy, 5, 8); g.fillRect(wx - 1, wy + 8, 7, 1.5); } }
@@ -1115,7 +1116,7 @@ function getSceneLayers(scene) {
       g.fillStyle = "#e8d8b0"; g.fillRect(0, 284, LW, 4); g.fillStyle = "#c8b48a"; g.fillRect(0, 288, LW, 200);
       for (let x = 0; x < LW; x += 6 + R() * 8) { const h = 6 + R() * 16; g.fillStyle = ["#e0cdb0", "#d6c2a4", "#ecdcc4"][Math.floor(R() * 3)]; g.fillRect(x, 300 - h, 7, h + 30); }
       // the Sagrada Família, small in the distance
-      for (const sx of [520, 1290]) { g.fillStyle = "#b8a27e"; [[-12, 40], [-6, 52], [0, 62], [6, 52], [12, 40]].forEach(([dx, h]) => g.fillRect(sx + dx - 2, 300 - h, 4, h)); }
+      for (const sx of [520]) { g.fillStyle = "#b8a27e"; [[-12, 40], [-6, 52], [0, 62], [6, 52], [12, 40]].forEach(([dx, h]) => g.fillRect(sx + dx - 2, 300 - h, 4, h)); }
     });
     out.mid = layerCanvas(() => {
       const a = [[14, 3, 1], [7, 8, 2]];
@@ -1132,7 +1133,7 @@ function getSceneLayers(scene) {
         g.strokeStyle = "#f4f4f0"; g.lineWidth = 3; g.beginPath(); g.moveTo(gx + 71, y - 110); g.lineTo(gx + 71, y - 126); g.moveTo(gx + 64, y - 118); g.lineTo(gx + 78, y - 118); g.stroke();
       }
       // the long wavy bench with its broken-tile mosaic, on top of the hall of columns
-      for (const bx of [480, 1240]) { const y = ridge(332, a, bx) + 4;
+      for (const bx of [480]) { const y = ridge(332, a, bx) + 4;
         g.fillStyle = "#e0d4bc"; for (let i = 0; i < 8; i++) { g.fillRect(bx - 160 + i * 42, y - 52, 12, 52); }
         g.fillStyle = "#d8c8a8"; g.fillRect(bx - 170, y - 60, 330, 10);
         g.beginPath(); g.moveTo(bx - 170, y - 60); for (let x = -170; x <= 160; x += 4) g.lineTo(bx + x, y - 70 - Math.abs(Math.sin(x / 26)) * 10); g.lineTo(bx + 160, y - 60); g.fill();
@@ -1166,7 +1167,7 @@ function getSceneLayers(scene) {
       g.fillStyle = "rgba(255,220,200,.18)"; g.fillRect(0, 0, LW, 230);
       g.globalCompositeOperation = "source-over";
       // the monastery: a long pale building with many windows and the basilica's dome-less tower
-      for (const mx of [560, 1330]) { g.fillStyle = "#e8dcc8"; g.fillRect(mx - 90, 262, 180, 44); g.fillStyle = "#8a7a6a"; for (let i = 0; i < 16; i++) for (let r = 0; r < 2; r++) g.fillRect(mx - 84 + i * 11, 270 + r * 16, 5, 8);
+      for (const mx of [560]) { g.fillStyle = "#e8dcc8"; g.fillRect(mx - 90, 262, 180, 44); g.fillStyle = "#8a7a6a"; for (let i = 0; i < 16; i++) for (let r = 0; r < 2; r++) g.fillRect(mx - 84 + i * 11, 270 + r * 16, 5, 8);
         g.fillStyle = "#ddd0b8"; g.fillRect(mx + 20, 232, 26, 34); g.fillStyle = "#c8583a"; g.fillRect(mx - 92, 258, 184, 5); }
       // the foot of the mountain: scrub and pines
       const wood = [[10, 4, 2], [6, 11, 4]];
@@ -3195,22 +3196,41 @@ function drawDeco(kind, x, theme, far) {
     blob("#e0b850", () => g.arc(px + 34, ly - 16, 6, 0, 7));
     g.fillStyle = "#1d1d26"; g.beginPath(); g.arc(px + 36, ly - 18, 1.2, 0, 7); g.fill(); g.fillRect(px + 37, ly - 13, 3, 1.2);
   } else if (kind === "gaudihouse") {
-    // a house by Gaudí, like the Casa Batlló: a wavy front covered in little blue and green tiles, balconies like
-    // masks, bone-like columns at the bottom and a roof like the scaly back of a dragon
+    // A Modernista house. There is only one Casa Batlló (a wavy front of little blue and green tiles, balconies
+    // like masks and a roof like the scaly back of a dragon), so only the first of these in a level looks like it;
+    // the others are other houses of that time, each with its own colours, iron balconies and a wavy roof
+    const first = typeof L !== "undefined" && L && L.d && L.d.deco ? L.d.deco.find(d => d[0] === "gaudihouse") : null;
+    const batllo = !first || first[1] === x, v = Math.floor(H * 3);
+    const look = batllo ? { front: "#8ac8c8", tiles: ["#3a8ad8", "#4ab8a8", "#f4f4f0", "#7ad0d8", "#5a6ad8"], roof: "#e8784a" }
+      : [{ front: "#f0d8b0", tiles: ["#e8a85a", "#f4f0e0", "#d8783a", "#f2c46a", "#c8a070"], roof: "#4a8a5a" },
+         { front: "#e8c0c4", tiles: ["#d86a7a", "#f4f0e8", "#e8a0a8", "#c84a5a", "#f2d0c8"], roof: "#3a6aa8" },
+         { front: "#e4e0d0", tiles: ["#6ab06a", "#f4f0e0", "#a8c86a", "#3a8a5a", "#d8e0b0"], roof: "#b85a3a" }][v];
     shadowAt(px + 34, by, 38);
-    g.fillStyle = "#8ac8c8"; g.beginPath(); g.moveTo(px, by); g.lineTo(px, by - 96);
+    g.fillStyle = look.front; g.beginPath(); g.moveTo(px, by); g.lineTo(px, by - 96);
     for (let i = 0; i <= 4; i++) g.quadraticCurveTo(px + i * 17 - 8, by - 104 + (i % 2) * 8, px + i * 17, by - 96 - (i % 2) * 4);
     g.lineTo(px + 68, by); g.closePath(); g.fill(); g.stroke();
     // the little tiles (the same for the same house: the pattern comes from H)
-    const tiles = ["#3a8ad8", "#4ab8a8", "#f4f4f0", "#7ad0d8", "#5a6ad8"];
+    const tiles = look.tiles;
     for (let ty = by - 92; ty < by - 30; ty += 6) for (let tx = px + 3; tx < px + 65; tx += 6) { g.fillStyle = tiles[Math.floor(hash(tx * 3 + ty + H * 99) * 5)]; g.fillRect(tx, ty, 3, 3); }
-    // the dragon roof: round scales in orange and green, and a little tower with a cross
-    g.fillStyle = "#e8784a"; g.beginPath(); g.moveTo(px - 2, by - 96); g.quadraticCurveTo(px + 34, by - 132, px + 70, by - 96); g.fill(); g.stroke();
-    g.fillStyle = "#4ab868"; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(px + 10 + i * 12, by - 104 - Math.sin(i / 4 * Math.PI) * 12, 4, 0, 7); g.fill(); }
-    g.fillStyle = "#f4ecd8"; g.fillRect(px + 6, by - 122, 6, 22); g.strokeRect(px + 6, by - 122, 6, 22); g.strokeStyle = "#3a8ad8"; g.lineWidth = 2; g.beginPath(); g.moveTo(px + 9, by - 130); g.lineTo(px + 9, by - 122); g.moveTo(px + 5, by - 126); g.lineTo(px + 13, by - 126); g.stroke(); g.strokeStyle = OUT; g.lineWidth = 2;
-    // balconies like masks
-    for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) { const bx = px + 8 + i * 20, byy = by - 84 + r * 24; g.fillStyle = "#e8e4d8"; g.beginPath(); g.moveTo(bx, byy); g.quadraticCurveTo(bx + 8, byy - 6, bx + 16, byy); g.lineTo(bx + 14, byy + 10); g.lineTo(bx + 2, byy + 10); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = "#2a2a30"; g.beginPath(); g.arc(bx + 5, byy + 3, 1.6, 0, 7); g.arc(bx + 11, byy + 3, 1.6, 0, 7); g.fill(); }
+    if (batllo) {
+      // the dragon roof: round scales in orange and green, and a little tower with a cross
+      g.fillStyle = look.roof; g.beginPath(); g.moveTo(px - 2, by - 96); g.quadraticCurveTo(px + 34, by - 132, px + 70, by - 96); g.fill(); g.stroke();
+      g.fillStyle = "#4ab868"; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(px + 10 + i * 12, by - 104 - Math.sin(i / 4 * Math.PI) * 12, 4, 0, 7); g.fill(); }
+      g.fillStyle = "#f4ecd8"; g.fillRect(px + 6, by - 122, 6, 22); g.strokeRect(px + 6, by - 122, 6, 22); g.strokeStyle = "#3a8ad8"; g.lineWidth = 2; g.beginPath(); g.moveTo(px + 9, by - 130); g.lineTo(px + 9, by - 122); g.moveTo(px + 5, by - 126); g.lineTo(px + 13, by - 126); g.stroke(); g.strokeStyle = OUT; g.lineWidth = 2;
+      // balconies like masks
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) { const bx = px + 8 + i * 20, byy = by - 84 + r * 24; g.fillStyle = "#e8e4d8"; g.beginPath(); g.moveTo(bx, byy); g.quadraticCurveTo(bx + 8, byy - 6, bx + 16, byy); g.lineTo(bx + 14, byy + 10); g.lineTo(bx + 2, byy + 10); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = "#2a2a30"; g.beginPath(); g.arc(bx + 5, byy + 3, 1.6, 0, 7); g.arc(bx + 11, byy + 3, 1.6, 0, 7); g.fill(); }
+    } else {
+      // a low wavy roof edge with a row of little round chimneys
+      g.fillStyle = look.roof; g.beginPath(); g.moveTo(px - 2, by - 96);
+      for (let i = 0; i <= 6; i++) g.quadraticCurveTo(px - 2 + i * 12 - 6, by - 106 - (i % 2) * 4, px - 2 + i * 12, by - 100); g.lineTo(px + 70, by - 96); g.closePath(); g.fill(); g.stroke();
+      for (const cx of [14, 34, 54]) { g.fillStyle = look.tiles[0]; g.fillRect(px + cx - 3, by - 114, 6, 10); g.strokeRect(px + cx - 3, by - 114, 6, 10); g.beginPath(); g.arc(px + cx, by - 115, 4, Math.PI, 0); g.fill(); g.stroke(); }
+      // windows with curly iron balconies
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) { const bx = px + 8 + i * 20, byy = by - 86 + r * 24;
+        g.fillStyle = "#3a4a5a"; g.beginPath(); g.moveTo(bx + 3, byy + 12); g.lineTo(bx + 3, byy + 2); g.quadraticCurveTo(bx + 8, byy - 4, bx + 13, byy + 2); g.lineTo(bx + 13, byy + 12); g.fill();
+        g.strokeStyle = "#2a2a30"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(bx, byy + 12); g.lineTo(bx + 16, byy + 12);
+        for (let k = 0; k < 4; k++) { g.moveTo(bx + 2 + k * 4, byy + 12); g.quadraticCurveTo(bx + 4 + k * 4, byy + 16, bx + 2 + k * 4, byy + 19); } g.stroke(); g.strokeStyle = OUT; g.lineWidth = 2; }
+    }
     // the ground floor: big windows with bone-like columns
     g.fillStyle = "#d8ccb0"; g.fillRect(px, by - 30, 68, 30); g.strokeRect(px, by - 30, 68, 30);
     g.fillStyle = "#3a4a5a"; g.beginPath(); g.ellipse(px + 34, by - 14, 26, 12, 0, 0, 7); g.fill();
