@@ -817,4 +817,12 @@ $("ticker").onclick = nextJoke;
 setInterval(() => { if (state === "title") nextJoke(); }, 9000);
 
 $("hMenu").onclick = toTitle;
-$("hSound").onclick = () => { muted = !muted; $("hSound").textContent = muted ? "🔇" : "🔊"; if (typeof musicFollow === "function") musicFollow(state); };
+$("hSound").onclick = () => {
+  muted = !muted;
+  $("hSound").textContent = muted ? "🔇" : "🔊";
+  $("hSound").setAttribute("aria-pressed", String(!muted));
+  if (typeof updateMasterVolume === "function") updateMasterVolume();
+  if (muted && typeof stopSpeaking === "function") stopSpeaking();
+  if (typeof ambFollow === "function") ambFollow(state);
+  if (typeof musicFollow === "function") musicFollow(state);
+};

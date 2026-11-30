@@ -11,6 +11,18 @@ function persist() { try { localStorage.setItem("cabin-week", JSON.stringify(sav
    GELUID
    ===================================================================== */
 let actx = null, muted = false;
+let MASTER_GAIN = null;
+function masterAudioOutput(a) {
+  if (!MASTER_GAIN) {
+    MASTER_GAIN = a.createGain();
+    MASTER_GAIN.gain.value = muted ? 0 : 1;
+    MASTER_GAIN.connect(a.destination);
+  }
+  return MASTER_GAIN;
+}
+function updateMasterVolume() {
+  if (MASTER_GAIN) MASTER_GAIN.gain.setValueAtTime(muted ? 0 : 1, actx.currentTime);
+}
 const EFFECTS_KEY = "cabin-week-effects";
 let effectsOn = (() => { try { return localStorage.getItem(EFFECTS_KEY) !== "0"; } catch (e) { return true; } })();
 let EFFECTS_GAIN = null;
@@ -22,7 +34,7 @@ function effectsOutput(a) {
   if (!EFFECTS_GAIN) {
     EFFECTS_GAIN = a.createGain();
     EFFECTS_GAIN.gain.value = effectsVolume();
-    EFFECTS_GAIN.connect(a.destination);
+    EFFECTS_GAIN.connect(masterAudioOutput(a));
   }
   return EFFECTS_GAIN;
 }

@@ -64,7 +64,7 @@ function musicFollow(s) {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === "suspended") actx.resume();
     const master = actx.createGain();
-    master.gain.value = .35 * (typeof soundVolume === "function" ? soundVolume("music") : 1); master.connect(actx.destination);
+    master.gain.value = .35 * (typeof soundVolume === "function" ? soundVolume("music") : 1); master.connect(typeof masterAudioOutput === "function" ? masterAudioOutput(actx) : actx.destination);
     MUSIC = { id, level: L, theme, master, step: 0, next: actx.currentTime + .03, timer: null };
     musicTick();
     MUSIC.timer = setInterval(musicTick, 100);
