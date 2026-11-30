@@ -5068,7 +5068,7 @@ function render() {
       if (it.type === "coin" && L.d.coin === "lego") drawLegoBrick(cx2, cy2 + 2, LEGO_COLS[Math.floor(hash(it.x) * 5)]);
       else emoji(it.type === "coin" ? L.d.coin : "🍫", cx2, cy2, it.type === "coin" ? 22 : 24);
       if ((frame + it.x) % 120 < 14) sparkle(cx2 + 8, cy2 - 8, 3, frame / 10);
-    } else drawItem(it.type === "key" ? L.d.keyType : L.d.questType, cx2, cy2, frame * 16);
+    } else drawItem(it.type === "key" ? L.d.keyType : L.d.questType, cx2, cy2, frame * 16, it.type === "key" ? L.d.keyLook : null);
   }
 
   // `cool` (Iceland): no snow, but a summer of 12 degrees, so the coats stay on
