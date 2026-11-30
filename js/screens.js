@@ -452,6 +452,22 @@ function tuscanyScene(idx) {
   return introScene(scenes[idx], ["#c6e2df", "#b5c693"]);
 }
 
+function brittanyScene(idx) {
+  const coast = `<rect width="320" height="76" fill="#b9cdd4"/><path d="M0 43q42-13 81-3t80-1q60-10 159 3v34H0z" fill="#8da79b"/><path d="M0 46h320v30H0z" fill="#799faa"/><path d="M0 62q70-7 140-2t180-2v18H0z" fill="#c6c6ae"/>`;
+  const house = `<path d="M-25 60V37L0 22l25 15v23z" fill="#d2cbbb" stroke="#958f84" stroke-width="1.5"/><path d="M-29 37L0 19l29 18" fill="#69767a" stroke="#647074" stroke-width="2"/><path d="M-18 41h9v9h-9zm27 0h9v9H9z" fill="#7197a0"/><path d="M-4 60V44h8v16" fill="#68818a"/>`;
+  const scenes = [
+    `${coast}<g transform="translate(91 0)">${house}</g><path d="M151 58h46l-7 7h-32z" fill="#8f6c59" stroke="#706357"/><path d="M174 57V38m0 1l14 14h-14z" fill="#e8e4d7" stroke="#a8aca2"/><path d="M223 62q2-6 10-6t10 6" fill="#9ba8a3" stroke="#758982"/><circle cx="244" cy="58" r="3" fill="#a8b3ab"/>`,
+    `${coast}<path d="M0 58h320v18H0z" fill="#d1c6ac"/><path d="M112 58l12-15 13-7 7-14 16-6 16 6 7 14 13 7 12 15z" fill="#aaa99a" stroke="#858a80"/><path d="M142 35V23h36v12zm8-12V12h20v11zm7-11V5h6v7" fill="#d4d0bf" stroke="#918f83"/><path d="M160 5V1" stroke="#766f68" stroke-width="1.5"/><path d="M27 57h54m-49 0v9m15-9v9m15-9v9m14-9v9M235 57h54m-49 0v9m15-9v9m15-9v9m14-9v9" stroke="#8c7862" stroke-width="2"/>`,
+    `${coast}<g transform="translate(70 0)">${house}</g><g transform="translate(237 -4) scale(.8)">${house}</g><path d="M120 59h84v5h-84z" fill="#826b58"/><ellipse cx="160" cy="56" rx="29" ry="5" fill="#5f5c55"/><path d="M139 55q0-7 21-7t21 7q-20 5-42 0z" fill="#e8c984" stroke="#c29f6d"/><path d="M155 51q8-2 13 2" fill="none" stroke="#b48b5e" stroke-width="1.5"/><path d="M189 55h20" stroke="#5f5c55" stroke-width="3"/>`,
+    `${coast}<path d="M0 52q80-11 160-2t160-2v28H0z" fill="#9daf91"/><path d="M35 64l2-19 6-4 5 5 2 18zm30-1l1-29 8-4 7 6 1 27zm42 0l2-23 6-5 6 5 2 23zm45 1l3-32 8-5 7 7 1 30zm48-1l1-21 7-5 6 7 1 19zm42 0l2-28 7-5 6 7 2 26z" fill="#a4a599" stroke="#777f75" stroke-width="1.5"/><path d="M0 70q80-5 160 0t160-2" stroke="#c1c4aa" stroke-width="2"/>`,
+    `${coast}<path d="M29 64q-4-15 10-20 12-4 18 10 8-6 18 3l2 7zm68 0q-4-12 8-18 11-5 20 7 10-4 18 11zm94 0q-4-16 12-20 13-4 20 9 10-5 19 11z" fill="#cfb2a9" stroke="#a9918c" stroke-width="2"/><path d="M261 56l4-26h13l4 26z" fill="#eee8d8" stroke="#929894"/><path d="M263 29h16l-3-7h-10z" fill="#b77c70"/>`,
+    `<rect width="320" height="76" fill="#8d9fa8"/><path d="M0 49q40-13 80 0t80-2q40-12 80 0t80 0v29H0z" fill="#5d7e8b"/><path d="M0 63q75-11 150-3t170-4v20H0z" fill="#858e84"/><path d="M143 60l5-37h25l5 37z" fill="#e4e3d8" stroke="#7d8786" stroke-width="2"/><path d="M146 23h29l-5-9h-19z" fill="#a1675f"/><path d="M154 16V9h12v7" fill="#efcf91" stroke="#808b89"/><path d="M22 51q9-8 18 0t18 0m179 4q10-8 20 0t20 0" fill="none" stroke="#d3e2e0" stroke-width="3"/><path d="M40 15l-6 10m45-14l-6 10m149-7l-6 10m44-8l-6 10" stroke="#c7d7da" stroke-width="1.5"/>`,
+    `${coast}<path d="M0 58h320v18H0z" fill="#c7bfa9"/><path d="M18 57V35h21v22zm23 0V28h23v29zm25 0V34h20v23zm22 0V25h20v32zm22 0V36h21v21z" fill="#c5c3b4" stroke="#8f938b"/><path d="M39 28l13-10 14 10m20-3l12-10 13 10" fill="#788184" stroke="#788184"/><path d="M14 56h127v6H14z" fill="#a5a99f" stroke="#858b85"/><path d="M197 56V42h65v14z" fill="#b5b4a6" stroke="#898e85"/><path d="M195 42h69l-5-5h-59z" fill="#8b9290"/><path d="M141 63h52" stroke="#8a7967" stroke-width="2" stroke-dasharray="7 4"/>`,
+    `<rect width="320" height="76" fill="#bbcdd0"/><path d="M0 50q80-15 160-3t160-3v32H0z" fill="#91aa8d"/><path d="M0 61q80-8 160 0t160-3v18H0z" fill="#b7be99"/><path d="M54 61V36m-15 0q-5-13 15-17 20 4 15 17-15 9-30 0z" fill="#8ba276" stroke="#786c56" stroke-width="2"/><g fill="#c66b59"><circle cx="47" cy="31" r="3"/><circle cx="61" cy="28" r="3"/><circle cx="55" cy="39" r="3"/></g><path d="M110 60V37h89v23z" fill="#c4b8a4" stroke="#938c7d"/><path d="M105 37l50-18 49 18" fill="#768183" stroke="#657175" stroke-width="2"/><path d="M120 42h11v9h-11zm58 0h11v9h-11z" fill="#e3cd97"/><circle cx="225" cy="43" r="4" fill="#e0b696"/><circle cx="250" cy="43" r="4" fill="#e0b696"/><path d="M221 48h8l2 10h-12zm25 0h8l2 10h-12z" fill="#b97261"/><path d="M229 51l17 0m-24 7l-4 7m10-7l4 7m15-7l-4 7m10-7l4 7" stroke="#78695b" stroke-width="2"/>`
+  ];
+  return introScene(scenes[idx], idx === 5 ? ["#8d9fa8", "#5d7e8b"] : ["#b9cdd4", "#799faa"]);
+}
+
 function showIntro() {
   const d = L.d;
   setScreen("intro");
@@ -470,7 +486,8 @@ function showIntro() {
                           : REGION.id === "veneto" && L.idx >= 0 && L.idx <= 7 ? venetoScene(L.idx)
                             : REGION.id === "catalonia" && L.idx >= 0 && L.idx <= 7 ? cataloniaScene(L.idx)
                               : REGION.id === "greece" && L.idx >= 0 && L.idx <= 7 ? greeceScene(L.idx)
-                                : REGION.id === "tuscany" && L.idx >= 0 && L.idx <= 7 ? tuscanyScene(L.idx) : "";
+                                : REGION.id === "tuscany" && L.idx >= 0 && L.idx <= 7 ? tuscanyScene(L.idx)
+                                  : REGION.id === "brittany" && L.idx >= 0 && L.idx <= 7 ? brittanyScene(L.idx) : "";
   const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2>${illustration}<p>${d.sub}</p>`;
   card(head + `<ul class="missions">
       <li>${d.keyHud} ${T(`Find <b>3 ${d.keyName}</b>. Without them you can't get to the exit.`, `Vind <b>3 ${d.keyName}</b>. Zonder kom je niet bij de uitgang.`)}</li>

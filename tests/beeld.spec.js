@@ -187,7 +187,7 @@ test('arrival and departure cards fit on a small landscape screen in both langua
   }
 });
 
-for (const region of ['iceland', 'ardennes', 'pole', 'tirol', 'norway', 'netherlands', 'dalmatia', 'smaland', 'scotland', 'ardeche', 'veneto', 'catalonia', 'greece', 'tuscany']) {
+for (const region of ['iceland', 'ardennes', 'pole', 'tirol', 'norway', 'netherlands', 'dalmatia', 'smaland', 'scotland', 'ardeche', 'veneto', 'catalonia', 'greece', 'tuscany', 'brittany']) {
   test(`${region}: every day has its own picture and can start immediately`, async ({ page }) => {
     await seed(page, { region, unlocked: 8 });
     const illustrations = [];
@@ -201,8 +201,6 @@ for (const region of ['iceland', 'ardennes', 'pole', 'tirol', 'norway', 'netherl
       await expect(page.locator('#hud')).toBeVisible();
     }
     expect(new Set(illustrations).size).toBe(8);
-    await page.evaluate(() => { setRegion('brittany'); startLevel(2); });
-    await expect(page.locator('#card .scene-illustration')).toHaveCount(0);
   });
 
   test(`${region}: intro illustrations fit in both languages`, async ({ page }) => {
