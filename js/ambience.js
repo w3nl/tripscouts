@@ -145,12 +145,13 @@ function ambStop() {
 }
 function ambStart(d) {
   const k = ambKind(d), key = d && JSON.stringify(k) + d.name;
+  if (muted) { ambStop(); return; }
   if (AMB && AMB.key === key) return;
   ambStop();
-  if (!k || !ambOn || muted) return;
+  if (!k || !ambOn) return;
   const a = ambAudio(); if (!a) return;
   try {
-    const master = a.createGain(); master.gain.setValueAtTime(.0001, a.currentTime); master.gain.setTargetAtTime(.7 * (typeof soundVolume === "function" ? soundVolume("ambience") : 1), a.currentTime, .8); master.connect(a.destination);
+    const master = a.createGain(); master.gain.setValueAtTime(.0001, a.currentTime); master.gain.setTargetAtTime(.7 * (typeof soundVolume === "function" ? soundVolume("ambience") : 1), a.currentTime, .8); master.connect(typeof masterAudioOutput === "function" ? masterAudioOutput(a) : a.destination);
     AMB = { key, k, master, beds: [], shower: null, wait: ambR(2, 5) };
     for (const b of new Set(k.beds)) { const n = ambBed(a, b, master); AMB.beds.push(...n); if (n.shower) AMB.shower = n.shower; }
     // every quarter of a second: perhaps a little sound, and the shower follows the weather
@@ -186,7 +187,7 @@ $("ambBtn").onclick = () => {
   try { localStorage.setItem(AMB_KEY, ambOn ? "1" : "0"); } catch (e) {}
   showAmb(); tone(700, .04, "triangle", .04);
   // a little taste of it in the menu
-  if (ambOn) { const a = ambAudio(); if (a) { AMB = AMB || { key: "taste", k: { events: [] }, master: a.createGain(), beds: [], wait: 9 }; AMB.master.gain.value = .7 * (typeof soundVolume === "function" ? soundVolume("ambience") : 1); AMB.master.connect(a.destination); AMB_EVENTS.bird(); setTimeout(() => { if (AMB && AMB.key === "taste") ambStop(); }, 1500); } }
+  if (ambOn) { const a = ambAudio(); if (a) { AMB = AMB || { key: "taste", k: { events: [] }, master: a.createGain(), beds: [], wait: 9 }; AMB.master.gain.value = .7 * (typeof soundVolume === "function" ? soundVolume("ambience") : 1); AMB.master.connect(typeof masterAudioOutput === "function" ? masterAudioOutput(a) : a.destination); AMB_EVENTS.bird(); setTimeout(() => { if (AMB && AMB.key === "taste") ambStop(); }, 1500); } }
   else ambStop();
 };
 showAmb();

@@ -49,7 +49,7 @@ function voicesFor(lang) {
 }
 
 function speakLine(name, text, calm) {
-  if (!canSpeak || !voiceOn) return;
+  if (!canSpeak || !voiceOn || muted) return;
   speechSynthesis.cancel();
   // emoji and arrows are for the eyes: leave them out of the speech
   const clean = String(text).replace(/[\u{1F000}-\u{1FFFF}\u{2190}-\u{21FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F\u200D]/gu, " ").replace(/…/g, "... ").replace(/\s+/g, " ").trim();

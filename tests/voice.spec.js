@@ -21,6 +21,78 @@ const talkTo = async (page, name) => {
   return n.name;
 };
 
+test('the in-game mute silences every sound without changing its settings', async ({ page }) => {
+  await page.addInitScript(recorder);
+  await seed(page);
+  await page.evaluate(() => {
+    for (const kind of ['voice', 'ambience', 'music']) localStorage.setItem('cabin-week-' + kind, '1');
+    for (const [kind, value] of [['effects', '40'], ['voice', '50'], ['ambience', '60'], ['music', '70']])
+      localStorage.setItem('cabin-week-' + kind + '-volume', value);
+  });
+  await page.reload();
+  await page.evaluate(() => {
+    window.__links = [];
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (destination, ...args) {
+      window.__links.push([this, destination]);
+      return connect.call(this, destination, ...args);
+    };
+  });
+  await startDay(page, 0);
+  await page.evaluate(() => { SFX.geyser(); speakLine('Paul', 'Before muting'); });
+  await expect.poll(() => page.evaluate(() => !!AMB && !!MUSIC && !!speaking)).toBe(true);
+  const before = await page.evaluate(() => ({ spoken: __spoken.length, cancels: __cancels }));
+  await page.locator('#hSound').click();
+  await expect(page.locator('#hSound')).toHaveAttribute('aria-pressed', 'false');
+  const mutedState = await page.evaluate(() => ({
+    muted, ambience: !!AMB, music: !!MUSIC, speaking: !!speaking, cancels: __cancels,
+    output: typeof MASTER_GAIN === 'undefined' || !MASTER_GAIN ? null : MASTER_GAIN.gain.value
+  }));
+  expect(mutedState).toMatchObject({ muted: true, ambience: false, music: false, speaking: false, output: 0 });
+  expect(mutedState.cancels).toBeGreaterThan(before.cancels);
+  await page.evaluate(() => { speakLine('Paul', 'While muted'); SFX.jump(); });
+  expect((await spoken(page)).length).toBe(before.spoken);
+  await page.locator('#hSound').click();
+  await expect(page.locator('#hSound')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => page.evaluate(() => !!AMB && !!MUSIC)).toBe(true);
+  const restored = await page.evaluate(() => {
+    speakLine('Paul', 'After muting');
+    return {
+      output: MASTER_GAIN.gain.value,
+      connected: [EFFECTS_GAIN, AMB.master, MUSIC.master].map(node => __links.some(([from, to]) => from === node && to === MASTER_GAIN)),
+      enabled: [effectsOn, voiceOn, ambOn, musicOn],
+      volumes: ['effects', 'voice', 'ambience', 'music'].map(soundVolume),
+      last: __spoken.at(-1)
+    };
+  });
+  expect(restored.output).toBe(1);
+  expect(restored.connected).toEqual([true, true, true]);
+  expect(restored.enabled).toEqual([true, true, true, true]);
+  expect(restored.volumes).toEqual([.4, .5, .6, .7]);
+  expect(restored.last.text).toBe('After muting');
+  expect(restored.last.volume).toBeCloseTo(.45);
+});
+
+test('mute stays active in settings and does not enable sounds that were off', async ({ page }) => {
+  await page.addInitScript(recorder);
+  await seed(page);
+  await startDay(page, 0);
+  await page.locator('#hSound').click();
+  await page.locator('#hMenu').click();
+  await page.locator('#settingsOpen').click();
+  await page.locator('#voiceBtn').click();
+  await page.locator('#ambBtn').click();
+  expect(await spoken(page)).toEqual([]);
+  expect(await page.evaluate(() => MASTER_GAIN.gain.value)).toBe(0);
+  await page.locator('#settingsBack').click();
+  await startDay(page, 0);
+  await page.locator('#hSound').click();
+  await expect.poll(() => page.evaluate(() => !!AMB)).toBe(true);
+  expect(await page.evaluate(() => ({ music: !!MUSIC, musicOn, effectsOn }))).toEqual({ music: false, musicOn: false, effectsOn: true });
+  await page.evaluate(() => speakLine('Paul', 'Voices are back'));
+  expect((await spoken(page)).at(-1).text).toBe('Voices are back');
+});
+
 test('voices are off by default; when on, every line is read aloud, each person in their own voice', async ({ page }) => {
   await page.addInitScript(recorder);
   await seed(page);
