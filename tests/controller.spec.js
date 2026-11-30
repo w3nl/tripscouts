@@ -40,6 +40,24 @@ test('instellingen en uitleg zijn met de controller te openen en met B te sluite
   }
 });
 
+test('de controller kan de afzonderlijke volumes aanpassen', async ({ page }) => {
+  await fakePad(page);
+  await seed(page);
+  await page.locator('#settingsOpen').click();
+  for (const [button, id] of [['voiceBtn', 'voiceVolume'], ['ambBtn', 'ambienceVolume'], ['musicBtn', 'musicVolume']]) {
+    if (!await page.locator('#' + id).isVisible()) continue;
+    await page.locator('#' + button).focus();
+    await press(page, BTN.DOWN);
+    await expect(page.locator('#' + id)).toBeFocused();
+    await press(page, BTN.LEFT);
+    await expect(page.locator('#' + id)).toHaveValue('90');
+    await press(page, BTN.RIGHT);
+    await expect(page.locator('#' + id)).toHaveValue('100');
+    await press(page, BTN.UP);
+    await expect(page.locator('#' + button)).toBeFocused();
+  }
+});
+
 for (const [region, day, kind] of [['ardennes', 1, 'railbike'], ['netherlands', 5, 'bike']]) test(`op de ${kind} buk je met de controller zolang je omlaag of X vasthoudt`, async ({ page }) => {
   await fakePad(page);
   await seed(page, { unlocked: 8, region });

@@ -6,7 +6,7 @@ const { seed, startDay, put, skip } = require('./helpers');
 const recorder = () => {
   window.__spoken = []; window.__cancels = 0;
   Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
-    speak: u => window.__spoken.push({ text: u.text, lang: u.lang, pitch: u.pitch, rate: u.rate }),
+    speak: u => window.__spoken.push({ text: u.text, lang: u.lang, pitch: u.pitch, rate: u.rate, volume: u.volume }),
     cancel: () => { window.__cancels++; },
     getVoices: () => []
   } });
@@ -99,11 +99,26 @@ test('where the browser cannot speak (like an Android WebView), there is no Voic
   await seed(page);
   await page.locator('#settingsOpen').click();
   await expect(page.locator('#voiceBtn')).toBeHidden();
+  await expect(page.locator('#voiceVolumeRow')).toBeHidden();
   await page.locator('#settingsBack').click();
   // and talking still works, silently
   await startDay(page, 0);
   await talkTo(page);
   await skip(page);
+});
+
+test('voice volume applies to spoken lines and is remembered independently', async ({ page }) => {
+  await page.addInitScript(recorder);
+  await seed(page);
+  await page.locator('#settingsOpen').click();
+  await page.locator('#voiceVolume').fill('40');
+  await page.locator('#voiceBtn').click();
+  await expect.poll(async () => (await spoken(page)).length).toBe(1);
+  expect((await spoken(page))[0].volume).toBeCloseTo(.36);
+  await page.reload();
+  await expect(page.locator('#voiceVolume')).toHaveValue('40');
+  await page.evaluate(() => speakLine('Paul', 'Hello'));
+  expect((await spoken(page)).at(-1).volume).toBeCloseTo(.36);
 });
 
 test('a girl sounds like a girl, a man like a man: the right kind of device voice, and the pitch for their age', async ({ page }) => {

@@ -126,6 +126,12 @@
         <button type="button" class="lang" id="installAgain" aria-controls="installBar" data-nl="📲 Installeren" hidden>📲 Install</button>
         <button type="button" class="lang voice" id="voiceBtn" aria-pressed="false" hidden>🔈 Voices off</button>
         <button type="button" class="lang voice" id="ambBtn" aria-pressed="false">🌲 Ambience off</button>
+        <button type="button" class="lang voice" id="musicBtn" aria-pressed="false">🎵 Music off</button>
+      </div>
+      <div class="sound-volumes">
+        <label id="voiceVolumeRow" hidden><span data-nl="Stemmen">Voices</span><input id="voiceVolume" type="range" min="0" max="100" step="10" value="100" aria-label="Voices volume" data-nl-label="Volume stemmen"><output for="voiceVolume">100%</output></label>
+        <label><span data-nl="Sfeer">Ambience</span><input id="ambienceVolume" type="range" min="0" max="100" step="10" value="100" aria-label="Ambience volume" data-nl-label="Volume sfeergeluid"><output for="ambienceVolume">100%</output></label>
+        <label><span data-nl="Muziek">Music</span><input id="musicVolume" type="range" min="0" max="100" step="10" value="100" aria-label="Music volume" data-nl-label="Volume muziek"><output for="musicVolume">100%</output></label>
       </div>
       <div class="cta"><button type="button" class="btn ghost" id="settingsBack" data-nl="Terug">Back</button></div>
     </div>
@@ -272,6 +278,8 @@
 <script src="js/transfer.js"></script>
 <script src="js/voice.js"></script>
   <script src="js/ambience.js"></script>
+<script src="js/music.js"></script>
+<script src="js/volume.js"></script>
 <script src="js/gamepad.js"></script>
 <script src="js/app.js"></script>
 </body>

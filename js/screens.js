@@ -49,6 +49,7 @@ function setScreen(s) {
   else if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   menuAutoFocus();
   if (typeof ambFollow === "function") ambFollow(s);
+  if (typeof musicFollow === "function") musicFollow(s);
   if (typeof updateHints === "function") updateHints();
 }
 function card(html, buttons) {
@@ -809,4 +810,4 @@ $("ticker").onclick = nextJoke;
 setInterval(() => { if (state === "title") nextJoke(); }, 9000);
 
 $("hMenu").onclick = toTitle;
-$("hSound").onclick = () => { muted = !muted; $("hSound").textContent = muted ? "🔇" : "🔊"; };
+$("hSound").onclick = () => { muted = !muted; $("hSound").textContent = muted ? "🔇" : "🔊"; if (typeof musicFollow === "function") musicFollow(state); };

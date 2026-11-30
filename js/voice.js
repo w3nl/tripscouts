@@ -66,7 +66,7 @@ function speakLine(name, text, calm) {
       u.voice = pool[st.slot % pool.length];
     } else u.voice = vs.find(v => v.default) || vs[0];
   }
-  u.pitch = Math.max(0, Math.min(2, pitch)); u.rate = st.rate; u.volume = .9;
+  u.pitch = Math.max(0, Math.min(2, pitch)); u.rate = st.rate; u.volume = .9 * (typeof soundVolume === "function" ? soundVolume("voice") : 1);
   speaking = u;
   speechSynthesis.speak(u);
 }
