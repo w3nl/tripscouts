@@ -117,6 +117,43 @@ test('Iceland sea day shows the sailing ship and moves the sea without moving th
   await page.evaluate(() => startLevel(1));
   await expect(page.locator('.cruise-ship')).toHaveCSS('animation-name', 'none');
   await page.evaluate(() => startLevel(0));
+  await expect(page.locator('.cruise-arrival')).toBeVisible();
+});
+
+test('the Iceland cruise arrives and departs without delaying the cards', async ({ page }) => {
+  await seed(page, { region: 'iceland', unlocked: 8, lang: 'nl' });
+  await page.locator('#levels button').first().click();
+  await expect(page.locator('.cruise-arrival .cruise-vessel')).toHaveCSS('animation-name', 'cruise-arrive');
+  await expect(page.locator('#card .btn').first()).toBeEnabled();
+  const arrival = await page.locator('.cruise-arrival .cruise-vessel').evaluate(el => {
+    const animation = el.getAnimations()[0];
+    animation.pause(); animation.currentTime = 0;
+    const start = getComputedStyle(el).transform;
+    animation.currentTime = 7000;
+    return [start, getComputedStyle(el).transform];
+  });
+  expect(arrival[0]).not.toBe(arrival[1]);
+  await page.evaluate(() => { startLevel(7); completeLevel(); });
+  await expect(page.locator('.cruise-departure .cruise-vessel')).toHaveCSS('animation-name', 'cruise-depart');
+  await expect(page.locator('#card .btn').first()).toBeEnabled();
+  const departure = await page.locator('.cruise-departure .cruise-vessel').evaluate(el => {
+    const animation = el.getAnimations()[0];
+    animation.pause(); animation.currentTime = 0;
+    const start = getComputedStyle(el).transform;
+    animation.currentTime = 7000;
+    return [start, getComputedStyle(el).transform];
+  });
+  expect(departure[0]).not.toBe(departure[1]);
+  expect(await page.evaluate(() => prog().best[7])).toBeDefined();
+
+  await page.evaluate(() => { chooseGfx('low'); startLevel(0); });
+  await expect(page.locator('.cruise-vessel')).toHaveCSS('animation-name', 'none');
+  await page.evaluate(() => { startLevel(7); completeLevel(); });
+  await expect(page.locator('.cruise-vessel')).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => { chooseGfx('full'); startLevel(0); });
+  await expect(page.locator('.cruise-vessel')).toHaveCSS('animation-name', 'none');
+  await page.evaluate(() => { setRegion('brittany'); startLevel(0); });
   await expect(page.locator('.cruise-intro')).toHaveCount(0);
 });
 
@@ -132,6 +169,72 @@ test('the sailing intro keeps its play button visible on a small landscape scree
   });
   expect(boxes.ship[0]).toBeGreaterThanOrEqual(boxes.card[0]);
   expect(boxes.button[1]).toBeLessThanOrEqual(boxes.card[1]);
+});
+
+test('arrival and departure cards fit on a small landscape screen in both languages', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  for (const lang of ['en', 'nl']) {
+    await seed(page, { region: 'iceland', unlocked: 8, lang });
+    await page.locator('#levels button').first().click();
+    const fits = async () => page.evaluate(() => {
+      const card = document.querySelector('#card').getBoundingClientRect();
+      const button = document.querySelector('#card .btn').getBoundingClientRect();
+      return card.top >= 0 && button.bottom <= innerHeight;
+    });
+    expect(await fits()).toBe(true);
+    await page.evaluate(() => { startLevel(7); completeLevel(); });
+    expect(await fits()).toBe(true);
+  }
+});
+
+test('every Iceland day has its own illustration and can start immediately', async ({ page }) => {
+  await seed(page, { region: 'iceland', unlocked: 8 });
+  const illustrations = [];
+  for (let day = 0; day < 8; day++) {
+    await page.evaluate(day => startLevel(day), day);
+    const scene = page.locator('#card .scene-illustration');
+    await expect(scene).toBeVisible();
+    await expect(scene).toHaveAttribute('aria-hidden', 'true');
+    illustrations.push(await scene.locator('svg').innerHTML());
+    await page.locator('#card .btn').first().click();
+    await expect(page.locator('#hud')).toBeVisible();
+  }
+  expect(new Set(illustrations).size).toBe(8);
+  await page.evaluate(() => { setRegion('brittany'); startLevel(2); });
+  await expect(page.locator('#card .scene-illustration')).toHaveCount(0);
+});
+
+test('Iceland intro illustrations fit in both languages and respect reduced motion', async ({ page }) => {
+  for (const lang of ['en', 'nl']) {
+    await seed(page, { region: 'iceland', unlocked: 8, lang });
+    for (const size of [{ width: 960, height: 540 }, { width: 740, height: 360 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(size);
+      for (let day = 0; day < 8; day++) {
+        await page.evaluate(day => startLevel(day), day);
+        const scene = page.locator('#card .scene-illustration');
+        await expect(scene).toBeVisible();
+        if (size.width > size.height) {
+          const fits = await page.evaluate(() => {
+            const card = document.querySelector('#card').getBoundingClientRect();
+            const button = document.querySelector('#card .btn').getBoundingClientRect();
+            const missions = document.querySelector('#card .missions').getBoundingClientRect();
+            return card.top >= 0 && button.bottom <= innerHeight && missions.bottom <= innerHeight;
+          });
+          expect(fits, `${lang}, ${size.width}x${size.height}, day ${day + 1}`).toBe(true);
+        } else {
+          await page.locator('#card .btn').first().scrollIntoViewIfNeeded();
+          await expect(page.locator('#card .btn').first()).toBeInViewport();
+        }
+      }
+    }
+  }
+  await page.evaluate(() => { chooseGfx('full'); startLevel(3); });
+  await expect(page.locator('.scene-motion')).toHaveCSS('animation-name', 'scene-shimmer');
+  await page.evaluate(() => { chooseGfx('low'); startLevel(3); });
+  await expect(page.locator('.scene-motion')).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => { chooseGfx('full'); startLevel(3); });
+  await expect(page.locator('.scene-motion')).toHaveCSS('animation-name', 'none');
 });
 
 test('beeld automatisch: komen de beelden te laat tijdens het spelen, dan een stap minder scherp (en onthouden)', async ({ page }) => {

@@ -59,14 +59,22 @@ function card(html, buttons) {
   setTimeout(() => row.querySelector("button")?.focus(), 30);
 }
 
-function showIntro() {
-  const d = L.d;
-  setScreen("intro");
-  const cruise = d.theme === "dek" && d.scene === "ocean" ? `<div class="cruise-intro${typeof gfxEffectsLevel === "function" && !gfxEffectsLevel() ? " still" : ""}" aria-hidden="true">
-    <svg viewBox="0 0 320 76" preserveAspectRatio="xMidYMid slice">
+function cruiseScene(kind) {
+  const land = kind === "arrival" ? `<path d="M216 49l19-15 16-3 15-18 17 10 14-7 23 14v19z" fill="#668c79"/>
+      <path d="M241 49l17-17 20 1 11-7 31 16v7z" fill="#42765b"/>
+      <path d="M268 40v-7l6-4 6 4v7m5 1v-6l5-3 5 3v6" fill="#f3f1e7" stroke="#424c50" stroke-width="1"/>
+      <path d="M270 32l4-3 4 3m9 2l3-2 3 2" stroke="#a53732" stroke-width="2"/>
+      <path d="M251 47h69v5h-69z" fill="#7c817b"/>`
+    : kind === "departure" ? `<path d="M0 49V23l18-9 16 15 13-7 17 20 17 7z" fill="#555e65"/>
+      <path d="M0 49V34l19-7 14 13 13-5 20 14z" fill="#303941"/>
+      <path d="M0 48h78v4H0z" fill="#7c817b"/>` : "";
+  return `<div class="scene-illustration cruise-intro cruise-${kind}${typeof gfxEffectsLevel === "function" && !gfxEffectsLevel() ? " still" : ""}" aria-hidden="true">
+    <svg viewBox="0 0 320 76" preserveAspectRatio="xMidYMid meet">
       <rect width="320" height="76" fill="#a9c8da"/>
       <path d="M0 49h320v27H0z" fill="#2a6280"/>
+      ${land}
       <path d="M0 58h320M0 68h320" stroke="#88bacb" stroke-width="1" opacity=".6"/>
+      <g class="cruise-vessel">
       <g class="cruise-wake" fill="none" stroke="#e4f5f6" stroke-linecap="round">
         <path d="M27 58h65M48 63h35M8 67h49" stroke-width="2"/>
       </g>
@@ -81,9 +89,88 @@ function showIntro() {
         <path d="M125 27h52" stroke="#4c8299" stroke-width="2"/>
         <text x="169" y="50" text-anchor="middle" fill="#25466c" font-size="5" font-weight="bold">MS LUNDI</text>
       </g>
+      </g>
     </svg>
-  </div>` : "";
-  const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2>${cruise}<p>${d.sub}</p>`;
+  </div>`;
+}
+
+function icelandScene(idx) {
+  const scenes = [
+    // Reykjavík: the Hallgrímskirkja, colourful houses and the rainbow street.
+    `<rect width="320" height="76" fill="#accde0"/>
+     <path d="M0 49L45 33l45 14 43-16 46 18 42-19 52 19 47-12v39H0z" fill="#90a5ac"/>
+     <path d="M0 50h320v26H0z" fill="#637982"/>
+     <path d="M145 50V26h7V19h7V9h5V3h4v6h5v10h7v7h7v24z" fill="#edf0e9" stroke="#66777a" stroke-width="1.5"/>
+     <path d="M158 50V30h16v20m-10-29h5" fill="#92a8ae" stroke="#66777a" stroke-width="1.5"/>
+     <path d="M20 50V34h22v16m5 0V29h21v21m6 0V37h23v13m124 0V32h21v18m6 0V36h24v14m5 0V30h23v20" fill="#d36555" stroke="#536873" stroke-width="1.5"/>
+     <path d="M47 29l10-7 11 7M74 37l11-6 12 6M221 32l10-7 11 7M277 30l11-7 12 7" fill="#354a5b"/>
+     <path d="M25 38h4v5h-4zm10 0h4v5h-4zm17-5h4v5h-4zm9 0h4v5h-4zm18 8h4v5h-4zm148-5h4v5h-4zm26 4h4v5h-4zm29-6h4v5h-4z" fill="#fbe8b6"/>
+     <path d="M100 76l32-26h56l32 26z" fill="#d66058"/><path d="M111 76l26-26h8l-21 26z" fill="#e1ae55"/><path d="M124 76l21-26h9l-16 26z" fill="#e5d47a"/><path d="M138 76l16-26h9l-10 26z" fill="#80ae87"/><path d="M153 76l10-26h9l-4 26z" fill="#73a8bd"/><path d="M168 76l4-26h8l5 26z" fill="#927dae"/>`,
+    // Golden Circle: a geyser above a steaming hot pool.
+    `<rect width="320" height="76" fill="#a8c9dd"/>
+     <path d="M0 49l42-19 28 9 36-25 43 35 43-21 41 21 41-24 46 24v27H0z" fill="#849da6"/>
+     <path d="M0 50h320v26H0z" fill="#758b70"/>
+     <path d="M0 62q45-15 93-5t93 0q68-13 134 3v16H0z" fill="#8b9175"/>
+     <ellipse cx="157" cy="61" rx="77" ry="12" fill="#d9e3ce"/><ellipse cx="157" cy="61" rx="65" ry="8" fill="#63b8c5"/>
+     <g class="scene-motion"><path d="M145 59q-8-15 1-27l7 7-2-26 8 14 6-20 1 32 9-12q8 17-2 32z" fill="#e8faf8" stroke="#8ac4d2" stroke-width="1.5"/>
+       <path d="M154 54q-3-15 2-23m11 23q5-13 3-20" fill="none" stroke="#a8dbe2" stroke-width="2"/>
+       <circle cx="142" cy="27" r="2" fill="#eaf9f8"/><circle cx="178" cy="20" r="2" fill="#eaf9f8"/></g>
+     <path d="M40 56q-5-7 1-12m9 12q-5-7 1-12m203 11q-5-7 1-12m10 12q-5-7 1-12" fill="none" stroke="#eaf6ef" stroke-width="2" stroke-linecap="round"/>`,
+    // The south coast: waterfall, rainbow and an Icelandic horse.
+    `<rect width="320" height="76" fill="#b4d5e0"/>
+     <path d="M0 50V26l49-13 42 13 41-11 38 22 49-11 51 24z" fill="#70927f"/>
+     <path d="M0 50h320v26H0z" fill="#76a46e"/>
+     <path d="M42 25l24-4q-3 15 3 35H35q8-17 7-31z" fill="#e3f6f7"/>
+     <path d="M48 25q-2 17-6 29m13-30q0 17 2 29m5-28q0 13 4 29" stroke="#a9d8e0" stroke-width="2" fill="none"/>
+     <ellipse cx="52" cy="58" rx="31" ry="5" fill="#8cc8d3"/>
+     <g class="scene-motion" fill="none" stroke-width="2"><path d="M83 56a22 22 0 0 1 44 0" stroke="#dc6865"/><path d="M86 56a19 19 0 0 1 38 0" stroke="#e6c46c"/><path d="M89 56a16 16 0 0 1 32 0" stroke="#83b49b"/></g>
+     <g fill="#8b573b" stroke="#5d4338" stroke-width="1.5" stroke-linejoin="round"><path d="M202 53q-5-11 6-13h26l7 6-3 9-4 12h-5l1-12h-18l-3 12h-5l1-13z"/><path d="M234 45l3-14 8-4 8 5-2 7-10 2-1 8z"/></g>
+     <path d="M237 31l-4 12m6-15l-4 12m9-14l-5 12m-35 5l-8-4 5 10" stroke="#4b3935" stroke-width="3" stroke-linecap="round"/><circle cx="247" cy="33" r="1" fill="#273137"/>`,
+    // A volcano seen safely in the distance.
+    `<rect width="320" height="76" fill="#b9756d"/>
+     <path d="M0 49l30-8 39 8 53-30h56l51 30 48-10 43 10v27H0z" fill="#51454a"/>
+     <path d="M113 26l17-14 12 6 10-13 9 13 13-6 15 17-20-5-20 5-17-5z" fill="#67565a"/>
+     <g class="scene-motion"><path d="M144 25l7-15 6 12 6-18 6 21z" fill="#ffd47d"/><path d="M149 25l8-10 4 10 5-13 4 13z" fill="#ef7544"/><circle cx="143" cy="11" r="2" fill="#f9aa58"/><circle cx="175" cy="9" r="2" fill="#f9aa58"/></g>
+     <path d="M0 52q40-5 78 2l41-4 31-23 16 1 34 23q51-9 120 2v23H0z" fill="#303036"/>
+     <path d="M158 29l-5 10 8 5-9 5 9 4-6 7 11 4-3 12" fill="none" stroke="#ec7740" stroke-width="3"/>
+     <path d="M0 70l32-3 18 3m175 1l17-4 30 4m15-13l18-3" fill="none" stroke="#f59b4c" stroke-width="2"/>`,
+    // Glacier lagoon: icebergs and floes on blue water.
+    `<rect width="320" height="76" fill="#b8d5e1"/>
+     <path d="M0 49l39-20 34 9 44-23 39 17 47-19 39 23 38-15 40 28v27H0z" fill="#92a9b5"/>
+     <path d="M51 40l66-25 39 17 47-19 38 24-37-4-20 7-24-3-25 8-28-7-25 8z" fill="#e9f2f0"/>
+     <path d="M0 49h320v27H0z" fill="#49839a"/>
+     <path d="M29 61l7-13 14 2 7-8 15 19z" fill="#e3f5f5" stroke="#acd3df" stroke-width="1.5"/>
+     <path d="M123 62l13-21 16 3 10-14 19 32z" fill="#dcf3f5" stroke="#a8cfdd" stroke-width="1.5"/>
+     <path d="M145 61l17-31 19 32z" fill="#9acddd"/>
+     <path d="M227 60l9-10 12 3 8-11 18 18z" fill="#e7f6f4" stroke="#acd3df" stroke-width="1.5"/>
+     <g class="scene-motion" fill="none" stroke="#c7e9ed" stroke-width="1.5" stroke-linecap="round"><path d="M14 65h61m35 3h83m20-4h75"/><path d="M81 72h42m74 1h45"/></g>`,
+    // Vík: a puffin on the black beach and basalt stacks at sea.
+    `<rect width="320" height="76" fill="#abc7d4"/>
+     <path d="M0 49h320v27H0z" fill="#47778e"/>
+     <path d="M37 50l8-29 10-4 8 33zm27 0l6-20 8-3 7 23z" fill="#343c43"/>
+     <path d="M201 49l5-25 9-5 4 30m1 0l6-34 9-4 5 38m1 0l4-27 9-4 6 31m1 0l5-20 9-3 5 23" fill="#3c444b" stroke="#596269" stroke-width="1.5"/>
+     <path d="M0 69q44-9 87-5 34 3 73-3 57-7 160 2v13H0z" fill="#303238"/>
+     <path d="M0 65q31-4 58-2m22 2q20 2 42-2m158 0q20 0 40 4" fill="none" stroke="#d8e9e9" stroke-width="2"/>
+     <g transform="translate(156 42)"><ellipse cx="0" cy="13" rx="10" ry="13" fill="#27333d"/><ellipse cx="2" cy="16" rx="6" ry="9" fill="#f0f3ed"/>
+       <circle cx="0" cy="3" r="7" fill="#29343c"/><path d="M4 1l9 4-9 4z" fill="#ef843c" stroke="#a85832" stroke-width="1"/><circle cx="2" cy="2" r="1.2" fill="#f7f6ea"/>
+       <path d="M-5 25l-5 2m12-2l5 2" stroke="#e98239" stroke-width="2" stroke-linecap="round"/></g>`
+  ];
+  const colours = [
+    ["#accde0", "#637982"], ["#a8c9dd", "#758b70"], ["#b4d5e0", "#76a46e"],
+    ["#b9756d", "#303036"], ["#b8d5e1", "#49839a"], ["#abc7d4", "#47778e"]
+  ][idx - 2];
+  return `<div class="scene-illustration iceland-intro${typeof gfxEffectsLevel === "function" && !gfxEffectsLevel() ? " still" : ""}" style="--scene-sky:${colours[0]};--scene-ground:${colours[1]}" aria-hidden="true">
+    <svg viewBox="0 0 320 76" preserveAspectRatio="xMidYMid meet">${scenes[idx - 2]}</svg>
+  </div>`;
+}
+
+function showIntro() {
+  const d = L.d;
+  setScreen("intro");
+  const illustration = REGION.id === "iceland" && L.idx === 0 ? cruiseScene("arrival")
+    : d.theme === "dek" && d.scene === "ocean" ? cruiseScene("sea")
+      : REGION.id === "iceland" && L.idx >= 2 && L.idx <= 7 ? icelandScene(L.idx) : "";
+  const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2>${illustration}<p>${d.sub}</p>`;
   card(head + `<ul class="missions">
       <li>${d.keyHud} ${T(`Find <b>3 ${d.keyName}</b>. Without them you can't get to the exit.`, `Vind <b>3 ${d.keyName}</b>. Zonder kom je niet bij de uitgang.`)}</li>
       <li>${d.questHud} ${T(`Task: someone needs a <b>${d.questName}</b>. Talk to the people with a <b>!</b> above their head.`, `Opdracht: iemand zoekt een <b>${d.questName}</b>. Praat met de mensen met een <b>!</b> boven hun hoofd.`)}</li>
@@ -108,7 +195,8 @@ function completeLevel() {
       [...next, ["Menu", toTitle, true]]);
   } else {
     const scouted = REGIONS.filter(r => regionDone(r.id) >= r.levels.length).length;
-    card(`<div class="eyebrow">${T(`Trip scouted · all ${LEVELS.length} days`, `Reis verkend · alle ${LEVELS.length} dagen`)}</div><h2 style="font-size:34px;margin-top:6px">${REGION.finale[0]}</h2>
+    const cruise = REGION.id === "iceland" ? cruiseScene("departure") : "";
+    card(`<div class="eyebrow">${T(`Trip scouted · all ${LEVELS.length} days`, `Reis verkend · alle ${LEVELS.length} dagen`)}</div><h2 style="font-size:34px;margin-top:6px">${REGION.finale[0]}</h2>${cruise}
       <p>${REGION.finale[1]}</p>
       <p class="verdict"><b>${T("Scout's verdict", "Oordeel van de verkenner")}:</b> ${REGION.verdict}</p>
       <p>${scouted >= REGIONS.length
