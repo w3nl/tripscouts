@@ -369,6 +369,22 @@ function scotlandScene(idx) {
   return introScene(scenes[idx], idx === 3 ? ["#bd9e82", "#7c6656"] : ["#bdd5dc", "#a5bb8d"]);
 }
 
+function ardecheScene(idx) {
+  const valley = `<rect width="320" height="76" fill="#c6e3e7"/><circle cx="269" cy="14" r="9" fill="#ffe4a0"/><path d="M0 49l37-21 25 13 40-28 37 31 43-25 34 25 32-19 72 24v27H0z" fill="#b9c9ad"/><path d="M0 54q69-16 132-3t106-3q46-9 82 3v25H0z" fill="#8daf87"/><path d="M0 63q80-9 160-2t160-4v19H0z" fill="#c9cc9d"/>`;
+  const village = `<path d="M-25 55V35h22v20zm24 0V30h23v25zm25 0V37h20v18z" fill="#e1ceb0" stroke="#a5947b"/><path d="M-28 35l14-10 14 10m-3-5l14-10 14 10m-3 7l12-9 13 9" fill="#bb8062" stroke="#9e735b"/><path d="M-19 39h5v6h-5zm25-5h5v6H6zm24 7h5v6h-5z" fill="#77928e"/>`;
+  const scenes = [
+    `${valley}<path d="M67 60V40h45v20z" fill="#eee7d4" stroke="#a49d89"/><path d="M62 40l28-14 27 14" fill="#c98b6f" stroke="#aa745e" stroke-width="2"/><path d="M74 44h10v9H74zm21 0h10v9H95z" fill="#83b3b4"/><g transform="translate(197 0)">${village}</g><path d="M137 61q0-12 11-22 11 10 11 22z" fill="#dfb775" stroke="#927f65"/>`,
+    `${valley}<path d="M0 53h320v23H0z" fill="#75b9ad"/><path d="M76 56q-3-33 42-36h64q45 3 42 36h-27q-2-22-47-22t-47 22z" fill="#dbc9ab" stroke="#ac9c83" stroke-width="2"/><path d="M119 60h63l-9 6h-45z" fill="#c87851" stroke="#805d4a"/><circle cx="151" cy="46" r="4" fill="#e5b994"/><path d="M147 51h8v8h-8z" fill="#e9a14d"/><path d="M155 51l15 13" stroke="#735d4d" stroke-width="2"/>`,
+    `${valley}<g transform="translate(217 0)">${village}</g><path d="M60 62V40h55v22zm77 0V40h55v22z" fill="#ba9675" stroke="#806a58"/><path d="M55 40l6-11h54l6 11zm77 0l6-11h54l6 11z" fill="#e6c8a9" stroke="#967963"/><path d="M58 34h60m17 0h60" stroke="#b8695d" stroke-width="4"/><path d="M67 54h40m37 0h40" stroke="#795c4c" stroke-width="3"/><g fill="#e7bf73"><ellipse cx="76" cy="50" rx="8" ry="3"/><ellipse cx="94" cy="50" rx="8" ry="3"/><rect x="150" y="46" width="12" height="7" rx="2"/><rect x="169" y="46" width="12" height="7" rx="2"/></g>`,
+    `<rect width="320" height="76" fill="#76695d"/><path d="M0 0h320l-12 17-22-4-16 12-22-8-20 8-24-11-26 8-19-9-24 10-28-9-21 11-24-9-22 8L0 14z" fill="#5c554e"/><path d="M0 61q60-8 120-1t110-1q47-5 90 2v15H0z" fill="#554e49"/><path d="M83 47q4-8 15-8h14l7 7-5 6H89zM92 52l-3 8m16-8l2 8m8-13l9-10" fill="none" stroke="#ad6952" stroke-width="2.5"/><path d="M160 45q7-9 16-6l9 5 8-5 8 4-2 8h-35z" fill="none" stroke="#443f3c" stroke-width="2.5"/><path d="M232 61V45" stroke="#615047" stroke-width="3"/><path d="M227 46q-2-8 5-13 7 5 5 13z" fill="#f3b35e"/>`,
+    `${valley}<path d="M0 57q60-5 120 0t110-2q50-4 90 0v21H0z" fill="#a5a58e"/><path d="M0 64q72-6 145 0t175-2" stroke="#88799a" stroke-width="5" stroke-dasharray="4 4"/><path d="M0 71q72-6 145 0t175-2" stroke="#9785a9" stroke-width="5" stroke-dasharray="4 4"/><g fill="#e6bb53" stroke="#8c7c53" stroke-width="1"><circle cx="71" cy="48" r="5"/><circle cx="105" cy="45" r="5"/><circle cx="222" cy="47" r="5"/><circle cx="247" cy="43" r="5"/></g><path d="M71 53v9m34-12v10m117-8v10m25-14v11" stroke="#668255" stroke-width="2"/>`,
+    `${valley}<path d="M0 58q80-5 160 0t160-2v20H0z" fill="#87a875"/><path d="M28 52h264M28 63h264" stroke="#8a6c4e" stroke-width="2"/><path d="M43 49v18m44-18v18m44-18v18m44-18v18m44-18v18m44-18v18" stroke="#795f49" stroke-width="2"/><path d="M29 52q14-10 28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0" fill="none" stroke="#5d885c" stroke-width="5"/><g fill="#79628b"><circle cx="65" cy="56" r="3"/><circle cx="108" cy="57" r="3"/><circle cx="152" cy="56" r="3"/><circle cx="197" cy="57" r="3"/><circle cx="242" cy="56" r="3"/></g>`,
+    `${valley}<path d="M0 57h320v19H0z" fill="#80bdb1"/><path d="M0 54l70-20 35 20z" fill="#cfbea2"/><g transform="translate(55 -3)">${village}</g><path d="M182 59q-1-8 9-8h21q10 0 11 8v5h-41z" fill="#a3bbc0" stroke="#657578" stroke-width="1.5"/><path d="M191 51q2-9 11-9t11 9" fill="#d9e8e4" stroke="#657578"/><circle cx="190" cy="64" r="4" fill="#45545a"/><circle cx="215" cy="64" r="4" fill="#45545a"/>`,
+    `${valley}<g transform="translate(70 0)">${village}</g><path d="M0 65h320v11H0z" fill="#aaa898"/><path d="M0 70h320" stroke="#e9e9d8" stroke-width="1.5" stroke-dasharray="14 12"/><g transform="translate(177 43)"><path d="M0 13l7-8h32l10 8v7H0z" fill="#b6c3c4" stroke="#59676c" stroke-width="2"/><path d="M13 5l4-5h14l6 5z" fill="#d4e5e3" stroke="#59676c"/><circle cx="10" cy="20" r="4" fill="#34444a"/><circle cx="39" cy="20" r="4" fill="#34444a"/></g>`
+  ];
+  return introScene(scenes[idx], idx === 3 ? ["#76695d", "#554e49"] : ["#c6e3e7", "#c9cc9d"]);
+}
+
 function showIntro() {
   const d = L.d;
   setScreen("intro");
@@ -382,7 +398,8 @@ function showIntro() {
                 : REGION.id === "netherlands" && L.idx >= 0 && L.idx <= 7 ? netherlandsScene(L.idx)
                   : REGION.id === "dalmatia" && L.idx >= 0 && L.idx <= 7 ? dalmatiaScene(L.idx)
                     : REGION.id === "smaland" && L.idx >= 0 && L.idx <= 7 ? smalandScene(L.idx)
-                      : REGION.id === "scotland" && L.idx >= 0 && L.idx <= 7 ? scotlandScene(L.idx) : "";
+                      : REGION.id === "scotland" && L.idx >= 0 && L.idx <= 7 ? scotlandScene(L.idx)
+                        : REGION.id === "ardeche" && L.idx >= 0 && L.idx <= 7 ? ardecheScene(L.idx) : "";
   const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2>${illustration}<p>${d.sub}</p>`;
   card(head + `<ul class="missions">
       <li>${d.keyHud} ${T(`Find <b>3 ${d.keyName}</b>. Without them you can't get to the exit.`, `Vind <b>3 ${d.keyName}</b>. Zonder kom je niet bij de uitgang.`)}</li>
