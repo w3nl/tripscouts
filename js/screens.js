@@ -418,6 +418,23 @@ function cataloniaScene(idx) {
   return introScene(scenes[idx], idx === 5 ? ["#b78e9b", "#806b70"] : ["#b9e1e6", "#6fb8c5"]);
 }
 
+function greeceScene(idx) {
+  const sea = `<rect width="320" height="76" fill="#b9dfe8"/><circle cx="270" cy="14" r="9" fill="#ffe5aa"/><path d="M0 48q48-17 97-5t90-5q62-12 133 7v31H0z" fill="#9ab6a5"/><path d="M0 48h320v28H0z" fill="#639faf"/><path d="M0 64q74-6 148-2t172-3v17H0z" fill="#e1d5b9"/>`;
+  const house = `<path d="M-22 60V37h44v23z" fill="#f3f0e2" stroke="#b8bbae"/><path d="M-24 37h48l-4-5h-40z" fill="#e6e3d6"/><path d="M-15 42h8v8h-8zm21 0h8v8H6z" fill="#6194ae"/><path d="M-3 60V44h7v16" fill="#55839f"/>`;
+  const temple = `<path d="M-48 59h96v4h-96zm5-5h86v5h-86zm0-27l43-15 43 15z" fill="#e8dcc5" stroke="#a99b85" stroke-width="1.5"/><path d="M-39 29h78M-34 30v23m14-23v23m14-23v23m14-23v23m14-23v23m14-23v23" stroke="#eee5d3" stroke-width="6"/><path d="M-39 27h78" stroke="#a99b85" stroke-width="1.5"/>`;
+  const scenes = [
+    `${sea}<g transform="translate(78 0)">${house}</g><g transform="translate(143 -7) scale(.8)">${house}</g><path d="M179 54V35h28v19z" fill="#f2f0e3" stroke="#aab7b4"/><path d="M178 35q15-20 30 0z" fill="#6899b4" stroke="#6b8fa2"/><path d="M193 25v-6m-3 3h6" stroke="#7894a0" stroke-width="1.5"/><path d="M236 60q4-6 10-6t10 6" fill="#d2a27c" stroke="#9e806a"/>`,
+    `${sea}<path d="M48 61l34-22 25-6 25-10 29 6 22 12 38 20z" fill="#c6bea8"/><g transform="translate(141 -3) scale(.9)">${temple}</g><path d="M225 55V40h22v15zm25 0V34h20v21z" fill="#e7dfce" stroke="#aca99b"/>`,
+    `${sea}<g transform="translate(97 4) scale(.75)">${temple}</g><circle cx="213" cy="31" r="5" fill="#dfb593"/><path d="M209 36l-7 11 14 2 7-8" fill="none" stroke="#c8725e" stroke-width="5" stroke-linecap="round"/><path d="M203 47l-11 13m24-11l12 11" fill="none" stroke="#92745e" stroke-width="2"/><path d="M222 22q11-11 22 0m-21 1l4 4m15-4l-4 4" fill="none" stroke="#7d9d65" stroke-width="3"/>`,
+    `<rect width="320" height="76" fill="#c2dbe0"/><path d="M0 57l45-37 33 30 37-41 38 43 42-32 31 30 33-38 61 45v19H0z" fill="#a5aca1"/><path d="M0 60h320v16H0z" fill="#c3c4a4"/><path d="M104 60h94v4h-94zm5-6h84v6h-84zm-4-26l46-13 46 13z" fill="#e7dcc6" stroke="#a99e8c"/><path d="M115 30v24m14-24v24m14-24v24m14-24v24m14-24v24m14-24v24" stroke="#f3e9d8" stroke-width="5"/><path d="M232 59V42" stroke="#705848" stroke-width="3"/><path d="M227 43q-2-8 5-13 7 5 5 13z" fill="#edb65f"/>`,
+    `<rect width="320" height="76" fill="#bcd9dc"/><path d="M0 76V51q4-16 20-16t21 16v25zm49 0V35q4-22 21-22t22 22v41zm64 0V46q3-24 19-24t21 24v30zm72 0V33q5-22 23-22t22 22v43zm67 0V50q3-17 19-17t22 17v26z" fill="#9e9c8d"/><path d="M53 36V24h34v12zm135-3V21h37v12z" fill="#e4d8c6" stroke="#9e9283"/><path d="M50 24l20-8 20 8m95-3l22-8 22 8" fill="#a87866" stroke="#8e7062"/><path d="M161 21v26m-8 0h16l-3 10h-10z" fill="#b28b64" stroke="#735e50" stroke-width="1.5"/>`,
+    `${sea}<path d="M0 57q60-19 121-9t99-8q47-12 100-4v40H0z" fill="#776e6a"/><g transform="translate(78 -5)">${house}</g><g transform="translate(147 -12) scale(.8)">${house}</g><path d="M183 48V29h28v19z" fill="#f3f0e2"/><path d="M182 29q15-20 30 0z" fill="#6593ae"/><path d="M230 61q0-7 9-7t9 7" fill="#8a8277" stroke="#655e58"/>`,
+    `${sea}<path d="M47 61V46h40v15h-7l-4-9-5 9h-8l-3-9-5 9zm35-15l8-12 10 3-3 12z" fill="#b88c61" stroke="#806a52" stroke-width="2"/><path d="M90 35l-1-8 7 7" fill="#b88c61" stroke="#806a52" stroke-width="2"/><path d="M167 57h70l-10 8h-50z" fill="#9b745c" stroke="#765c4d"/><path d="M201 56V28m0 1l25 24h-25z" fill="#f4eee0" stroke="#b9b6a7"/>`,
+    `${sea}<path d="M0 76V29l40 9 32 38zm320 0V25l-43 14-29 37z" fill="#b9aa94"/><path d="M106 61V41h79v20z" fill="#e9ddc9" stroke="#a99d8b"/><path d="M101 41l45-15 44 15" fill="#bc8067" stroke="#9f725f"/><path d="M124 44v17m20-17v17m20-17v17" stroke="#b96755" stroke-width="5"/><path d="M214 59q5-7 13-7t12 7" fill="#9a866d" stroke="#786958"/><path d="M218 53l-4-6m18 6l4-6" stroke="#786958" stroke-width="2"/>`
+  ];
+  return introScene(scenes[idx], ["#b9dfe8", "#639faf"]);
+}
+
 function showIntro() {
   const d = L.d;
   setScreen("intro");
@@ -434,7 +451,8 @@ function showIntro() {
                       : REGION.id === "scotland" && L.idx >= 0 && L.idx <= 7 ? scotlandScene(L.idx)
                         : REGION.id === "ardeche" && L.idx >= 0 && L.idx <= 7 ? ardecheScene(L.idx)
                           : REGION.id === "veneto" && L.idx >= 0 && L.idx <= 7 ? venetoScene(L.idx)
-                            : REGION.id === "catalonia" && L.idx >= 0 && L.idx <= 7 ? cataloniaScene(L.idx) : "";
+                            : REGION.id === "catalonia" && L.idx >= 0 && L.idx <= 7 ? cataloniaScene(L.idx)
+                              : REGION.id === "greece" && L.idx >= 0 && L.idx <= 7 ? greeceScene(L.idx) : "";
   const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2>${illustration}<p>${d.sub}</p>`;
   card(head + `<ul class="missions">
       <li>${d.keyHud} ${T(`Find <b>3 ${d.keyName}</b>. Without them you can't get to the exit.`, `Vind <b>3 ${d.keyName}</b>. Zonder kom je niet bij de uitgang.`)}</li>
