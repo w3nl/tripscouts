@@ -134,6 +134,7 @@ The Linux app is listed at https://snapcraft.io/tripscouts (currently edge: `sud
   - **Netherlands intro illustrations:** the eight card scenes show the Zaanse Schans, Kinderdijk, an Amsterdam canal boat, Gouda by candlelight, skating in Giethoorn, a white bike on the Veluwe, a Wadden ferry and the drive home.
   - **Dalmatia intro illustrations:** the eight card scenes show the campsite, Krka waterfalls, Dubrovnik's walls, a SUP board, the Plitvice walkways, Zadar's sea organ, Šibenik's rocky beach and the drive home.
   - **Småland intro illustrations:** the eight card scenes show the lakeside cottage, fika, a moose, glassmaking, a midsummer pole, a canoe, the Swedish car meet and a Dala horse.
+  - **Scotland intro illustrations:** the eight card scenes show Glen Rowan, Loch Ness, a Highland castle, a ceilidh, an island ferry, Edinburgh's Old Town, music in Glasgow and a last look at the loch.
   - `keyPop` (Iceland, day 6): the text that pops up when you pick up one of the three things, instead of their name ("Protein! 💪" for the pots of skyr, drawn by `drawItem("skyr")`; "Opa! 💥" for the plates of Greece day 8, drawn by `drawItem("plate")`: a plate is smashed when you pick it up, with white and blue shards and `SFX.smash`).
   - `keyLook: "puffin"` (Iceland, day 8): `drawItem()` draws the cuddly puffins with orange feet and beaks. The underlying `keyType` remains the teddy emoji, so older cached drawing scripts still show a collectable.
   - `stalls`: the names on the market stalls of a level (otherwise mulled wine, waffles, and so on).
