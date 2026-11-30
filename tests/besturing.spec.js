@@ -370,6 +370,38 @@ for (const [region, day, kind] of RIDES) {
   });
 }
 
+test('Vespa: ruim en afwisselend geplaatste hindernissen zijn achter elkaar te springen', async ({ page }) => {
+  await seed(page, { region: 'tuscany', unlocked: 8 });
+  await startDay(page, 5);
+  const result = await simulate(page, () => {
+    const r = L.d.ride;
+    const obstacles = [...L.d.blocks, ...L.d.rocks]
+      .filter(([x]) => x >= r.x0 && x <= r.x1)
+      .map(([x]) => x).sort((a, b) => a - b);
+    const gaps = obstacles.slice(1).map((x, i) => x - obstacles[i]);
+    L.enemies = [];
+    P.x = (r.x0 + 1) * TS; P.y = groundTop(r.x0 + 1) * TS - P.h;
+    P.vx = P.vy = 0; P.onGround = true; P.inv = 0; P.hearts = 3;
+    held.right = true;
+    let next = 0, jumping = 0, jumps = 0;
+    for (let i = 0; i < 2000 && P.x < (r.x1 - 1) * TS && !P.rideCrash; i++) {
+      if (next < obstacles.length && P.onGround && obstacles[next] * TS - (P.x + P.w) <= 100) {
+        edges.push('jump'); held.jump = true; jumping = 30; next++; jumps++;
+      }
+      step();
+      if (jumping && --jumping === 0) held.jump = false;
+    }
+    held.right = held.jump = false;
+    return { gaps, count: obstacles.length, length: r.x1 - r.x0 + 1, jumps,
+      reachedEnd: P.x >= (r.x1 - 1) * TS, hearts: P.hearts, crashed: !!P.rideCrash };
+  });
+  expect(result.length).toBeGreaterThan(120);
+  expect(result.count).toBeGreaterThanOrEqual(10);
+  expect(Math.min(...result.gaps)).toBeGreaterThanOrEqual(14);
+  expect(new Set(result.gaps).size).toBeGreaterThan(1);
+  expect(result).toMatchObject({ reachedEnd: true, hearts: 3, crashed: false, jumps: result.count });
+});
+
 test('ritten: kleine hindernissen stoppen je, hoge rotsen sturen je terug, maar je kunt eroverheen springen', async ({ page }) => {
   for (const [region, day] of RIDES) {
     await seed(page, { region, unlocked: 8 });

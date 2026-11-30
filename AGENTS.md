@@ -139,7 +139,7 @@ The Linux app is listed at https://snapcraft.io/tripscouts (currently edge: `sud
   - **Veneto intro illustrations:** the eight card scenes show the campsite, Venice and its vaporetto, colourful Burano, flamingos, Verona's Arena, the Dolomites, the Lido and the drive home.
   - **Catalonia intro illustrations:** the eight card scenes show Cala Brisa, the Sagrada Família, Park Güell, Montserrat, a pedal boat, flamenco, sailing and the drive home.
   - **Greece intro illustrations:** the eight card scenes show Melitaki, the Acropolis, the ancient games, Delphi, Meteora's basket, Santorini, a wooden horse and Crete's gorge.
-  - **Tuscany intro illustrations:** the eight card scenes show the farmhouse, Pisa's leaning tower, Florence's Duomo, a bike on Lucca's walls, Siena, a Vespa, Saturnia's pools and pizza on the coast.
+  - **Tuscany intro illustrations:** the eight card scenes show the farmhouse, Pisa's slender leaning tower, Florence's Duomo, a bike on Lucca's walls, Siena, a Vespa, Saturnia's pools and pizza on the coast.
   - **Brittany intro illustrations:** the eight card scenes show Plouminou, Mont-Saint-Michel at low tide, crêpes, Carnac's standing stones, pink granite, the storm lighthouse, Saint-Malo and fest-noz.
   - `keyPop` (Iceland, day 6): the text that pops up when you pick up one of the three things, instead of their name ("Protein! 💪" for the pots of skyr, drawn by `drawItem("skyr")`; "Opa! 💥" for the plates of Greece day 8, drawn by `drawItem("plate")`: a plate is smashed when you pick it up, with white and blue shards and `SFX.smash`).
   - `keyLook: "puffin"` (Iceland, day 8): `drawItem()` draws the cuddly puffins with orange feet and beaks. The underlying `keyType` remains the teddy emoji, so older cached drawing scripts still show a collectable.
@@ -360,7 +360,7 @@ The Linux app is listed at https://snapcraft.io/tripscouts (currently edge: `sud
 | 3 | Florence and the Duomo (15303, `straat`) | paintbrushes 🖌️ | bring gelato 🍦 | word | **DUOMO** | numbered letters | hills, pigeons |
 | 4 | By Bike on the Walls of Lucca (15404, `straat`, 335 wide) | rings of buccellato 🍩 | light 3 lanterns 🏮 (the flower fair Verde Mura) | clock | **1915** | a sign with the time | **a hired bike** on the walls (`ride.sign: "lucca"`, 120 tiles, branches to duck under), wasps |
 | 5 | Siena and the Palio (15505, `straat`) | contrada flags 🚩 | bell 🔔 7 s (a practice race: the Palio itself is in July) | colours | **GYBR** | green, yellow, blue, red | high hills (to row 9), pigeons |
-| 6 | Val d'Orcia by Vespa (15606, 335 wide) | wheels of pecorino 🧀 | 3 levers 🔧 | arrows | **↑→↑←** | numbered signposts | **the Vespa** (`look: "vespa"`, 120 tiles of strada bianca, hay bales and rocks), green wheat and poppies, wild boar |
+| 6 | Val d'Orcia by Vespa (15606, 390 wide) | wheels of pecorino 🧀 | 3 levers 🔧 | arrows | **↑→↑←** | numbered signposts | **the Vespa** (`look: "vespa"`, 200 tiles of strada bianca, hay bales and rocks 14–19 tiles apart), green wheat and poppies, wild boar |
 | 7 | The Hot Springs of Saturnia (15707, `kust`, `tiles: "travertino"`) | rubber ducks 🐤 | no gate | count | **243** | Vespas 2, deckchairs 4, sunshades 3 (only things an older `world.js` can draw too: no Fiat 500s) | warm pools to swim in, steam, mosquitoes |
 | 8 | The Coast and a Last Pizza (15808) | slices of pizza 🍕 ("Mamma mia! 🍕") | bring fresh basil 🌿 | word | **CIAO** | numbered letters | the sea is still too cold: no swimming, a boat, seagulls, the pizza oven |
 
