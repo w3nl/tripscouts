@@ -62,7 +62,28 @@ function card(html, buttons) {
 function showIntro() {
   const d = L.d;
   setScreen("intro");
-  const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2><p>${d.sub}</p>`;
+  const cruise = d.theme === "dek" && d.scene === "ocean" ? `<div class="cruise-intro${typeof gfxEffectsLevel === "function" && !gfxEffectsLevel() ? " still" : ""}" aria-hidden="true">
+    <svg viewBox="0 0 320 76" preserveAspectRatio="xMidYMid slice">
+      <rect width="320" height="76" fill="#a9c8da"/>
+      <path d="M0 49h320v27H0z" fill="#2a6280"/>
+      <path d="M0 58h320M0 68h320" stroke="#88bacb" stroke-width="1" opacity=".6"/>
+      <g class="cruise-wake" fill="none" stroke="#e4f5f6" stroke-linecap="round">
+        <path d="M27 58h65M48 63h35M8 67h49" stroke-width="2"/>
+      </g>
+      <g class="cruise-ship">
+        <path d="M91 46h144l-15 13H103z" fill="#f3f5ef" stroke="#233f59" stroke-width="1.5"/>
+        <path d="M97 52h131l-3 3H100z" fill="#25466c"/>
+        <path d="M108 45V31h95l16 14z" fill="#f7f7f2" stroke="#506878" stroke-width="1"/>
+        <path d="M120 31V24h63l9 7z" fill="#e9f0f0" stroke="#506878" stroke-width="1"/>
+        <path d="M153 24v-9h13v9" fill="#c94b3a" stroke="#514950" stroke-width="1"/>
+        <path d="M153 15h13v3h-13z" fill="#293d4b"/>
+        <path d="M115 35h8m5 0h8m5 0h8m5 0h8m5 0h8m5 0h8m5 0h8" stroke="#4c8299" stroke-width="3"/>
+        <path d="M125 27h52" stroke="#4c8299" stroke-width="2"/>
+        <text x="169" y="50" text-anchor="middle" fill="#25466c" font-size="5" font-weight="bold">MS LUNDI</text>
+      </g>
+    </svg>
+  </div>` : "";
+  const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2>${cruise}<p>${d.sub}</p>`;
   card(head + `<ul class="missions">
       <li>${d.keyHud} ${T(`Find <b>3 ${d.keyName}</b>. Without them you can't get to the exit.`, `Vind <b>3 ${d.keyName}</b>. Zonder kom je niet bij de uitgang.`)}</li>
       <li>${d.questHud} ${T(`Task: someone needs a <b>${d.questName}</b>. Talk to the people with a <b>!</b> above their head.`, `Opdracht: iemand zoekt een <b>${d.questName}</b>. Praat met de mensen met een <b>!</b> boven hun hoofd.`)}</li>

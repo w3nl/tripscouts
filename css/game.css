@@ -244,6 +244,17 @@ html.wide #cardWrap .card:has(.missions) { display: grid; grid-template-columns:
 html.wide #cardWrap .card:has(.missions) > * { grid-column: 1; }
 html.wide #cardWrap .card .missions { grid-column: 2; grid-row: 1 / span 5; margin-top: 0; }
 html.wide #cardWrap .card .missions li { padding: 7px 11px; font-size: 14px; }
+.cruise-intro { height: 70px; overflow: hidden; border-radius: 10px; }
+.cruise-intro svg { display: block; width: 100%; height: 100%; }
+.cruise-ship { animation: cruise-sail 5s ease-in-out infinite alternate; transform-origin: 165px 55px; }
+.cruise-wake { animation: cruise-wake 2s ease-in-out infinite alternate; }
+.cruise-intro.still .cruise-ship, .cruise-intro.still .cruise-wake { animation: none; }
+@keyframes cruise-sail { from { transform: translate(-8px, 0) rotate(-.6deg); } to { transform: translate(8px, 1px) rotate(.6deg); } }
+@keyframes cruise-wake { from { transform: translateX(0); opacity: .8; } to { transform: translateX(-8px); opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+  .cruise-intro .cruise-ship, .cruise-intro .cruise-wake { animation: none; }
+}
+@media (max-height: 400px) { .cruise-intro { height: 42px; } }
 
 /* Het codeslot in de breedte: vraag, cijfers en sluiten links, de toetsen rechts. */
 html.wide #padWrap { display: flex; padding-block: 10px; }

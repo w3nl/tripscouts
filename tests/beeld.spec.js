@@ -90,6 +90,50 @@ test('Low keeps static wind and rapids direction cues', async ({ page }) => {
   expect(rapids.strokes).toBeGreaterThan(0);
 });
 
+test('Iceland sea day shows the sailing ship and moves the sea without moving the whales', async ({ page }) => {
+  await seed(page, { region: 'iceland', unlocked: 8, lang: 'nl' });
+  await page.locator('#levels button').nth(1).click();
+  await expect(page.locator('.cruise-intro')).toBeVisible();
+  await expect(page.locator('.cruise-ship')).toHaveCSS('animation-name', 'cruise-sail');
+  await page.locator('#card .btn').first().click();
+  const offsets = await page.evaluate(() => {
+    const original = drawLayer;
+    const layers = getSceneLayers('ocean');
+    const read = (tick, mode) => {
+      frame = tick; chooseGfx(mode);
+      const positions = [];
+      drawLayer = (layer, offset) => { if ([layers.far, layers.mid, layers.near].includes(layer)) positions.push(offset); };
+      try { drawBackground('dek', 100); } finally { drawLayer = original; }
+      return positions;
+    };
+    const before = bgAnimalAt(20, 100, layers.mid, 'mid');
+    const full = [read(0, 'full'), read(120, 'full')];
+    const after = bgAnimalAt(20, 100, layers.mid, 'mid');
+    return { full, low: [read(0, 'low'), read(120, 'low')], before, after };
+  });
+  expect(offsets.full[0]).not.toEqual(offsets.full[1]);
+  expect(offsets.low[0]).toEqual(offsets.low[1]);
+  expect(offsets.before).toEqual(offsets.after);
+  await page.evaluate(() => startLevel(1));
+  await expect(page.locator('.cruise-ship')).toHaveCSS('animation-name', 'none');
+  await page.evaluate(() => startLevel(0));
+  await expect(page.locator('.cruise-intro')).toHaveCount(0);
+});
+
+test('the sailing intro keeps its play button visible on a small landscape screen', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await seed(page, { region: 'iceland', unlocked: 8, lang: 'nl' });
+  await page.locator('#levels button').nth(1).click();
+  const boxes = await page.evaluate(() => {
+    const card = document.querySelector('#cardWrap').getBoundingClientRect();
+    const ship = document.querySelector('.cruise-intro').getBoundingClientRect();
+    const button = document.querySelector('#card .btn').getBoundingClientRect();
+    return { card: [card.top, card.bottom], ship: [ship.top, ship.bottom], button: [button.top, button.bottom] };
+  });
+  expect(boxes.ship[0]).toBeGreaterThanOrEqual(boxes.card[0]);
+  expect(boxes.button[1]).toBeLessThanOrEqual(boxes.card[1]);
+});
+
 test('beeld automatisch: komen de beelden te laat tijdens het spelen, dan een stap minder scherp (en onthouden)', async ({ page }) => {
   await seed(page);
   await startDay(page, 0);
