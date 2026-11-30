@@ -3,6 +3,33 @@ const { test, expect } = require('@playwright/test');
 const crypto = require('crypto');
 const { KEY, seed } = require('./helpers');
 
+test('intro missions match the gate task in both languages', async ({ page }) => {
+  for (const lang of ['en', 'nl']) {
+    await seed(page, { unlocked: 8, lang });
+    const cards = await page.evaluate(() => REGIONS.flatMap(region => {
+      setRegion(region.id, false);
+      return LEVELS.map((level, day) => {
+        startLevel(day);
+        return {
+          region: region.id, day, gate: !!level.gate, kind: level.task?.kind || 'quest',
+          missions: [...document.querySelectorAll('#card .missions li')].map(li => li.textContent)
+        };
+      });
+    }));
+    const descriptions = lang === 'en'
+      ? { quest: 'someone needs', levers: 'Use all three', lights: 'Light all three', timer: 'Ring the bell', follow: 'Find the' }
+      : { quest: 'iemand zoekt', levers: 'Bedien alle drie', lights: 'Steek alle drie', timer: 'Luid de bel', follow: 'Zoek de' };
+    expect(new Set(cards.filter(c => c.gate).map(c => c.kind))).toEqual(new Set(Object.keys(descriptions)));
+    expect(cards.some(c => !c.gate)).toBe(true);
+    for (const c of cards) {
+      const label = `${lang}, ${c.region}, day ${c.day + 1}`;
+      expect(c.missions.join(' '), label).not.toContain('undefined');
+      expect(c.missions, label).toHaveLength(c.gate ? 4 : 3);
+      if (c.gate) expect(c.missions[1], label).toContain(descriptions[c.kind]);
+    }
+  }
+});
+
 test('a new player: 8 days to play, and day 1 is the next one', async ({ page }) => {
   await seed(page);
   await expect(page.locator('#cdNum')).toHaveText('8');

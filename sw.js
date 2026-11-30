@@ -1,7 +1,7 @@
 // Service worker: maakt het spel installeerbaar en offline speelbaar.
 // Verhoog CACHE bij elke wijziging, zodat telefoons de nieuwe versie krijgen, en houd GAME_VERSION in js/app.js
 // hetzelfde getal (tests/pwa.spec.js controleert dat). De pagina toont dat getal en biedt herladen aan bij een nieuwere versie.
-const CACHE = 'cabinweek-v113';
+const CACHE = 'cabinweek-v132';
 const CORE = [
   './',
   './index.html',
@@ -45,6 +45,8 @@ const CORE = [
   './js/transfer.js',
   './js/voice.js',
   './js/ambience.js',
+  './js/music.js',
+  './js/volume.js',
   './js/gamepad.js',
   './js/app.js'
 ];

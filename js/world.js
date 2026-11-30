@@ -2516,11 +2516,13 @@ function drawBackground(theme, camX) {
   const scene = arguments.length > 2 ? arguments[2] : L && sceneOf(L.d);
   if (SCENES.has(scene)) {
     const Ls = getSceneLayers(scene);
+    const sailing = scene === "ocean" && L && L.d.theme === "dek" && !["title", "map", "hero", "save"].includes(state) && effects > 0;
+    const drift = sailing ? frame * (effects === 1 ? .35 : .7) : 0;
     drawSceneSky(scene);
-    drawLayer(Ls.far, camX * .15);
-    drawLayer(Ls.mid, camX * .3); drawBgAnimals(camX, Ls.mid, "mid");
+    drawLayer(Ls.far, camX * .15 + drift * .35);
+    drawLayer(Ls.mid, camX * .3 + drift); drawBgAnimals(camX, Ls.mid, "mid");
     if (scene === "alps") drawAlpsCableCars(camX);
-    drawLayer(Ls.near, camX * .5); drawBgAnimals(camX, Ls.near, "near");
+    drawLayer(Ls.near, camX * .5 + drift * 1.5); drawBgAnimals(camX, Ls.near, "near");
     return;
   }
   if (theme === "huis") {

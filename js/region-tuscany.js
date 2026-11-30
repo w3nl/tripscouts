@@ -130,7 +130,7 @@ const TUSCANY_LEVELS = [
     doneMsg: T("Three flags, one practice race and seventeen districts that all say they'll win. Evviva Siena!", "Drie vlaggen, één oefenrace en zeventien wijken die allemaal zeggen dat zij gaan winnen. Evviva Siena!")
   }),
   genLevel({ ...TU,
-    seed: 15606, w: 335, ride: { kind: "bike", look: "vespa", len: 120 }, day: dayLabel(5), name: T("Val d'Orcia by Vespa", "Met de Vespa door de Val d'Orcia"), theme: "bos", scene: "verona", backdrop: "orcia",
+    seed: 15606, w: 390, ride: { kind: "bike", look: "vespa", len: 200 }, day: dayLabel(5), name: T("Val d'Orcia by Vespa", "Met de Vespa door de Val d'Orcia"), theme: "bos", scene: "verona", backdrop: "orcia",
     hills: [12, 10],
     sub: T("Green hills of young wheat full of red poppies, a lane of cypresses winding up to a lonely farm, and the little town of Pienza on a hill. Hop on a Vespa and find three wheels of pecorino cheese.",
       "Groene heuvels met jong graan vol rode klaprozen, een laan met cipressen die naar een eenzame boerderij slingert, en het stadje Pienza op een heuvel. Spring op een Vespa en zoek drie hele pecorino-kazen."),

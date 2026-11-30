@@ -193,7 +193,8 @@ function genLevel(o) {
         }
       } else {
         let obstacle = 0;
-        for (let i = 7; i < len - 5; i += 7 + Math.floor(R() * 4)) {
+        const vespa = kind === "bike" && look === "vespa";
+        for (let i = vespa ? 9 : 7; i < len - 5; i += vespa ? 14 + Math.floor(R() * 6) : 7 + Math.floor(R() * 4)) {
           if ([-2, -1, 0, 1, 2].some(dd => isDrop(i + dd))) continue;
           const r = rowAt(i), tall = ++obstacle % 2 === 0;
           if (tall) rocks.push([x0 + i, r - 2, 2]);

@@ -244,6 +244,44 @@ html.wide #cardWrap .card:has(.missions) { display: grid; grid-template-columns:
 html.wide #cardWrap .card:has(.missions) > * { grid-column: 1; }
 html.wide #cardWrap .card .missions { grid-column: 2; grid-row: 1 / span 5; margin-top: 0; }
 html.wide #cardWrap .card .missions li { padding: 7px 11px; font-size: 14px; }
+.scene-illustration { height: 70px; overflow: hidden; border-radius: 10px; }
+.scene-illustration svg { display: block; width: 100%; height: 100%; }
+.cruise-intro { background: linear-gradient(#a9c8da 64.5%, #2a6280 64.5%); }
+.illustrated-intro { background: linear-gradient(var(--scene-sky) 64.5%, var(--scene-ground) 64.5%); }
+.cruise-departure { max-width: 360px; }
+html.wide #cardWrap .card:has(.cruise-departure) { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0 18px; align-items: start; }
+html.wide #cardWrap .card:has(.cruise-departure) > * { grid-column: 1; }
+html.wide #cardWrap .card .cruise-departure { grid-column: 2; grid-row: 1 / span 3; width: 100%; align-self: center; }
+html.wide #cardWrap .card:has(.cruise-departure) .stats { grid-column: 2; grid-row: 4 / span 3; margin-top: 0; align-self: start; }
+html.wide #cardWrap .card:has(.cruise-departure) .cta { grid-column: 1 / -1; margin-top: 10px; }
+.cruise-ship { animation: cruise-sail 5s ease-in-out infinite alternate; transform-origin: 165px 55px; }
+.cruise-wake { animation: cruise-wake 2s ease-in-out infinite alternate; }
+.cruise-arrival .cruise-ship, .cruise-departure .cruise-ship { animation: none; }
+.cruise-arrival .cruise-vessel { animation: cruise-arrive 7s ease-out both; }
+.cruise-departure .cruise-vessel { transform: translateX(75px); animation: cruise-depart 7s ease-in both; }
+.cruise-intro.still .cruise-ship, .cruise-intro.still .cruise-wake, .cruise-intro.still .cruise-vessel { animation: none; }
+.scene-motion { animation: scene-shimmer 3s ease-in-out infinite alternate; }
+.scene-illustration.still .scene-motion { animation: none; }
+@keyframes cruise-sail { from { transform: translate(-8px, 0) rotate(-.6deg); } to { transform: translate(8px, 1px) rotate(.6deg); } }
+@keyframes cruise-wake { from { transform: translateX(0); opacity: .8; } to { transform: translateX(-8px); opacity: .45; } }
+@keyframes cruise-arrive { from { transform: translateX(-80px); } to { transform: translateX(0); } }
+@keyframes cruise-depart { from { transform: translateX(0); } to { transform: translateX(75px); } }
+@keyframes scene-shimmer { from { opacity: 1; } to { opacity: .7; } }
+@media (prefers-reduced-motion: reduce) {
+  .cruise-intro .cruise-ship, .cruise-intro .cruise-wake, .cruise-intro .cruise-vessel, .scene-motion { animation: none; }
+}
+@media (max-height: 400px) {
+  .scene-illustration { height: 42px; }
+  html.wide #cardWrap .card:has(.scene-illustration) { padding-block: 10px; }
+  html.wide #cardWrap .card:has(.scene-illustration) .eyebrow { font-size: 11px; }
+  html.wide #cardWrap .card:has(.scene-illustration) p { font-size: 13px; line-height: 1.3; margin: 4px 0; }
+  html.wide #cardWrap .card:has(.scene-illustration) h2 { font-size: 24px !important; margin-bottom: 4px; }
+  html.wide #cardWrap .card:has(.scene-illustration) .missions li { font-size: 12px; padding: 5px 8px; }
+  html.wide #cardWrap .card:has(.scene-illustration) .cta { margin-top: 8px; }
+  html.wide #cardWrap .card:has(.scene-illustration) .cta .btn { font-size: 15px; padding: 7px 12px; }
+  html.wide #cardWrap .card:has(.cruise-departure) .stats div { padding: 6px; }
+  html.wide #cardWrap .card:has(.cruise-departure) .stats b { font-size: 20px; }
+}
 
 /* Het codeslot in de breedte: vraag, cijfers en sluiten links, de toetsen rechts. */
 html.wide #padWrap { display: flex; padding-block: 10px; }
@@ -266,6 +304,11 @@ html.wide #padWrap .pad .cta { justify-content: flex-start !important; margin-to
 #gfxOptions .lang { padding-inline: 10px; }
 .settings-options #installAgain { color: var(--pine); border-color: var(--pine); }
 .settings-options .lang[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+.sound-volumes { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; }
+.sound-volumes label { display: flex; align-items: center; gap: 5px; flex: 1 1 calc(50% - 6px); font-size: 13px; font-weight: 700; }
+.sound-volumes input { min-width: 55px; width: 100%; accent-color: var(--gold); }
+.sound-volumes input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sound-volumes output { min-width: 3em; text-align: right; }
 .version .lang { font: inherit; font-weight: 700; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 1px 8px; margin-left: 2px; }
 .version .lang[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
 .title-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -281,8 +324,21 @@ html.wide .menu-sheet { margin: auto; padding: 16px 20px; }
   html.wide #settingsWrap .menu-sheet h2 { margin-bottom: 4px; font-size: 18px; }
   html.wide #settingsWrap .menu-sheet p { margin: 4px 0; line-height: 1.25; }
   html.wide #settingsWrap .settings-options { gap: 6px; }
-  html.wide #settingsWrap .settings-options .lang { padding: 6px 10px; }
+  html.wide #settingsWrap .settings-options .lang { font-size: 12px; padding: 5px 6px; }
+  html.wide #settingsWrap #soundOptions { flex-wrap: nowrap; gap: 3px; }
+  html.wide #settingsWrap #soundOptions .lang { min-width: 0; font-size: 10px; white-space: nowrap; padding-inline: 4px; }
+  html.wide #settingsWrap .sound-volumes { margin-top: 4px; gap: 4px 8px; }
+  html.wide #settingsWrap .sound-volumes label { flex: 1 1 0; min-width: 0; font-size: 10px; }
+  html.wide #settingsWrap .sound-volumes input { min-width: 20px; }
+  html.wide #settingsWrap .sound-volumes output { min-width: 2.5em; }
   html.wide #settingsWrap .cta { margin-top: 6px; }
+}
+@media (max-height: 320px) {
+  html.wide #settingsWrap .menu-sheet h2 { font-size: 16px; }
+  html.wide #settingsWrap .menu-sheet p { font-size: 13px; margin: 2px 0; }
+  html.wide #settingsWrap .settings-options .lang { font-size: 12px; padding: 4px 6px; }
+  html.wide #settingsWrap .sound-volumes label { font-size: 11px; }
+  html.wide #settingsWrap .cta .btn { font-size: 14px; padding: 5px 16px; }
 }
 .version .credits a { color: var(--muted); text-underline-offset: 3px; }
 .version .credits a:hover, .version .credits a:focus-visible { color: var(--gold); }

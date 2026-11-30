@@ -52,6 +52,7 @@ addEventListener("gamepaddisconnected", gpStatus);
 function gpRoot() { return state === "title" ? $("title") : state === "settings" ? $("settingsWrap") : state === "help" ? $("helpWrap") : state === "map" ? $("mapWrap") : state === "hero" ? $("heroWrap") : state === "save" ? $("saveWrap") : state === "pad" ? $("padWrap") : $("cardWrap"); }
 function gpFocusables() {
   const list = [...gpRoot().querySelectorAll("button")];
+  if (state === "settings") list.push(...gpRoot().querySelectorAll('input[type="range"]'));
   if (state === "title" || state === "settings") list.push(...$("installBar").querySelectorAll("button, a[href]"));
   return list.filter(b => !b.disabled && b.offsetParent !== null);
 }
@@ -70,6 +71,16 @@ function gpMove(dir) {
   if (state === "hero" && heroMove(dir)) return;
   const list = gpFocusables(); if (!list.length) return;
   const cur = gpCurrent(); if (!cur) return gpFocus(gpDefault(list));
+  if (state === "settings") {
+    const pairs = { effectsBtn: "effectsVolume", voiceBtn: "voiceVolume", ambBtn: "ambienceVolume", musicBtn: "musicVolume" };
+    const target = dir === "down" ? pairs[cur.id] : dir === "up" ? Object.keys(pairs).find(id => pairs[id] === cur.id) : null;
+    if (target && list.includes($(target))) return gpFocus($(target));
+  }
+  if (cur.matches('input[type="range"]') && (dir === "left" || dir === "right")) {
+    if (dir === "left") cur.stepDown(); else cur.stepUp();
+    cur.dispatchEvent(new Event("input", { bubbles: true }));
+    return;
+  }
   const nearest = items => {
     const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     let best = null, bestScore = Infinity;
