@@ -52,6 +52,39 @@ test('op een platform springen en blijven staan', async ({ page }) => {
   expect(r).toEqual({ feet: 9 * 32, onGround: true });
 });
 
+test('ijspegels hangen onder winterplateaus, vallen als je eronder staat en kosten een hartje', async ({ page }) => {
+  await seed(page, { region: 'tirol' });
+  await startDay(page, 0);
+  const result = await page.evaluate(() => {
+    const grid = Array.from({ length: ROWS }, () => Array(20).fill(' '));
+    for (let x = 4; x < 8; x++) grid[5][x] = '=';
+    const snow = makeIcicles({ theme: 'sneeuw', spikes: true, seed: 1 }, grid);
+    const city = makeIcicles({ theme: 'stad', spikes: true, seed: 1 }, grid);
+    const summer = makeIcicles({ theme: 'bos', spikes: true, seed: 1 }, grid);
+    const quiet = makeIcicles({ theme: 'stad', spikes: true, quiet: true, seed: 1 }, grid);
+    const generated = buildLevel(0).icicles.length;
+    const anchorY = snow[0].anchorY, length = snow[0].length, width = snow[0].width;
+    L.enemies = [];
+    L.icicles = [{ x: P.x + P.w / 2, anchorY: 9 * TS, y: 9 * TS, length: 18, state: 'hanging', warning: 0, vy: 0 }];
+    P.x = 2 * TS + 5; P.y = 12 * TS - P.h; P.vx = P.vy = 0; P.onGround = true; P.inv = 0; P.hearts = 3;
+    L.icicles[0].x = P.x + P.w / 2;
+    for (let i = 0; i < 100; i++) step();
+    return { snow: snow.length, city: city.length, summer: summer.length, quiet: quiet.length, generated, anchorY, length, width, hearts: P.hearts, remaining: L.icicles.length };
+  });
+  expect(result.snow).toBe(1);
+  expect(result.city).toBe(1);
+  expect(result.summer).toBe(0);
+  expect(result.quiet).toBe(0);
+  expect(result.generated).toBeGreaterThan(0);
+  expect(result.anchorY).toBe(5 * 32 + 18);
+  expect(result.length).toBeGreaterThanOrEqual(16);
+  expect(result.length).toBeLessThanOrEqual(26);
+  expect(result.width).toBeGreaterThanOrEqual(3.7);
+  expect(result.width).toBeLessThan(5.3);
+  expect(result.hearts).toBe(2);
+  expect(result.remaining).toBe(0);
+});
+
 test('op een wild zwijn springen haalt het weg; ertegenaan lopen kost een hartje', async ({ page }) => {
   await seed(page);
   await startDay(page, 0);

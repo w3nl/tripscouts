@@ -261,6 +261,9 @@ html.wide #padWrap .pad .cta { justify-content: flex-start !important; margin-to
 /* ---------- Language ---------- */
 .settings-options { display: flex; flex-wrap: wrap; gap: 10px; }
 .settings-options .lang { font: inherit; font-weight: 700; color: var(--snow); background: var(--panel-2); border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.settings-options .settings-caption { align-self: center; color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
+#gfxOptions { gap: 6px; }
+#gfxOptions .lang { padding-inline: 10px; }
 .settings-options #installAgain { color: var(--pine); border-color: var(--pine); }
 .settings-options .lang[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
 .version .lang { font: inherit; font-weight: 700; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 1px 8px; margin-left: 2px; }
@@ -272,6 +275,15 @@ html.wide #padWrap .pad .cta { justify-content: flex-start !important; margin-to
 .menu-sheet p { line-height: 1.5; }
 html.wide #settingsWrap, html.wide #helpWrap { display: flex; padding: 12px; }
 html.wide .menu-sheet { margin: auto; padding: 16px 20px; }
+@media (max-height: 400px) {
+  html.wide #settingsWrap { padding-block: 4px; }
+  html.wide #settingsWrap .menu-sheet { padding: 8px 16px; }
+  html.wide #settingsWrap .menu-sheet h2 { margin-bottom: 4px; font-size: 18px; }
+  html.wide #settingsWrap .menu-sheet p { margin: 4px 0; line-height: 1.25; }
+  html.wide #settingsWrap .settings-options { gap: 6px; }
+  html.wide #settingsWrap .settings-options .lang { padding: 6px 10px; }
+  html.wide #settingsWrap .cta { margin-top: 6px; }
+}
 .version .credits a { color: var(--muted); text-underline-offset: 3px; }
 .version .credits a:hover, .version .credits a:focus-visible { color: var(--gold); }
 

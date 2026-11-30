@@ -24,7 +24,8 @@ const DALMATIA_LEVELS = [
       need: T(["The camp's pet tortoise has gone for a walk. Again.", "Find him and walk back to me. Slowly. He's a tortoise."],
         ["De schildpad van de camping is weer gaan wandelen.", "Zoek hem en loop terug naar mij. Rustig aan. Het is een schildpad."]),
       done: T(["Toni! Welcome home. The gate is open."], ["Toni! Welkom thuis. Het hek is open."]),
-      after: T(["He walked a whole hundred metres. A record."], ["Hij heeft wel honderd meter gelopen. Een record."]) },
+      after: T(["He walked a whole hundred metres. A record."], ["Hij heeft wel honderd meter gelopen. Een record."]),
+      hideIn: "caravan", hideAt: .18 },
     decoKinds: ["tent", "caravan", "pine", "lavender"], decoExtra: [["parasol", .06]],
     doneMsg: T("Tent up, mobile home open, feet in the sea. The holiday has started.", "Tent staat, stacaravan open, voeten in de zee. De vakantie is begonnen.")
   }),

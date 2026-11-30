@@ -23,7 +23,8 @@ const TIROL_LEVELS = [
       need: T(["Have you seen my little goat? She jumped over the fence this morning.", "If you find her, walk back to me. She follows anyone with a pretzel."],
         ["Heb je mijn geitje gezien? Ze is vanochtend over het hek gesprongen.", "Vind je haar, loop dan terug naar mij. Ze loopt iedereen met een krakeling achterna."]),
       done: T(["Liesl! You naughty goat. Thank you!", "The gate to the chalets is open."], ["Liesl! Jij stout geitje. Dank je wel!", "Het hek naar de chalets is open."]),
-      after: T(["She's eating my scarf now. Typical."], ["Nu eet ze mijn sjaal op. Typisch."]) },
+      after: T(["She's eating my scarf now. Typical."], ["Nu eet ze mijn sjaal op. Typisch."]),
+      hideIn: "chalet", hideAt: .3 },
     decoKinds: ["pine", "chalet", "pine", "skis"],
     doneMsg: T("Keys found, chalet open, fire lit. The view from the balcony: mountains, mountains, mountains.", "Sleutels gevonden, chalet open, kachel aan. Uitzicht vanaf het balkon: bergen, bergen, bergen.")
   }),

@@ -320,6 +320,29 @@ function spikeTex(theme, R, kind) {
     }
   }
 }
+function drawIcicle(ic) {
+  const x = ic.x + (ic.state === "warning" ? Math.sin(frame * 1.8) * 2 : 0);
+  const y = ic.state === "falling" ? ic.y : ic.anchorY;
+  const len = ic.length, w = ic.width || 4.5;
+  g.save(); g.translate(x, y); g.lineJoin = "round";
+  g.fillStyle = "#5b91ae"; g.beginPath();
+  g.moveTo(-w, -1.5); g.lineTo(-w * .9, len * .18); g.lineTo(-w * .5, len * .48);
+  g.lineTo(-w * .3, len * .77); g.lineTo(0, len); g.lineTo(w * .24, len * .72);
+  g.lineTo(w * .58, len * .48); g.lineTo(w, -1.5); g.closePath(); g.fill();
+  g.fillStyle = ic.state === "warning" ? "#f1fcff" : "#d5f3ff";
+  g.beginPath(); g.moveTo(-w * .72, -1); g.lineTo(-w * .42, len * .2);
+  g.lineTo(-w * .18, len * .55); g.lineTo(-w * .08, len * .83);
+  g.lineTo(-w * .52, len * .48); g.lineTo(-w * .75, len * .16); g.closePath(); g.fill();
+  g.fillStyle = "rgba(255,255,255,.58)"; g.beginPath();
+  g.moveTo(-w * .42, len * .2); g.lineTo(-w * .18, len * .55);
+  g.lineTo(-w * .08, len * .83); g.lineTo(-w * .24, len * .49); g.closePath(); g.fill();
+  g.strokeStyle = "rgba(240,252,255,.78)"; g.lineWidth = .7;
+  g.beginPath(); g.moveTo(-w * .72, 0); g.lineTo(-w * .5, len * .16); g.stroke();
+  if (ic.state === "warning") {
+    g.strokeStyle = "#ffffff"; g.lineWidth = .9; g.beginPath(); g.moveTo(-1, 5); g.lineTo(1, 8); g.lineTo(-1, 11); g.stroke();
+  }
+  g.restore();
+}
 function getTex(theme, spikeKind) {
   const key = spikeKind ? theme + ":" + spikeKind : theme;
   if (TEXCACHE[key]) return TEXCACHE[key];
@@ -345,6 +368,50 @@ function getTex(theme, spikeKind) {
 const LW = 1536;
 const per = (x, k, ph) => Math.sin(x / LW * Math.PI * 2 * k + ph);
 const ridge = (base, amps, x) => base - amps.reduce((s, [a, k, p]) => s + a * per(x, k, p), 0);
+const ALPS_RIDGE = [[30, 2, 1], [14, 6, 3]];
+const ALPS_PEAK = { left: 280, x: 700, right: 960, y: 132 };
+const ALPS_CABLEWAY = { left: 120, right: 700, supports: [390, 555] };
+function alpsGroundY(x) {
+  const base = ridge(330, ALPS_RIDGE, x) + 6;
+  if (x <= ALPS_PEAK.left || x >= ALPS_PEAK.right) return base;
+  const leftY = ridge(330, ALPS_RIDGE, ALPS_PEAK.left) + 6;
+  const rightY = ridge(330, ALPS_RIDGE, ALPS_PEAK.right) + 6;
+  if (x <= ALPS_PEAK.x) return leftY + (ALPS_PEAK.y - leftY) * (x - ALPS_PEAK.left) / (ALPS_PEAK.x - ALPS_PEAK.left);
+  return ALPS_PEAK.y + (rightY - ALPS_PEAK.y) * (x - ALPS_PEAK.x) / (ALPS_PEAK.right - ALPS_PEAK.x);
+}
+function alpsCableY(t) {
+  const left = alpsGroundY(ALPS_CABLEWAY.left) - 26;
+  const right = alpsGroundY(ALPS_CABLEWAY.right) - 26;
+  return left + (right - left) * t;
+}
+function alpsCableCarsAt(tick, effects = worldEffectsLevel()) {
+  if (!effects) return [.35, .65];
+  return [0, 1].map(i => {
+    const p = (tick * effects / 720 + .35 + i) % 2;
+    return p <= 1 ? p : 2 - p;
+  });
+}
+function drawAlpsCableCars(camX) {
+  const offset = ((camX * .3) % LW + LW) % LW;
+  const effects = worldEffectsLevel();
+  for (const t of alpsCableCarsAt(frame, effects)) {
+    const worldX = ALPS_CABLEWAY.left + (ALPS_CABLEWAY.right - ALPS_CABLEWAY.left) * t;
+    let screenX = worldX - offset;
+    while (screenX < 0) screenX += LW;
+    for (; screenX < viewW; screenX += LW) {
+      const cableY = alpsCableY(t);
+      g.save();
+      g.translate(screenX, cableY);
+      g.strokeStyle = "#2a2f3c"; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 12); g.stroke();
+      g.fillStyle = "#d8423a"; g.beginPath(); if (g.roundRect) g.roundRect(-11, 12, 22, 19, 3); else g.rect(-11, 12, 22, 19); g.fill();
+      g.fillStyle = "#f4f8ff"; g.fillRect(-13, 11, 26, 3);
+      g.fillStyle = "#ffe7a8"; g.fillRect(-7, 16, 14, 8);
+      g.fillStyle = "#7b302b"; g.fillRect(-7, 26, 14, 3);
+      g.restore();
+    }
+  }
+}
 /** A background layer. It remembers its ground line (the first ridge drawn on it, `_ground`), so the scenery animals can
     stand on it (drawBgAnimals()). */
 let LAYER_GROUND = null;
@@ -670,11 +737,41 @@ function getSceneLayers(scene) {
     });
     // slopes with chalets, an onion-dome church and the cable car
     out.mid = layerCanvas(() => {
-      const a = [[30, 2, 1], [14, 6, 3]];
+      const a = ALPS_RIDGE;
       fillRidge(330, a, "#c3d4ec", "#f2f7fd");
-      g.strokeStyle = "#2a2f3c"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(120, ridge(330, a, 120) - 10); g.lineTo(700, 150); g.stroke();
-      g.fillStyle = "#2a2f3c"; g.fillRect(118, ridge(330, a, 120) - 14, 4, 14); g.fillRect(698, 150, 4, 30);
-      [.35, .7].forEach(t => { const cx = 120 + (580 * t), cy = ridge(330, a, 120) - 10 + (150 - ridge(330, a, 120) + 10) * t; g.fillStyle = "#2a2f3c"; g.fillRect(cx - 1, cy, 2, 8); g.fillStyle = "#d8423a"; g.fillRect(cx - 9, cy + 8, 18, 13); g.fillStyle = "#ffe7a8"; g.fillRect(cx - 6, cy + 11, 12, 5); });
+      const left = ALPS_PEAK.left, peak = ALPS_PEAK.x, right = ALPS_PEAK.right;
+      g.fillStyle = "#7185aa"; g.beginPath();
+      g.moveTo(left, alpsGroundY(left)); g.lineTo(peak, ALPS_PEAK.y); g.lineTo(right, alpsGroundY(right));
+      g.lineTo(right, VIEW_H); g.lineTo(left, VIEW_H); g.closePath(); g.fill();
+      g.fillStyle = "#52678f"; g.beginPath();
+      g.moveTo(peak, ALPS_PEAK.y); g.lineTo(right, alpsGroundY(right)); g.lineTo(peak + 100, VIEW_H); g.closePath(); g.fill();
+      g.fillStyle = "#d2dfef"; g.beginPath();
+      g.moveTo(peak, ALPS_PEAK.y); g.lineTo(peak - 42, ALPS_PEAK.y + 25); g.lineTo(peak - 19, ALPS_PEAK.y + 22);
+      g.lineTo(peak + 2, ALPS_PEAK.y + 37); g.lineTo(peak + 23, ALPS_PEAK.y + 22);
+      g.lineTo(peak + 52, ALPS_PEAK.y + 31); g.lineTo(peak + 77, ALPS_PEAK.y + 48); g.closePath(); g.fill();
+
+      const cableLeft = alpsGroundY(ALPS_CABLEWAY.left) - 26;
+      const cableRight = alpsGroundY(ALPS_CABLEWAY.right) - 26;
+      g.strokeStyle = "#2a2f3c"; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(ALPS_CABLEWAY.left, cableLeft); g.lineTo(ALPS_CABLEWAY.right, cableRight); g.stroke();
+      ALPS_CABLEWAY.supports.forEach(x => {
+        const t = (x - ALPS_CABLEWAY.left) / (ALPS_CABLEWAY.right - ALPS_CABLEWAY.left);
+        const top = alpsCableY(t) + 2, ground = alpsGroundY(x);
+        g.strokeStyle = "#394454"; g.lineWidth = 3; g.lineCap = "round";
+        g.beginPath(); g.moveTo(x - 10, ground); g.lineTo(x - 4, top); g.lineTo(x + 4, top); g.lineTo(x + 10, ground); g.stroke();
+        g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 7, ground - (ground - top) * .55); g.lineTo(x + 7, ground - (ground - top) * .55); g.stroke();
+        g.fillStyle = "#303b4e"; g.fillRect(x - 7, top - 2, 14, 4);
+        g.fillStyle = "#cbd8e8"; g.fillRect(x - 12, ground - 2, 24, 3);
+      });
+      function station(x, ground, width) {
+        const wallTop = ground - 18;
+        g.fillStyle = "#765238"; g.fillRect(x - width / 2, wallTop, width, 18);
+        g.fillStyle = "#4a3024"; g.beginPath(); g.moveTo(x - width / 2 - 4, wallTop); g.lineTo(x, ground - 27); g.lineTo(x + width / 2 + 4, wallTop); g.closePath(); g.fill();
+        g.fillStyle = "#cbd8e8"; g.beginPath(); g.moveTo(x - width / 2 - 4, wallTop); g.lineTo(x, ground - 27); g.lineTo(x + width / 2 + 4, wallTop); g.lineTo(x + width / 2, wallTop + 3); g.lineTo(x, ground - 23); g.lineTo(x - width / 2, wallTop + 3); g.closePath(); g.fill();
+        g.fillStyle = "#ffe7a8"; g.fillRect(x - width / 2 + 6, wallTop + 7, 7, 6); g.fillRect(x + width / 2 - 13, wallTop + 7, 7, 6);
+      }
+      station(ALPS_CABLEWAY.left, alpsGroundY(ALPS_CABLEWAY.left), 34);
+      station(ALPS_CABLEWAY.right, alpsGroundY(ALPS_CABLEWAY.right), 44);
       for (let x = 820; x < LW - 60; x += 46 + R() * 40) chaletShape(x, ridge(330, a, x + 15) + 6, .9 + R() * .3, "#8a5a34", "#4a2f22");
       for (let x = 140; x < 600; x += 70 + R() * 50) chaletShape(x, ridge(330, a, x + 15) + 6, .8, "#9a6338", "#4a2f22");
       const cx = 1250, cy = ridge(330, a, 1256) + 6;
@@ -2112,11 +2209,13 @@ function getSceneLayers(scene) {
     for much less work per frame. */
 const AURORA_CV = mk(1, 1), AURORA_Q = 4, AURORA_H = 230;
 function drawAurora(strength) {
+  const effects = worldEffectsLevel();
+  if (effects === 0) return;
   const m = g.getTransform(), k = m.a / AURORA_Q, w = Math.ceil(viewW * k), h = Math.ceil(AURORA_H * k);
   const stale = AURORA_CV.width !== w || AURORA_CV.height !== h || AURORA_CV._s !== strength;
   if (stale) { AURORA_CV.width = w; AURORA_CV.height = h; AURORA_CV._s = strength; }
   // every other step: by the steps since the last drawing, not by even frames (at 30 fps two steps go by per frame)
-  if (stale || frame - (AURORA_CV._f || 0) >= 2 || frame < AURORA_CV._f) {
+  if (stale || frame - (AURORA_CV._f || 0) >= (effects === 1 ? 4 : 2) || frame < AURORA_CV._f) {
     AURORA_CV._f = frame;
     const ac = AURORA_CV.getContext("2d");
     ac.setTransform(1, 0, 0, 1, 0, 0); ac.clearRect(0, 0, w, h); ac.setTransform(k, 0, 0, k, 0, 0);
@@ -2143,6 +2242,7 @@ function sunPos(scene) {
     scene === "oldtown" ? 150 : scene === "highlands" ? 74 : scene === "vespre" ? VIEW_H * .5 : 80];
 }
 function drawSceneSky(scene) {
+  const effects = worldEffectsLevel();
   const skies = { pole: ["#061024", "#14385a", "#3a6f92"], alps: ["#1a2a5a", "#5a6aa8", "#e0a5a0"], fjord: ["#050b22", "#1a2350", "#3b3f7a"],
     polder: ["#4a6488", "#8ea6c4", "#d8c8b8"], grachten: ["#0a1430", "#2a3466", "#6a5a82"], duinen: ["#5a7ca8", "#a8c4dc", "#f0dcc0"],
     adriatic: ["#2a7ad8", "#7ac0f0", "#d8f0fa"], smaland: ["#3a7ad8", "#9ad0f0", "#eef8f4"], oldtown: ["#3a7ad0", "#f0b878", "#f8d8a8"], falls: ["#3a8ad8", "#9ad0f0", "#e0f4f8"],
@@ -2173,7 +2273,10 @@ function drawSceneSky(scene) {
   if (scene === "grotte" || scene === "volcano" || scene === "pointeduraz" || summer) return; // inside a cave: no sun, no stars; in summer: no stars
   g.fillStyle = "#fff";
   const starA = { alps: .5, polder: .15, duinen: 0 }[scene] ?? 1;
-  if (starA) for (let i = 0; i < 70; i++) { g.globalAlpha = (.3 + .6 * Math.abs(Math.sin(frame / (30 + i % 13) + i))) * starA; g.fillRect(((hash(i * 3) * 3000) % viewW + viewW) % viewW, hash(i * 7) * 220, 2, 2); }
+  if (starA) for (let i = 0, count = effects === 0 ? 24 : effects === 1 ? 45 : 70; i < count; i++) {
+    g.globalAlpha = (effects === 0 ? .6 : .3 + .6 * Math.abs(Math.sin(frame / (30 + i % 13) + i))) * starA;
+    g.fillRect(((hash(i * 3) * 3000) % viewW + viewW) % viewW, hash(i * 7) * 220, 2, 2);
+  }
   g.globalAlpha = 1;
   if (scene === "pole" || scene === "fjord") drawAurora(scene === "fjord" ? 1 : .8);
 }
@@ -2409,12 +2512,14 @@ function screenCached(key, draw) {
   const m = g.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(c, 0, 0); g.setTransform(m);
 }
 function drawBackground(theme, camX) {
+  const effects = worldEffectsLevel();
   const scene = arguments.length > 2 ? arguments[2] : L && sceneOf(L.d);
   if (SCENES.has(scene)) {
     const Ls = getSceneLayers(scene);
     drawSceneSky(scene);
     drawLayer(Ls.far, camX * .15);
     drawLayer(Ls.mid, camX * .3); drawBgAnimals(camX, Ls.mid, "mid");
+    if (scene === "alps") drawAlpsCableCars(camX);
     drawLayer(Ls.near, camX * .5); drawBgAnimals(camX, Ls.near, "near");
     return;
   }
@@ -2432,18 +2537,23 @@ function drawBackground(theme, camX) {
       g.fillRect(0, 0, viewW, VIEW_H);
       g.fillStyle = grad("sun", () => { const sun = g.createRadialGradient(viewW * .2, 80, 10, viewW * .2, 80, 120); sun.addColorStop(0, "rgba(255,250,210,1)"); sun.addColorStop(.25, "rgba(255,240,170,.8)"); sun.addColorStop(1, "rgba(255,240,170,0)"); return sun; }); g.fillRect(0, 0, viewW, 260);
     });
-    drawLayer(Ls.clouds, camX * .08 + frame * .15);
+    drawLayer(Ls.clouds, camX * .08 + frame * .15 * effects / 2);
     drawLayer(Ls.far, camX * .15);
     g.fillStyle = "rgba(220,240,250,.25)"; g.fillRect(0, 250, viewW, 120);
     drawLayer(Ls.mid, camX * .3); drawBgAnimals(camX, Ls.mid, "mid");
     drawLayer(Ls.near, camX * .5); drawBgAnimals(camX, Ls.near, "near");
     // vogeltjes
     g.strokeStyle = "#2a3a4a"; g.lineWidth = 1.5;
-    for (let i = 0; i < 3; i++) { const bx = ((frame * (.6 + i * .2) + i * 400) % (viewW + 200)) - 100, by = 70 + i * 26 + Math.sin(frame / 40 + i) * 6, w = Math.sin(frame / 6 + i) * 3;
+    for (let i = 0; i < (effects === 0 ? 0 : effects === 1 ? 1 : 3); i++) { const bx = ((frame * (.6 + i * .2) + i * 400) % (viewW + 200)) - 100, by = 70 + i * 26 + Math.sin(frame / 40 + i) * 6, w = Math.sin(frame / 6 + i) * 3;
       g.beginPath(); g.moveTo(bx - 6, by - w); g.lineTo(bx, by); g.lineTo(bx + 6, by - w); g.stroke(); }
   } else if (theme === "stad") {
     screenCached("sky-stad", () => { g.fillStyle = grad("sky-stad", () => { const gr = g.createLinearGradient(0, 0, 0, VIEW_H); gr.addColorStop(0, "#142247"); gr.addColorStop(.55, "#4b4f86"); gr.addColorStop(1, "#d9967a"); return gr; }); g.fillRect(0, 0, viewW, VIEW_H); });
-    g.fillStyle = "#fff"; for (let i = 0; i < 40; i++) { g.globalAlpha = .3 + .5 * Math.abs(Math.sin(frame / 40 + i)); g.fillRect(((hash(i * 3) * 3000 - camX * .04) % viewW + viewW) % viewW, hash(i * 7) * 160, 2, 2); } g.globalAlpha = 1;
+    g.fillStyle = "#fff";
+    for (let i = 0, count = effects === 0 ? 15 : effects === 1 ? 25 : 40; i < count; i++) {
+      g.globalAlpha = effects === 0 ? .55 : .3 + .5 * Math.abs(Math.sin(frame / 40 + i));
+      g.fillRect(((hash(i * 3) * 3000 - camX * .04) % viewW + viewW) % viewW, hash(i * 7) * 160, 2, 2);
+    }
+    g.globalAlpha = 1;
     drawLayer(Ls.far, camX * .15);
     g.fillStyle = "rgba(230,170,150,.18)"; g.fillRect(0, 250, viewW, 120);
     drawLayer(Ls.mid, camX * .3); drawBgAnimals(camX, Ls.mid, "mid");
@@ -2451,8 +2561,8 @@ function drawBackground(theme, camX) {
   } else {
     screenCached("sky-sneeuw", () => { g.fillStyle = grad("sky-sneeuw", () => { const gr = g.createLinearGradient(0, 0, 0, VIEW_H); gr.addColorStop(0, "#081230"); gr.addColorStop(.7, "#2a4a82"); gr.addColorStop(1, "#4a6fa8"); return gr; }); g.fillRect(0, 0, viewW, VIEW_H); });
     g.fillStyle = "#fff";
-    for (let i = 0; i < 90; i++) {
-      const tw = .4 + .6 * Math.abs(Math.sin(frame / (30 + i % 17) + i));
+    for (let i = 0, count = effects === 0 ? 30 : effects === 1 ? 60 : 90; i < count; i++) {
+      const tw = effects === 0 ? .7 : .4 + .6 * Math.abs(Math.sin(frame / (30 + i % 17) + i));
       g.globalAlpha = tw * (.3 + hash(i) * .7);
       const sx = ((hash(i * 3) * 3000 - camX * .04) % viewW + viewW) % viewW; const s = hash(i * 5) > .9 ? 3 : 2;
       g.fillRect(sx, hash(i * 7) * 250, s, s);
@@ -4275,11 +4385,6 @@ function drawAnimal(a) {
     const yy = by - 48 - ((frame % 120) / 50) * 8;
     g.globalAlpha = 1 - (frame % 120) / 50; emoji("💛", cx, yy, 14); g.globalAlpha = 1;
   }
-  if (!a.follow && !a.home) {
-    const yy = by - 46 + Math.sin(frame / 10) * 2;
-    g.fillStyle = OUT; g.beginPath(); g.arc(cx, yy, 9.5, 0, 7); g.fill(); g.fillStyle = "#ffd25e"; g.beginPath(); g.arc(cx, yy, 8, 0, 7); g.fill();
-    g.fillStyle = "#3a200c"; g.font = "700 13px Fredoka, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("?", cx, yy + 1);
-  }
 }
 function drawClue(c) {
   const cx = c.x + 16, by = c.y + TS;
@@ -4341,13 +4446,18 @@ function drawCandles(l) {
 
 /* ---------- Sfeer-deeltjes ---------- */
 let leaves = [], motes = [];
+function worldEffectsLevel() { return typeof gfxEffectsLevel === "function" ? gfxEffectsLevel() : 2; }
 function drawAmbient(theme) {
+  const effects = worldEffectsLevel();
   // (in autumn the leaves fall, also in a summer-like world)
   const summerWood = theme === "bos" && !!(L && L.d.summer && !L.d.autumn);
   if (leaves.summer !== summerWood) { leaves = []; leaves.summer = summerWood; }
+  if (effects === 0) { leaves.length = 0; motes.length = 0; return; }
   if (summerWood) {
     // a summer forest: butterflies instead of autumn leaves
-    while (leaves.length < 10) leaves.push({ x: Math.random() * viewW, y: 60 + Math.random() * (VIEW_H - 160), vy: 0, r: Math.random() * 6, c: ["#f5d23a", "#f4f4f0", "#e8823a", "#9ad0f0"][leaves.length % 4] });
+    const count = effects === 1 ? 5 : 10;
+    if (leaves.length > count) leaves.length = count;
+    while (leaves.length < count) leaves.push({ x: Math.random() * viewW, y: 60 + Math.random() * (VIEW_H - 160), vy: 0, r: Math.random() * 6, c: ["#f5d23a", "#f4f4f0", "#e8823a", "#9ad0f0"][leaves.length % 4] });
     for (const l of leaves) {
       if (state === "play" && !dialog) { l.x += .6 + Math.sin(frame / 30 + l.r) * .8; l.y += Math.sin(frame / 17 + l.r * 3) * .7; }
       if (l.x > viewW + 10) { l.x = -10; l.y = 60 + Math.random() * (VIEW_H - 160); }
@@ -4358,20 +4468,27 @@ function drawAmbient(theme) {
     return;
   }
   if (theme === "bos") {
-    while (leaves.length < 14) leaves.push({ x: Math.random() * viewW, y: -Math.random() * VIEW_H, vy: .5 + Math.random() * .6, r: Math.random() * 6, c: ["#e0862e", "#f2b53c", "#c9562b"][leaves.length % 3] });
+    const count = effects === 1 ? 7 : 14;
+    if (leaves.length > count) leaves.length = count;
+    while (leaves.length < count) leaves.push({ x: Math.random() * viewW, y: -Math.random() * VIEW_H, vy: .5 + Math.random() * .6, r: Math.random() * 6, c: ["#e0862e", "#f2b53c", "#c9562b"][leaves.length % 3] });
     for (const l of leaves) {
       if (state === "play" && !dialog) { l.y += l.vy; l.x += Math.sin(frame / 40 + l.r) * .8; l.r += .03; }
       if (l.y > VIEW_H) { l.y = -10; l.x = Math.random() * viewW; }
       g.save(); g.translate(l.x, l.y); g.rotate(l.r); g.fillStyle = l.c; g.beginPath(); g.ellipse(0, 0, 5, 2.5, 0, 0, 7); g.fill(); g.restore();
     }
   } else if (theme === "huis") {
-    while (motes.length < 26) motes.push({ x: Math.random() * viewW, y: Math.random() * VIEW_H, p: Math.random() * 6 });
+    const count = effects === 1 ? 13 : 26;
+    if (motes.length > count) motes.length = count;
+    while (motes.length < count) motes.push({ x: Math.random() * viewW, y: Math.random() * VIEW_H, p: Math.random() * 6 });
     g.fillStyle = "rgba(255,240,200,.55)";
     for (const m of motes) { m.y -= .12; m.x += Math.sin(frame / 60 + m.p) * .15; if (m.y < 0) m.y = VIEW_H; g.fillRect(m.x, m.y, 1.6, 1.6); }
   }
 }
 function drawFlakes() {
-  if (flakes.length < 120) for (let i = 0; i < 120; i++) flakes.push({ x: Math.random() * 2000, y: Math.random() * VIEW_H, vy: .4 + Math.random() * 1, r: .8 + Math.random() * 2.2, p: Math.random() * 6 });
+  const effects = worldEffectsLevel(), count = effects === 0 ? 0 : effects === 1 ? 40 : 120;
+  if (flakes.length > count) flakes.length = count;
+  while (flakes.length < count) flakes.push({ x: Math.random() * 2000, y: Math.random() * VIEW_H, vy: .4 + Math.random() * 1, r: .8 + Math.random() * 2.2, p: Math.random() * 6 });
+  if (!count) { g.globalAlpha = 1; return; }
   g.fillStyle = "#fff";
   for (const f of flakes) { g.globalAlpha = .5 + f.r / 6; g.beginPath(); g.arc(f.x % (viewW + 10), f.y, f.r, 0, 7); g.fill(); }
   g.globalAlpha = 1;
@@ -4393,6 +4510,7 @@ function waterColour() { const sc = sceneOf(L.d); if (L.d.lava) return "#e8601a"
  *  With `front` (columns from–to, see-through) it is drawn again in front of a swimmer: the same colour as the water
  *  behind, so you only see that the lower half of the swimmer is under water, not a box. */
 function drawWater(cx, front) {
+  const effects = worldEffectsLevel();
   let x0 = Math.max(0, fl(cx / TS) - 1), x1 = Math.min(L.w - 1, fl((cx + viewW) / TS) + 1);
   const wet = x => x >= 0 && x < L.w && L.grid[ROWS - 1][x] !== "#";
   if (front) { x0 = front[0]; x1 = front[1]; while (wet(x0 - 1) && waterTop(x0 - 1) === waterTop(x0)) x0--; while (wet(x1 + 1) && waterTop(x1 + 1) === waterTop(x1)) x1++; g.globalAlpha = .8; }
@@ -4408,21 +4526,27 @@ function drawWater(cx, front) {
       if (wet(e + 1) && waterTop(e + 1) > top) {
         const fx = (e + 1) * TS, low = waterTop(e + 1);
         g.fillStyle = "rgba(235,250,250,.9)"; g.fillRect(fx - 4, top, 10, low - top + 4);
-        g.fillStyle = "rgba(255,255,255,.8)"; for (let i = 0; i < 3; i++) g.fillRect(fx - 3 + i * 3, top + ((frame * 2 + i * 9) % (low - top)), 1.5, 8);
-        for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(fx + 4 + i * 6, low + 2 + Math.sin(frame / 5 + i) * 1.5, 3.5 - i * .4, 0, 7); g.fill(); }
+        if (effects > 0) {
+          g.fillStyle = "rgba(255,255,255,.8)"; for (let i = 0; i < (effects === 1 ? 2 : 3); i++) g.fillRect(fx - 3 + i * 3, top + ((frame * 2 + i * 9) % (low - top)), 1.5, 8);
+          for (let i = 0; i < (effects === 1 ? 3 : 6); i++) { g.beginPath(); g.arc(fx + 4 + i * 6, low + 2 + Math.sin(frame / 5 + i) * 1.5, 3.5 - i * .4, 0, 7); g.fill(); }
+        }
       }
       // the rapids: fast white foam streaks
-      g.fillStyle = "rgba(255,255,255,.75)";
-      for (const [a, b] of r.rapids) for (let c = Math.max(a, x); c <= Math.min(b, e); c++) for (let i = 0; i < 3; i++) g.fillRect(c * TS + ((frame * 2.4 + i * 11 + c * 5) % (TS - 6)), top + 2 + i * 6, 6, 1.5);
+      if (effects > 0) {
+        g.fillStyle = "rgba(255,255,255,.75)";
+        for (const [a, b] of r.rapids) for (let c = Math.max(a, x); c <= Math.min(b, e); c++) for (let i = 0; i < (effects === 1 ? 1 : 3); i++) g.fillRect(c * TS + ((frame * 2.4 + i * 11 + c * 5) % (TS - 6)), top + 2 + i * 6, 6, 1.5);
+      }
     }
     // lava (the volcano): a glow above it, dark crust drifting on top and bright cracks
     if (L.d.lava && !front) {
       g.fillStyle = "rgba(255,130,40,.22)"; g.fillRect(x * TS, top - 14, (e - x + 1) * TS, 14);
       g.fillStyle = "#ffb03a"; g.fillRect(x * TS, top, (e - x + 1) * TS, 3);
-      g.fillStyle = "rgba(60,20,10,.55)"; for (let c = x; c <= e; c++) g.fillRect(c * TS + ((frame * .25 + c * 11) % (TS - 10)), top + 8 + (c % 3) * 7, 10, 3);
+      if (effects > 0) { g.fillStyle = "rgba(60,20,10,.55)"; for (let c = x; c <= e; c++) g.fillRect(c * TS + ((frame * .25 + c * 11) % (TS - 10)), top + 8 + (c % 3) * 7, 10, 3); }
     }
-    g.fillStyle = L.d.lava ? "rgba(255,230,140,.7)" : "rgba(255,255,255,.45)";
-    for (let c = x; c <= e; c++) for (let i = 0; i < 2; i++) g.fillRect(c * TS + ((frame * .4 + i * 16 + c * 7) % (TS - 8)), top + 3 + i * 9, 8, 1.5);
+    if (effects > 0) {
+      g.fillStyle = L.d.lava ? "rgba(255,230,140,.7)" : "rgba(255,255,255,.45)";
+      for (let c = x; c <= e; c++) for (let i = 0; i < (effects === 1 ? 1 : 2); i++) g.fillRect(c * TS + ((frame * .4 + i * 16 + c * 7) % (TS - 8)), top + 3 + i * 9, 8, 1.5);
+    }
     x = e;
   }
   g.globalAlpha = 1;
@@ -4696,25 +4820,30 @@ function drawSupPaddle(rx, feet, face, rk, phase, hand) {
 /** The sea of a SUP ride: turquoise water over the ground (the board floats on top), waves, foam at both beaches,
     and red-and-white buoys where the ride has blocks. */
 function drawRideSea(c0, c1) {
+  const effects = worldEffectsLevel();
   const r = L.d.ride, a = Math.max(c0, r.x0), b = Math.min(c1, r.x1);
   if (a > b) return;
   let row = 0; while (row < ROWS && L.grid[row][a] !== "#") row++;
   const top = row * TS - 2;
   g.fillStyle = waterColour(); g.fillRect(a * TS, top, (b - a + 1) * TS + (b === r.x1 ? 0 : 1), VIEW_H - top);
-  g.fillStyle = "rgba(255,255,255,.45)";
-  for (let c = a; c <= b; c++) for (let i = 0; i < 2; i++) g.fillRect(c * TS + ((frame * .4 + i * 16 + c * 7) % (TS - 8)), top + 4 + i * 10, 8, 1.5);
+  if (effects > 0) {
+    g.fillStyle = "rgba(255,255,255,.45)";
+    for (let c = a; c <= b; c++) for (let i = 0; i < (effects === 1 ? 1 : 2); i++) g.fillRect(c * TS + ((frame * .4 + i * 16 + c * 7) % (TS - 8)), top + 4 + i * 10, 8, 1.5);
+  }
   // foam where the sea meets each beach
-  g.fillStyle = "rgba(255,255,255,.85)";
-  [[r.x0, 1], [r.x1 + 1, -1]].forEach(([c, d]) => { if (c < a || c > b + 1) return; for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(c * TS + d * (3 + i * 6), top + 1 + Math.sin(frame / 12 + i) * 1.2, 4 - i * .6, 2, 0, 0, 7); g.fill(); } });
+  if (effects > 0) {
+    g.fillStyle = "rgba(255,255,255,.85)";
+    [[r.x0, 1], [r.x1 + 1, -1]].forEach(([c, d]) => { if (c < a || c > b + 1) return; for (let i = 0; i < (effects === 1 ? 2 : 4); i++) { g.beginPath(); g.ellipse(c * TS + d * (3 + i * 6), top + 1 + Math.sin(frame / 12 + i) * 1.2, 4 - i * .6, 2, 0, 0, 7); g.fill(); } });
+  }
   // buoys
-  for (let c = a; c <= b; c++) for (let y = 0; y < ROWS; y++) if (L.grid[y][c] === "S") drawBuoy(c * TS + 16, (y + 1) * TS - 2 + Math.sin(frame / 14 + c) * 1.5, top);
+  for (let c = a; c <= b; c++) for (let y = 0; y < ROWS; y++) if (L.grid[y][c] === "S") drawBuoy(c * TS + 16, (y + 1) * TS - 2 + (effects > 0 ? Math.sin(frame / 14 + c) * 1.5 : 0), top, effects);
 }
 /** A round buoy, red with a white band, floating with its bottom in the water. */
-function drawBuoy(x, y, water) {
+function drawBuoy(x, y, water, effects = 2) {
   g.save(); g.strokeStyle = OUT; g.lineWidth = 2;
   g.fillStyle = "#d8402a"; g.beginPath(); g.arc(x, y - 11, 13, 0, 7); g.fill(); g.stroke();
   g.save(); g.beginPath(); g.arc(x, y - 11, 12, 0, 7); g.clip(); g.fillStyle = "#f4f2ec"; g.fillRect(x - 14, y - 15, 28, 7); g.restore();
-  g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.ellipse(x - 5, y - 17, 4, 2.5, -.5, 0, 7); g.fill();
+  if (effects > 0) { g.fillStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.ellipse(x - 5, y - 17, 4, 2.5, -.5, 0, 7); g.fill(); }
   g.strokeStyle = "#3a3a3a"; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - 24); g.lineTo(x, y - 30); g.stroke();
   g.globalAlpha = .75; g.fillStyle = waterColour(); g.fillRect(x - 15, water, 30, y + 2 - water); g.globalAlpha = 1;
   g.fillStyle = "rgba(255,255,255,.8)"; g.beginPath(); g.ellipse(x, water + 1, 15, 2, 0, 0, 7); g.fill();
@@ -4916,8 +5045,12 @@ function drawMover(m) {
 /** Wind streaks (the Netherlands): they fly the way the wind blows, faster in a gust. */
 let gusts = [];
 function drawWind() {
+  const effects = worldEffectsLevel();
+  if (effects === 0) { gusts.length = 0; return; }
   const w = windNow();
-  while (gusts.length < 22) gusts.push({ x: Math.random() * viewW, y: 40 + Math.random() * (VIEW_H - 120), l: 20 + Math.random() * 40 });
+  const count = effects === 1 ? 11 : 22;
+  if (gusts.length > count) gusts.length = count;
+  while (gusts.length < count) gusts.push({ x: Math.random() * viewW, y: 40 + Math.random() * (VIEW_H - 120), l: 20 + Math.random() * 40 });
   g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1.5;
   for (const s of gusts) {
     if (state === "play" && !dialog) s.x += w * 22 + Math.sign(w || 1) * 1.5;
@@ -4930,20 +5063,22 @@ function drawWind() {
  *  Only to look at: it does not push you (that is `wind`). Drawn in front of the world, like the wind. */
 function weatherPhase() { return Math.floor(L.time / 600) % 3; }
 function drawWeather() {
+  const effects = worldEffectsLevel();
+  if (effects === 0) return;
   const phase = weatherPhase();
   if (phase === 0) return;
   g.save();
   g.globalAlpha = phase === 1 ? .35 : .5;
   if (phase === 1) {
     g.strokeStyle = "#f4f8ff"; g.lineWidth = 1.5;
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < (effects === 1 ? 10 : 20); i++) {
       const x = (i * 83 + frame * 2.5) % viewW, y = 70 + (i * 47) % (VIEW_H - 120);
       g.beginPath(); g.moveTo(x, y); g.lineTo(x - 26, y + 2); g.stroke();
     }
   } else {
     g.fillStyle = "rgba(55,70,82,.2)"; g.fillRect(0, 0, viewW, VIEW_H);
     g.strokeStyle = "rgba(225,240,248,.72)"; g.lineWidth = 1;
-    for (let i = 0; i < 56; i++) {
+    for (let i = 0; i < (effects === 1 ? 28 : 56); i++) {
       const x = (i * 53 + frame * 1.7) % viewW, y = (i * 71 + frame * 4) % VIEW_H;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3, y + 9); g.stroke();
     }
@@ -5066,6 +5201,7 @@ function render() {
   if (L.d.ride && L.d.ride.hazards) drawRideHazards(x0, x1);
   for (const m of L.movers) drawMover(m);
   for (const gs of L.geysers || []) drawGeyser(gs); // (a level built by an older cached game.js has no geysers)
+  for (const ic of L.icicles || []) if (ic.x > cx - 30 && ic.x < cx + viewW + 30) drawIcicle(ic);
   if (!L.groundDecor) L.groundDecor = buildGroundDecor();
   for (const d of L.groundDecor) if (d.x > cx - 20 && d.x < cx + viewW + 20) drawGroundDecor(d, theme);
 
@@ -5206,8 +5342,10 @@ function render() {
       if (P.swim) {
         drawWater(cx, [fl(P.x / TS), fl((P.x + P.w) / TS)]);
         // a small ripple around the swimmer, only as wide as the swimmer
-        const wt = waterTop(fl((P.x + P.w / 2) / TS));
-        g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.ellipse(P.x + P.w / 2, wt + 1 + Math.sin(frame / 8), P.w * (P.canoe ? 1.4 : .75), 2.2, 0, 0, 7); g.fill();
+        if (worldEffectsLevel() > 0) {
+          const wt = waterTop(fl((P.x + P.w / 2) / TS));
+          g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.ellipse(P.x + P.w / 2, wt + 1 + Math.sin(frame / 8), P.w * (P.canoe ? 1.4 : .75), 2.2, 0, 0, 7); g.fill();
+        }
       }
       // in the river you sit in a canoe, also while you jump with it over a rock
       if (P.canoe) drawCanoe(P.x + P.w / 2, P.y + P.h * .45 + 2, P.face, P.swim ? Math.abs(P.vx) + 1 : 0);
@@ -5255,13 +5393,18 @@ function tideWater(time) {
 /** The water over the bay, drawn in front of you (so you wade in it), with foam on top and where it meets the sand. */
 function drawTide(cx) {
   const t = L.d.tide, w = tideWater(L.time || 0);
-  if (!w.f) return;
   const top = 12 * TS + 6 - (TIDE_W.depth + 6) * w.f, bottom = 12 * TS + 4, x0 = t.x0 * TS, x1 = (t.x1 + 1) * TS;
-  g.globalAlpha = .78; g.fillStyle = waterColour(); g.fillRect(x0, top, x1 - x0, bottom - top); g.globalAlpha = 1;
-  g.fillStyle = "rgba(255,255,255,.75)";
-  for (let x = x0; x < x1; x += 14) g.fillRect(x + ((frame * .8 + x * 3) % 10), top - 1 + Math.sin(frame / 10 + x / 30) * 1.2, 8, 2);
-  // the foam where the water reaches the sand at both ends
-  for (const ex of [x0, x1]) { g.beginPath(); g.ellipse(ex, top + 2, 8, 3, 0, 0, 7); g.fill(); }
+  if (w.f) {
+    g.globalAlpha = .78; g.fillStyle = waterColour(); g.fillRect(x0, top, x1 - x0, bottom - top); g.globalAlpha = 1;
+    const effects = worldEffectsLevel();
+    if (effects > 0) {
+      g.fillStyle = "rgba(255,255,255,.75)";
+      for (let x = x0; x < x1; x += effects === 1 ? 28 : 14) g.fillRect(x + ((frame * .8 + x * 3) % 10), top - 1 + Math.sin(frame / 10 + x / 30) * 1.2, 8, 2);
+    }
+    // Foam at the waterline stays in front of the banks.
+    g.fillStyle = "rgba(255,255,255,.8)";
+    for (const ex of [x0 + 6, x1 - 6]) { g.beginPath(); g.ellipse(ex, top + 2, 8, 3, 0, 0, 7); g.fill(); }
+  }
 }
 /** At the top of the screen near the bay: how long the sand stays dry, or that the sea is coming in or going out. */
 function drawTideBar() {

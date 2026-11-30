@@ -53,7 +53,8 @@ const POLE_LEVELS = [
       need: T(["One of the calves wandered off to play. Its mum is worried sick.", "Find the calf and walk it back to me. It will follow you, it likes people."],
         ["Een van de kalfjes is gaan spelen en weggelopen. Zijn moeder is ongerust.", "Zoek het kalfje en loop met hem terug naar mij. Hij loopt je wel achterna, hij houdt van mensen."]),
       done: T(["There he is! Mum is already licking his ears.", "The gate to the paddock is open."], ["Daar is hij! Mama likt zijn oren al.", "Het hek naar de wei is open."]),
-      after: T(["He's asleep now. Tired from all the walking."], ["Hij slaapt nu. Moe van al dat lopen."]) },
+      after: T(["He's asleep now. Tired from all the walking."], ["Hij slaapt nu. Moe van al dat lopen."]),
+      hideIn: "sleigh", hideAt: .38 },
     decoKinds: ["deer", "pine", "sleigh", "deer", "muskox"],
     doneMsg: T("All bells are back and the stable is spotless. The reindeer look very pleased with themselves.", "Alle belletjes zijn terug en de stal is brandschoon. De rendieren kijken erg tevreden.")
   }),

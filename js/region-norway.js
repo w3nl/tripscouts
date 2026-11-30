@@ -83,7 +83,8 @@ const NORWAY_LEVELS = [
       need: T(["One of the pups ran after a snowball and didn't come back.", "Find her and walk her back to me. She's the fluffy one. They're all fluffy."],
         ["Een van de pups rende achter een sneeuwbal aan en kwam niet terug.", "Zoek haar en loop met haar terug naar mij. Het is de pluizige. Ze zijn allemaal pluizig."]),
       done: T(["There you are! Back to your brothers and sisters.", "The gate to the husky camp is open."], ["Daar ben je! Terug naar je broertjes en zusjes.", "Het hek naar het huskykamp is open."]),
-      after: T(["She wants to play again. Maybe later."], ["Ze wil alweer spelen. Straks misschien."]) },
+      after: T(["She wants to play again. Maybe later."], ["Ze wil alweer spelen. Straks misschien."]),
+      hideIn: "rorbu", hideAt: .34 },
     decoKinds: ["pine", "kicksled", "pine", "rorbu"],
     doneMsg: T("Twenty kilometres by husky. Everyone is windswept, frozen and grinning.", "Twintig kilometer met de husky's. Iedereen is verwaaid, bevroren en straalt.")
   }),

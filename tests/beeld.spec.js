@@ -1,30 +1,55 @@
-// Graphics: the setting (auto, sharp, smooth), auto going down a step on a slow device, and the cheap background.
+// Graphics: Auto and the three manual quality levels, auto adaptation, and the cheap background.
 const { test, expect } = require('@playwright/test');
 const { seed, startDay } = require('./helpers');
 
 test.use({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 2 });
 
-test('beeld: automatisch, scherp en soepel; de keuze blijft bewaard', async ({ page }) => {
+test('graphics quality: auto, low, balanced and full; selection and effect levels are retained', async ({ page }) => {
   await seed(page, { lang: 'nl' });
   await page.locator('#settingsOpen').click();
-  const btn = page.locator('#gfxBtn');
-  await expect(btn).toHaveText('🖼️ Beeld: automatisch');
+  const auto = page.locator('#gfxAuto'), low = page.locator('#gfxLow');
+  const balanced = page.locator('#gfxBalanced'), full = page.locator('#gfxFull');
+  await expect(auto).toHaveAttribute('aria-pressed', 'true');
   const size = () => page.evaluate(() => [cv.width, cv.height, document.documentElement.classList.contains('lowres')]);
-  expect(await size()).toEqual([1920, 1080, false]);       // automatisch begint scherp
-  await btn.click();
-  await expect(btn).toHaveText('🖼️ Beeld: scherp');
-  expect(await size()).toEqual([1920, 1080, false]);
-  await btn.click();
-  await expect(btn).toHaveText('🖼️ Beeld: soepel');
-  expect(await size()).toEqual([960, 540, true]);          // vier keer minder pixels, zacht opgeschaald
-  expect(await page.evaluate(() => localStorage.getItem('cabin-week-graphics'))).toBe('smooth');
+  expect(await size()).toEqual([1920, 1080, false]); // Auto begins at the device's full resolution.
+  await balanced.click();
+  await expect(balanced).toHaveAttribute('aria-pressed', 'true');
+  expect(await size()).toEqual([960, 540, true]);
+  expect(await page.evaluate(() => gfxEffectsLevel())).toBe(1);
+  expect(await page.evaluate(() => localStorage.getItem('cabin-week-graphics'))).toBe('balanced');
   await page.reload();
   expect(await size()).toEqual([960, 540, true]);
   await page.locator('#settingsOpen').click();
-  await expect(page.locator('#gfxBtn')).toHaveText('🖼️ Beeld: soepel');
-  await page.locator('#gfxBtn').click();                   // terug naar automatisch
-  await expect(page.locator('#gfxBtn')).toHaveText('🖼️ Beeld: automatisch');
+  await expect(balanced).toHaveAttribute('aria-pressed', 'true');
+  await low.click();
+  expect(await size()).toEqual([720, 405, true]);
+  expect(await page.evaluate(() => gfxEffectsLevel())).toBe(0);
+  expect(await page.evaluate(() => { render(); return flakes.length; })).toBe(0);
+  await full.click();
   expect(await size()).toEqual([1920, 1080, false]);
+  expect(await page.evaluate(() => gfxEffectsLevel())).toBe(2);
+  expect(await page.evaluate(() => { render(); return flakes.length; })).toBe(120);
+  await auto.click();
+  await expect(auto).toHaveAttribute('aria-pressed', 'true');
+  expect(await size()).toEqual([1920, 1080, false]);
+  expect(await page.evaluate(() => gfxAuto)).toBe(2); // Choosing Auto starts learning again.
+});
+
+test('Auto reduces decorative motion after the lowest resolution still misses frames', async ({ page }) => {
+  await seed(page);
+  await startDay(page, 0);
+  const result = await page.evaluate(() => {
+    window.__gfxWatch = true;
+    gfxWatch.state = state; gfxWatch.size = resizes;
+    const lateWindow = () => {
+      gfxWatch.skip = 0; gfxWatch.t = gfxWatch.late = 0;
+      for (let i = 0; i < 12; i++) watchFrames(250);
+      gfxWatch.state = state; gfxWatch.size = resizes;
+    };
+    for (let i = 0; i < 4; i++) lateWindow();
+    return { ratio: renderRatio, effects: gfxEffectsLevel(), reduced: gfxAutoEffects, saved: localStorage.getItem('cabin-week-graphics-effects') };
+  });
+  expect(result).toEqual({ ratio: .75, effects: 0, reduced: true, saved: '1' });
 });
 
 test('beeld automatisch: komen de beelden te laat tijdens het spelen, dan een stap minder scherp (en onthouden)', async ({ page }) => {
@@ -79,6 +104,29 @@ test('na een andere resolutie blijven de lagen klaarstaan (niet elk beeld opnieu
     return steps;
   });
   expect(r).toEqual([{ ratio: 1.5, same: true, unique: true }, { ratio: 1, same: true, unique: true }, { ratio: .75, same: true, unique: true }]);
+});
+
+test('the Alpine cableway reaches the summit and its cabins travel in opposite directions', async ({ page }) => {
+  await seed(page, { region: 'tirol', unlocked: 8 });
+  const result = await page.evaluate(() => ({
+    peak: alpsGroundY(ALPS_PEAK.x),
+    peakY: ALPS_PEAK.y,
+    supports: ALPS_CABLEWAY.supports.map(x => {
+      const t = (x - ALPS_CABLEWAY.left) / (ALPS_CABLEWAY.right - ALPS_CABLEWAY.left);
+      return alpsGroundY(x) > alpsCableY(t);
+    }),
+    still: alpsCableCarsAt(0, 0),
+    start: alpsCableCarsAt(0, 2),
+    later: alpsCableCarsAt(90, 2),
+    low: alpsCableCarsAt(90, 0)
+  }));
+  expect(result.peak).toBe(result.peakY);
+  expect(result.supports).toEqual([true, true]);
+  expect(result.start[0]).toBeCloseTo(.35);
+  expect(result.start[1]).toBeCloseTo(.65);
+  expect(result.later[0]).toBeGreaterThan(result.start[0]);
+  expect(result.later[1]).toBeLessThan(result.start[1]);
+  expect(result.low).toEqual(result.still);
 });
 
 test('beeld automatisch: ook bij 10 beelden per seconde of minder een stap omlaag, maar niet na een pauze of een nieuwe grootte', async ({ page }) => {

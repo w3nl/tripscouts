@@ -2,7 +2,7 @@
 // Start het spel: versie, service worker, updatebalk en de spellus.
 
 /** Staat op het titelscherm. Altijd hetzelfde getal als CACHE in sw.js (tests/pwa.spec.js controleert dat). */
-const GAME_VERSION = 108;
+const GAME_VERSION = 112;
 $("version").textContent = "v" + GAME_VERSION;
 if (legacyMenu) $("update-bar").hidden = false;
 
@@ -123,23 +123,35 @@ function renderSmooth(a) {
     if (mvSame) L.movers.forEach((m, i) => { m.x = mv[i][0]; m.y = mv[i][1]; });
   }
 }
-/* ---------- Graphics (settings): the #gfxBtn cycles auto → sharp → smooth (see resize() in canvas.js) ---------- */
-// (an older cached page has no #gfxBtn: then graphics stay on auto)
+/* ---------- Graphics quality (settings): Auto, Low, Balanced or Full ---------- */
+const GFX_OPTIONS = [...document.querySelectorAll("[data-gfx-mode]")];
 function showGfx() {
-  const b = $("gfxBtn");
-  if (!b) return;
-  b.textContent = { auto: T("🖼️ Graphics: auto", "🖼️ Beeld: automatisch"), sharp: T("🖼️ Graphics: sharp", "🖼️ Beeld: scherp"), smooth: T("🖼️ Graphics: smooth", "🖼️ Beeld: soepel") }[gfxMode];
-  b.title = { auto: T("Sharp, and a little less sharp by itself if the game doesn't run smoothly on this device.", "Scherp, en vanzelf iets minder scherp als het spel op dit apparaat niet soepel loopt."),
-    sharp: T("Always as sharp as the screen. Can stutter on TVs and slower phones.", "Altijd zo scherp als het scherm. Kan haperen op tv's en tragere telefoons."),
-    smooth: T("Fewer pixels: a little softer, but much smoother on TVs and slower phones.", "Minder pixels: iets zachter, maar veel soepeler op tv's en tragere telefoons.") }[gfxMode];
+  const titles = {
+    auto: T("Starts sharp, reduces resolution when needed, then limits ambient motion if it still struggles.",
+      "Begint scherp, verlaagt zo nodig de resolutie en beperkt sfeereffecten als het nog steeds hapert."),
+    low: T("Lowest resolution; seasonal, weather and water effects are reduced. Gameplay is unchanged.",
+      "Laagste resolutie; seizoens-, weer- en watereffecten zijn beperkt. Het spel blijft hetzelfde werken."),
+    balanced: T("Fewer pixels and fewer ambient effects.", "Minder pixels en minder sfeereffecten."),
+    full: T("Full screen resolution and all ambient effects.", "Volledige schermresolutie en alle sfeereffecten.")
+  };
+  for (const b of GFX_OPTIONS) {
+    const mode = b.dataset.gfxMode;
+    b.setAttribute("aria-pressed", String(gfxMode === mode));
+    b.title = titles[mode];
+  }
 }
-if ($("gfxBtn")) $("gfxBtn").onclick = () => {
-  gfxMode = { auto: "sharp", sharp: "smooth", smooth: "auto" }[gfxMode];
-  // choosing auto again starts sharp and learns anew
-  if (gfxMode === "auto") gfxAuto = 2;
-  try { localStorage.setItem(GFX_KEY, gfxMode); localStorage.setItem(GFX_AUTO_KEY, String(gfxAuto)); } catch (e) {}
+function chooseGfx(mode) {
+  gfxMode = mode;
+  gfxAutoEffects = false;
+  if (mode === "auto") gfxAuto = 2;
+  try {
+    localStorage.setItem(GFX_KEY, gfxMode);
+    localStorage.setItem(GFX_AUTO_KEY, String(gfxAuto));
+    localStorage.setItem(GFX_EFFECTS_KEY, "0");
+  } catch (e) {}
   resize(); showGfx(); tone(700, .04, "triangle", .04);
-};
+}
+for (const b of GFX_OPTIONS) b.onclick = () => chooseGfx(b.dataset.gfxMode);
 showGfx();
 /* Graphics "auto": while you play, count the frames that come late (more than 22 ms: a missed frame on a 60 Hz screen,
    and on a 50 Hz TV too). If about a third of 3 seconds goes to late frames, draw fewer pixels: one step down
@@ -162,7 +174,13 @@ function watchFrames(dt) {
   // late counts the time spent in late frames: at 50 fps a fifth of the frames late is about a third of the time
   if (late <= .3) return;
   const next = GFX_STEPS.find(r => r < renderRatio - .01);
-  if (!next) return;
+  if (!next) {
+    if (!gfxAutoEffects) {
+      gfxAutoEffects = true;
+      try { localStorage.setItem(GFX_EFFECTS_KEY, "1"); } catch (e) {}
+    }
+    return;
+  }
   gfxAuto = next;
   try { localStorage.setItem(GFX_AUTO_KEY, String(gfxAuto)); } catch (e) {}
   resize(); gfxWatch.skip = 2000;

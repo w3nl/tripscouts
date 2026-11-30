@@ -350,6 +350,21 @@ test('every region mixes its gates and locks, and keeps its own animals', async 
   expect(pole.enemies[0]).toBe('pinguin');
 });
 
+test('every lost animal is hidden at a region-specific decoration', async ({ page }) => {
+  await seed(page, { unlocked: 8 });
+  const hidden = await page.evaluate(() => REGIONS.flatMap(region => region.levels.flatMap((level, day) => {
+    if (level.task?.kind !== 'follow') return [];
+    const animal = level.ents.find(e => e[0] === 'animal');
+    return [{
+      level: `${region.id} day ${day + 1}`,
+      configured: !!level.task.hideIn,
+      placedAtShelter: !!animal && level.deco.some(([kind, x]) => kind === level.task.hideIn && x === animal[1])
+    }];
+  })));
+  expect(hidden).toHaveLength(17);
+  expect(hidden.filter(item => !item.configured || !item.placedAtShelter)).toEqual([]);
+});
+
 test('the bell opens the gate for a few seconds; too slow and it closes again', async ({ page }) => {
   await seed(page, { region: 'tirol', unlocked: 8 });
   await startDay(page, 1);
@@ -752,6 +767,50 @@ test('Brittany in autumn: granite villages, the tide at Mont-Saint-Michel, menhi
     return got;
   });
   expect(tide).toEqual([true, false, true, 0, true]);
+});
+
+test('at the Brittany high tide only gulls and crabs cross the flooded bay', async ({ page }) => {
+  await seed(page, { unlocked: 8, region: 'brittany' });
+  await startDay(page, 1);
+  await skip(page);
+  const movement = await page.evaluate(() => {
+    const t = L.d.tide;
+    L.time = TIDE.low + TIDE.rise + 30;
+    P.x = 0; P.y = 2 * TS; P.vx = P.vy = 0; P.inv = 300;
+    const advance = kind => {
+      const e = { kind, x: t.x0 * TS - 31, y: 11 * TS + 10, w: 30, h: 22, vx: 1.5, spd: 1.5, call: 300, chase: false, dead: 0 };
+      L.enemies = [e];
+      step();
+      return e.x > t.x0 * TS - 31;
+    };
+    return { land: ['duif', 'geit', 'wesp'].map(advance), water: ['meeuw', 'krab'].map(advance) };
+  });
+  expect(movement.land).toEqual([false, false, false]);
+  expect(movement.water).toEqual([true, true]);
+});
+
+test('Brittany tide banks stay as jumpable ground on both shores', async ({ page }) => {
+  await seed(page, { unlocked: 8, region: 'brittany' });
+  const shores = [];
+  for (const day of [1, 6]) {
+    if (day === 6) await page.evaluate(() => toTitle());
+    await startDay(page, day);
+    await skip(page);
+    shores.push(await page.evaluate(() => {
+      const { x0, x1 } = L.d.tide;
+      const surface = x => { for (let y = 0; y < ROWS; y++) if (isSolid(x, y)) return y; return ROWS; };
+      return {
+        left: [surface(x0 - 2), surface(x0 - 1), surface(x0)],
+        right: [surface(x1), surface(x1 + 1), surface(x1 + 2), surface(x1 + 3)]
+      };
+    }));
+  }
+  for (const shore of shores) {
+    expect(shore.left[0]).toBeGreaterThanOrEqual(10);
+    expect(shore.left[0]).toBeLessThanOrEqual(11);
+    expect(shore.left.slice(1)).toEqual([10, 12]);
+    expect(shore.right).toEqual([12, 10, 11, 12]);
+  }
 });
 
 test('a landmark there is only one of stands at most once in a level', async ({ page }) => {

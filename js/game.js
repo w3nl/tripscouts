@@ -23,10 +23,11 @@ function buildLevel(idx) {
   // ladders: "|" cells from just below a plank down to the ground; you climb them with ↑ and ↓
   for (const [x, y0, y1] of d.ladderCols || []) for (let y = y0; y <= y1; y++) if (grid[y][x] === " ") grid[y][x] = "|";
 
+  const icicles = makeIcicles(d, grid);
   const others = CHARS.filter((_, i) => i !== save.char);
   let npcN = 0;
   const lv = { idx, d, w, grid, items: [], enemies: [], movers: [], npcs: [], signs: [], checks: [], exit: null, lantern: null,
-    switches: [], clues: [], bell: null, animal: null, timer: 0, geysers: [],
+    switches: [], clues: [], bell: null, animal: null, icicles, timer: 0, geysers: [],
     keys: 0, coins: 0, coinTotal: 0, hasQuest: false, questDone: !d.gate, gateOpen: !d.gate, codeOpen: !d.code,
     gateFade: d.gate ? 1 : 0, codeFade: d.code ? 1 : 0, need: d.keysNeeded ?? 3, respawn: null, time: 0, codeTries: 0 };
   for (const [type, x, y, extra] of d.ents) {
@@ -67,6 +68,29 @@ function isSolid(tx, ty) {
   const c = L.grid[ty][tx];
   return c === "#" || c === "S" || c === "R" || (c === "G" && !L.gateOpen) || (c === "H" && !L.codeOpen);
 }
+/** Place a deterministic falling icicle under each snowy platform long enough to shelter one. */
+function makeIcicles(d, grid) {
+  const spikesEnabled = Array.isArray(d.spikes) ? d.spikes.length > 0 : !!d.spikes;
+  if (!["sneeuw", "stad"].includes(d.theme) || !spikesEnabled || d.quiet || typeof drawIcicle !== "function") return [];
+  const icicles = [];
+  for (let y = 0; y < ROWS - 1; y++) {
+    for (let x = 0; x < grid[y].length;) {
+      if (grid[y][x] !== "=") { x++; continue; }
+      const start = x;
+      while (x < grid[y].length && grid[y][x] === "=") x++;
+      const len = x - start;
+      if (len < 3) continue;
+      const seed = (d.seed || 0) + start * 31 + y * 977;
+      const col = start + Math.floor(hash(seed) * len);
+      if (grid[y + 1][col] !== " ") continue;
+      const anchorY = y * TS + 18; // the underside of the snowy platform, not the bottom of its grid cell
+      const length = 16 + Math.floor(hash(seed + 47) * 11);
+      const width = 3.7 + hash(seed + 83) * 1.6;
+      icicles.push({ x: col * TS + TS / 2, anchorY, y: anchorY, length, width, state: "hanging", warning: 0, vy: 0 });
+    }
+  }
+  return icicles;
+}
 /** A ride (genLevel(): `ride`): on skis, a sledge, skates, a bike, a kicksled or a husky sledge you don't walk. Per kind: the top speed with →,
     how fast you can go back with ←, how fast it rolls by itself without a key (downhill), how quickly you speed up,
     and how quickly you slow down. Skates glide a long way; a bike stops sooner; skis and a sledge keep going downhill. */
@@ -92,6 +116,7 @@ const HUSKY_LEAD = 100;
     rises over the bay, stays high, and goes out again. tideFrac() is 0 at low water and 1 at high water; the surface
     stands up to TIDE.depth above the sand (row 12). world.js keeps its own copy (tideWater()) on purpose: see AGENTS.md. */
 const TIDE = { period: 1560, low: 660, rise: 240, high: 360, fall: 300, depth: 50 };
+const TIDE_WALKERS = new Set(["meeuw", "krab"]);
 function tideFrac(time) {
   const p = ((time % TIDE.period) + TIDE.period) % TIDE.period, a = TIDE.low, b = a + TIDE.rise, c = b + TIDE.high, d = c + TIDE.fall;
   return p < a ? 0 : p < b ? (p - a) / TIDE.rise : p < c ? 1 : p < d ? 1 - (p - c) / TIDE.fall : 0;
@@ -266,6 +291,35 @@ function capsize() {
   for (let i = 0; i < 16; i++) particles.push({ x: cx + (Math.random() - .5) * 50, y: wt, vx: (Math.random() - .5) * 4, vy: -2 - Math.random() * 3, life: 28, c: "#e8fbff", s: 3 });
 }
 
+function updateIcicles() {
+  for (const ic of L.icicles || []) {
+    if (ic.state === "hanging") {
+      const under = P.y + P.h > ic.anchorY && P.x < ic.x + 8 && P.x + P.w > ic.x - 8;
+      if (under) { ic.state = "warning"; ic.warning = 18; }
+      continue;
+    }
+    if (ic.state === "warning") {
+      if (--ic.warning <= 0) { ic.state = "falling"; ic.vy = 1; }
+      continue;
+    }
+    if (ic.state !== "falling") continue;
+    ic.y += ic.vy;
+    ic.vy = Math.min(12, ic.vy + .55);
+    if (overlap(P, { x: ic.x - 7, y: ic.y, w: 14, h: ic.length })) {
+      ic.state = "broken";
+      hurt(L.d.spikeMsg || T("Ouch! A falling icicle!", "Au! Een vallende ijspegel!"));
+      burst(ic.x, ic.y + ic.length, "#d8f3ff", 8);
+      continue;
+    }
+    const tx = Math.floor(ic.x / TS), ty = Math.floor((ic.y + ic.length) / TS);
+    if (ic.y > VIEW_H || isSolid(tx, ty)) {
+      ic.state = "broken";
+      burst(ic.x, ic.y + ic.length, "#d8f3ff", 8);
+    }
+  }
+  if (L.icicles) L.icicles = L.icicles.filter(ic => ic.state !== "broken");
+}
+
 function nearest(list, range = 44) {
   const pc = P.x + P.w / 2;
   return list.find(o => Math.abs(o.x + 16 - pc) < range && Math.abs(o.y + TS - (P.y + P.h)) < 40);
@@ -382,7 +436,9 @@ function windNow() { return L.d.wind * (Math.sin(L.time / 140) * .9 - .25 + Math
 function step() {
   frame++;
   // flakes (title + snow level)
-  for (const f of flakes) { f.y += f.vy; f.x += Math.sin(frame / 60 + f.p) * .3; if (f.y > VIEW_H) { f.y = -4; f.x = Math.random() * viewW; } }
+  if (typeof gfxEffectsLevel !== "function" || gfxEffectsLevel() > 0) {
+    for (const f of flakes) { f.y += f.vy; f.x += Math.sin(frame / 60 + f.p) * .3; if (f.y > VIEW_H) { f.y = -4; f.x = Math.random() * viewW; } }
+  }
   for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vy += .2; p.life--; }
   particles = particles.filter(p => p.life > 0);
   for (const p of popups) { p.y -= .6; p.life--; }
@@ -596,6 +652,7 @@ function step() {
   }
   if (P.inv > 0) P.inv--;
   P.anim += Math.abs(P.vx) * .09;
+  updateIcicles();
 
   // geysers (Iceland): stand on one when it erupts and it shoots you up high
   for (const gs of L.geysers || []) {
@@ -660,8 +717,8 @@ function step() {
   }
 
   // enemies
-  // Animals stay off the rail bike's track (cattle grids at both ends) and off the sea of a SUP ride.
-  const ride = L.d.ride, fence = ride && ride.kind === "railbike" ? [ride.x0 - 1, ride.x1 + 2] : ride && rideOnSea(ride.kind) ? [ride.x0, ride.x1 + 1] : null;
+  // Animals stay off the rail bike's track and SUP sea. Only gulls and crabs walk through the tidal bay.
+  const ride = L.d.ride, rideFence = ride && ride.kind === "railbike" ? [ride.x0 - 1, ride.x1 + 2] : ride && rideOnSea(ride.kind) ? [ride.x0, ride.x1 + 1] : null;
   for (const e of L.enemies) {
     if (e.dead) { e.dead++; continue; }
     animalCall(e);
@@ -669,6 +726,7 @@ function step() {
     const nx = e.x + e.vx, front = e.vx > 0 ? nx + e.w : nx;
     const ftx = Math.floor(front / TS), fty = Math.floor((e.y + e.h - 1) / TS);
     const below = cell(ftx, fty + 1);
+    const fence = rideFence || (L.d.tide && !TIDE_WALKERS.has(e.kind) ? [L.d.tide.x0, L.d.tide.x1 + 1] : null);
     const railGrate = fence && nx < fence[1] * TS && nx + e.w > fence[0] * TS;
     // at a wall or an edge it turns around; an animal coming for you waits there instead (it won't jump after you)
     if (railGrate || isSolid(ftx, fty) || !(isSolid(ftx, fty + 1) || below === "=")) { if (!e.chase) e.vx = -e.vx; } else e.x = nx;
