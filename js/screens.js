@@ -251,6 +251,35 @@ function laplandScene(idx) {
   return introScene(scenes[idx], colours);
 }
 
+function tirolScene(idx) {
+  const mountains = `<rect width="320" height="76" fill="#abcbdc"/><path d="M0 49l37-26 20 12 35-30 38 37 25-18 25 24 39-35 42 36 24-19 35 19v27H0z" fill="#8da8b4"/><path d="M60 33L92 5l27 27-16-6-11 5-11-6zm129 3l30-23 27 23-15-6-12 5-10-6z" fill="#eef5f1"/><path d="M0 49h320v27H0z" fill="#e2eff1"/><path d="M0 63q55-8 106-2 64-7 116 0 52-6 98 0v15H0z" fill="#f7faf6"/>`;
+  const chalet = `<path d="M62 59V35l29-16 29 16v24z" fill="#a77254" stroke="#674f40" stroke-width="1.5"/><path d="M57 35l34-20 34 20-5 3-29-17-29 17z" fill="#f2f7f3" stroke="#798a88"/><path d="M67 39h11v9H67zm37 0h11v9h-11z" fill="#f4d38b"/><path d="M84 59V43h13v16" fill="#6d4d3e"/><path d="M64 51h54" stroke="#694d3d" stroke-width="2"/>`;
+  const wood = `<rect width="320" height="76" fill="#b99472"/><path d="M0 12h320M0 24h320M0 36h320" stroke="#a57f60" stroke-width="1"/><path d="M0 49h320v27H0z" fill="#805d4a"/>`;
+  const scenes = [
+    // Chalet and a mountain goat near the fence.
+    `${mountains}${chalet}<path d="M43 59h102m-95-8v10m88-10v10" fill="none" stroke="#85634e" stroke-width="2"/><g transform="translate(189 37)" fill="#e6e2d4" stroke="#777368" stroke-width="1.5"><path d="M0 15q1-8 9-8h20q6 0 6 8l-3 13h-4V18H11L8 28H4l1-12z"/><path d="M29 12l4-9 7 1 4 5-4 5-7 1z"/></g><path d="M225 42l-2-7m8 7l4-6" fill="none" stroke="#6b655c" stroke-width="2"/>`,
+    // Ski school: skis on the snow and a skier on the slope.
+    `${mountains}<path d="M0 68q90-19 170-9t150-9v26H0z" fill="#f9fbf7"/><g transform="translate(132 27)"><circle cx="7" cy="5" r="5" fill="#e7bb9c"/><path d="M3 11l9-1 6 13-9 5-8-10z" fill="#cf5f4e"/><path d="M11 26l-8 9m11-8l9 8M1 18l-8 8m19-8l12 5" fill="none" stroke="#4f6472" stroke-width="2"/><path d="M-5 37l30-2m-26 5l30-2" stroke="#b25148" stroke-width="2" stroke-linecap="round"/><path d="M24 23l7 15" stroke="#697984" stroke-width="1.5"/></g>`,
+    // The cable car climbs between two grounded mountain stations.
+    `${mountains}<path d="M221 49l32-21 20-7 32 28z" fill="#809ba7"/><path d="M19 61L280 18" fill="none" stroke="#4d646b" stroke-width="2"/><path d="M44 58V44m-6 2h12m202-17V13m-7 3h14" fill="none" stroke="#536972" stroke-width="2"/>
+     <path d="M18 65V56h32v9m-35-9l19-9 19 9M255 34V22h33v12m-36-12l19-9 20 9" fill="#b97b59" stroke="#6a594d" stroke-width="1.5"/>
+     <path d="M103 47v5m-8 0h16v13H95z" fill="#c85a4f" stroke="#604c4c" stroke-width="1.5"/><path d="M98 54h10v5H98z" fill="#b5dce1"/><path d="M203 30v5m-8 0h16v13h-16z" fill="#c85a4f" stroke="#604c4c" stroke-width="1.5"/><path d="M198 37h10v5h-10z" fill="#b5dce1"/>`,
+    // Innsbruck's golden roof and Christmas market.
+    `${mountains}<path d="M0 58h320v18H0z" fill="#dbe4e0"/><path d="M125 58V27h44v31z" fill="#e6c6a9" stroke="#756a65" stroke-width="1.5"/><path d="M120 28l27-14 27 14z" fill="#e8b94f" stroke="#96763f" stroke-width="1.5"/><path d="M130 34h10v11h-10zm15 0h10v11h-10zm15 0h5v11h-5z" fill="#7898a2"/>
+     <path d="M42 60V44h42v16m111 0V44h42v16" fill="#9d7055" stroke="#6d5a4c" stroke-width="1.5"/><path d="M38 44l25-13 25 13m103 0l25-13 25 13" fill="#f4f3e8" stroke="#7b6c61" stroke-width="1.5"/><path d="M48 48h30v7H48zm153 0h30v7h-30z" fill="#f2d18a"/>`,
+    // A red sledge descending the toboggan run.
+    `${mountains}<path d="M0 52q108 4 190 13l130 4v7H0z" fill="#f9fbf8"/><g transform="translate(133 30) rotate(8)"><circle cx="8" cy="5" r="5" fill="#e7bb9c"/><path d="M3 10l10 1 4 12H3z" fill="#5986a2"/><path d="M13 21l11 6M4 20l-7 6" fill="none" stroke="#4a5861" stroke-width="2"/><path d="M-8 27h39l-4 6H0z" fill="#c75a4c" stroke="#7e4c40" stroke-width="1.5"/><path d="M-10 35h43q4 0 5-4m-37 3l-2-4m25 4l3-4" fill="none" stroke="#795b48" stroke-width="2"/></g>`,
+    // Kaiserschmarrn and eggs in the mountain hut.
+    `${wood}<path d="M48 58h224v8H48z" fill="#60483b"/><ellipse cx="145" cy="54" rx="39" ry="7" fill="#394349"/><path d="M180 54h20" stroke="#394349" stroke-width="4" stroke-linecap="round"/><path d="M119 52l7-7 7 4 6-7 7 6 7-5 8 8" fill="#deb278" stroke="#af8255" stroke-width="1.5"/><g fill="#f2e7d5" stroke="#ab907b"><ellipse cx="226" cy="52" rx="5" ry="7"/><ellipse cx="239" cy="52" rx="5" ry="7"/><ellipse cx="252" cy="52" rx="5" ry="7"/></g><path d="M112 39q-5-7 0-12m16 12q-5-7 0-12" fill="none" stroke="#f3e5d5" stroke-width="2" stroke-linecap="round"/>`,
+    // Fondue pot and bread around the table.
+    `${wood}<path d="M47 58h226v8H47z" fill="#60483b"/><path d="M129 43h49l-5 14h-39z" fill="#bd5849" stroke="#774940" stroke-width="2"/><ellipse cx="153" cy="43" rx="24" ry="5" fill="#f2d691" stroke="#774940" stroke-width="1.5"/><path d="M138 40l-10-18m34 18l10-18" stroke="#61646a" stroke-width="2"/><path d="M117 25h13v6h-13zm54 0h13v6h-13z" fill="#d9ae75" stroke="#a47c56"/><path d="M90 58q-4-10 6-12h13q9 2 5 12zm105 0q-4-10 6-12h13q9 2 5 12z" fill="#d8ae79" stroke="#9e7856" stroke-width="1.5"/>`,
+    // The chalet and the cars leaving the mountains.
+    `${mountains}${chalet}<path d="M0 65h320v11H0z" fill="#8a999b"/><path d="M0 70h320" stroke="#e8efea" stroke-width="1.5" stroke-dasharray="14 12"/>
+     <g transform="translate(172 42)"><path d="M0 14l6-8h32l10 8v7H0z" fill="#aebbc1" stroke="#51616a" stroke-width="2"/><path d="M13 6l4-5h14l6 5z" fill="#c8e1e4" stroke="#51616a"/><path d="M16-1h17" stroke="#3b4953" stroke-width="3"/><circle cx="10" cy="21" r="4" fill="#303f49"/><circle cx="39" cy="21" r="4" fill="#303f49"/></g>`
+  ];
+  return introScene(scenes[idx], idx === 5 || idx === 6 ? ["#b99472", "#805d4a"] : ["#abcbdc", "#e2eff1"]);
+}
+
 function showIntro() {
   const d = L.d;
   setScreen("intro");
@@ -258,7 +287,8 @@ function showIntro() {
     : d.theme === "dek" && d.scene === "ocean" ? cruiseScene("sea")
       : REGION.id === "iceland" && L.idx >= 2 && L.idx <= 7 ? icelandScene(L.idx)
         : REGION.id === "ardennes" && L.idx >= 0 && L.idx <= 7 ? ardennesScene(L.idx)
-          : REGION.id === "pole" && L.idx >= 0 && L.idx <= 7 ? laplandScene(L.idx) : "";
+          : REGION.id === "pole" && L.idx >= 0 && L.idx <= 7 ? laplandScene(L.idx)
+            : REGION.id === "tirol" && L.idx >= 0 && L.idx <= 7 ? tirolScene(L.idx) : "";
   const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2>${illustration}<p>${d.sub}</p>`;
   card(head + `<ul class="missions">
       <li>${d.keyHud} ${T(`Find <b>3 ${d.keyName}</b>. Without them you can't get to the exit.`, `Vind <b>3 ${d.keyName}</b>. Zonder kom je niet bij de uitgang.`)}</li>
