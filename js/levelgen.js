@@ -428,6 +428,8 @@ function genLevel(o) {
   if (o.lantern) { const l = ents.find(e => e[0] === "lantern"); deco.push(o.lanternDeco === "church" ? ["church", l[1] - 3] : ["bench", l[1] + 1]); }
   (o.decoExtra || []).filter(([k]) => !counted.includes(k)).forEach(([k, f]) => { const c = Math.round(w * f); deco.push([k, fitNear(k, c, 8) ?? c]); });
   riverDeco.forEach(c => deco.push(["canoe", fitNear("canoe", c, 4) ?? c]));
+  // a landmark that exists only once in the world stands only once in a level: keep the last one (a decoExtra wins)
+  for (let i = deco.length - 1; i >= 0; i--) if (UNIQUE_DECO.has(deco[i][0]) && !counted.includes(deco[i][0]) && deco.slice(i + 1).some(([k]) => k === deco[i][0])) deco.splice(i, 1);
   return Object.assign({}, o, { ground, plats, blocks, spikes, gate, code, ents, deco, keysNeeded, ladderCols, river, rocks, ride, ...(tide ? { tide } : {}) });
 }
 /** The keys on the lock for each kind of lock: digits, notes, colours, arrows or letters. */
@@ -446,6 +448,9 @@ function lockKeys(c) {
 /** How far each decoration reaches over the ground, in tiles left and right of its column (measured from drawDeco();
     a kind that is not listed stands on one tile). Wide things (houses, stalls, cars) need flat ground under all of it,
     so nothing hangs over a cliff or floats over a pit. */
+// Landmarks there is only one of in the real world: at most one in a level (genLevel()). The leaning tower of Pisa,
+// Juliet's balcony, the mosaic dragon of Park Güell, the Sun Voyager in Reykjavík and the Trojan horse
+const UNIQUE_DECO = new Set(["pisatower", "balcony", "lizard", "sunvoyager", "trojanhorse"]);
 const DECO_FOOT = {
   bagpipes: [0, 1], balcony: [-1, 2], bath: [-1, 2], bed: [-1, 2], bench: [0, 1], bike: [-1, 1], boatdeco: [0, 2], buranohouse: [-1, 2],
   cake: [-1, 2], canoe: [0, 2], capanna: [0, 1], caravan: [0, 4], casone: [0, 1], castle: [-1, 2], chalet: [-1, 3], cheese: [-1, 1], church: [-1, 5],
