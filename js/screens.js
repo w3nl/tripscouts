@@ -316,6 +316,24 @@ function netherlandsScene(idx) {
   return introScene(scenes[idx], idx === 3 ? ["#374b63", "#677a82"] : ["#b9d5e0", "#eff5ed"]);
 }
 
+function dalmatiaScene(idx) {
+  const sea = `<rect width="320" height="76" fill="#b9e2e8"/><circle cx="270" cy="14" r="9" fill="#ffe8aa"/><path d="M0 39q40-16 78-2t75-3q44-12 79 4t88-2v40H0z" fill="#96b9a2"/><path d="M0 47h320v29H0z" fill="#55b5bc"/><path d="M0 62q58-6 114 0t110-1q55-5 96 1v15H0z" fill="#e1d7b8"/>`;
+  const trees = `<path d="M0 57V34m-9 4q0-13 9-13t9 13q-2 7-9 7t-9-7z" fill="#6f9a79" stroke="#718064" stroke-width="2"/>`;
+  const falls = `<rect width="320" height="76" fill="#b9dce0"/><path d="M0 26q40-12 80-3t80-1q45-11 80 2t80-3v55H0z" fill="#689b80"/><path d="M55 32h210v11H55z" fill="#9bbba8"/><path d="M73 33v23m32-23v24m48-24v24m38-24v24m36-24v24" stroke="#ebf6e8" stroke-width="6"/><path d="M0 58q80-6 160 1t160-1v18H0z" fill="#60bbb1"/>`;
+  const oldtown = `<path d="M22 56V33h26v23zm27 0V27h31v29zm32 0V32h31v24zm32 0V23h22v33z" fill="#efdfbc" stroke="#a49a85" stroke-width="1"/><path d="M19 33l16-10 16 10m-5-6l18-11 18 11m-4 5l18-10 18 10m-4-9l14-10 14 10" fill="#bd725d" stroke="#9c6253" stroke-width="1.5"/><path d="M30 37h6v7h-6zm28-6h6v7h-6zm12 0h6v7h-6zm20 5h6v7h-6zm32-9h6v7h-6z" fill="#718f99"/>`;
+  const scenes = [
+    `${sea}<g transform="translate(48 0)">${trees}</g><path d="M96 60V40h44v20z" fill="#f3ead6" stroke="#a7a28d"/><path d="M92 40l26-13 26 13" fill="#c98668" stroke="#aa755d" stroke-width="2"/><path d="M104 44h10v8h-10zm19 0h10v8h-10z" fill="#8bbec2"/><path d="M188 61q0-8 12-8t12 8" fill="#8b9b66" stroke="#657952"/><circle cx="213" cy="57" r="3" fill="#8b9b66"/>`,
+    `${falls}<path d="M20 60h100l24-11h112" fill="none" stroke="#876e56" stroke-width="4"/><path d="M28 61v9m27-9v9m39-9v9m63-20v9m39-9v9m39-9v9" stroke="#876e56" stroke-width="2"/>`,
+    `${sea}${oldtown}<path d="M8 57V45h154v12zm-3-12h11v-6h11v6h12v-6h11v6h12v-6h11v6h12v-6h11v6h12v-6h11v6h12v-6h11v6h12v-6h11v6h11v12H5z" fill="#d9c9a7" stroke="#ad9d80"/>`,
+    `${sea}<path d="M130 57q30-4 61 0-5 4-30 4t-31-4z" fill="#f3e7d2" stroke="#8e8d7e"/><circle cx="160" cy="31" r="5" fill="#e5b594"/><path d="M156 37h9v12h-9z" fill="#d96351"/><path d="M157 49l-4 8m10-8l5 8m-12-17l-9 6m17-6l8 3" fill="none" stroke="#8a6c58" stroke-width="2"/><path d="M174 35l-10 25" stroke="#6b7068" stroke-width="2"/>`,
+    `${falls}<path d="M0 65q75-7 150 0t170-2v13H0z" fill="#77c8bc"/><path d="M28 57h250" stroke="#936f51" stroke-width="4"/><path d="M36 58v10m36-10v10m36-10v10m36-10v10m36-10v10m36-10v10m36-10v10" stroke="#936f51" stroke-width="2"/><g transform="translate(38 0)">${trees}</g><g transform="translate(285 0)">${trees}</g>`,
+    `${sea}${oldtown}<path d="M119 56h91v5h-91zm10 5h91v5h-91zm10 5h91v5h-91z" fill="#e9dfc8" stroke="#b6ae98"/><path d="M218 47q6-7 12 0t12 0m-16-9q5-6 10 0t10 0" fill="none" stroke="#f1f8ed" stroke-width="2"/><path d="M249 30v-9l8-2v8m-8 3q-5 4-7 0t7-3m8 0q-5 4-7 0t7-3" fill="#697e89" stroke="#697e89" stroke-width="1.5"/>`,
+    `${sea}${oldtown}<path d="M148 64l20-13 16 13zm42 4l22-17 20 17z" fill="#bcae92" stroke="#998f7d"/><path d="M247 68l2-14m-8 6h16m-14-6l12 12m0-12l-12 12" stroke="#47565b" stroke-width="2"/><circle cx="249" cy="60" r="5" fill="#47565b"/>`,
+    `${sea}<g transform="translate(59 0)">${trees}</g><path d="M0 67h320v9H0z" fill="#a59f8b"/><g transform="translate(168 43)"><path d="M0 13l7-8h32l10 8v7H0z" fill="#b8c5c6" stroke="#59676c" stroke-width="2"/><path d="M13 5l4-5h14l6 5z" fill="#d4e5e3" stroke="#59676c"/><circle cx="10" cy="20" r="4" fill="#34444a"/><circle cx="39" cy="20" r="4" fill="#34444a"/></g>`
+  ];
+  return introScene(scenes[idx], ["#b9e2e8", "#55b5bc"]);
+}
+
 function showIntro() {
   const d = L.d;
   setScreen("intro");
@@ -326,7 +344,8 @@ function showIntro() {
           : REGION.id === "pole" && L.idx >= 0 && L.idx <= 7 ? laplandScene(L.idx)
             : REGION.id === "tirol" && L.idx >= 0 && L.idx <= 7 ? tirolScene(L.idx)
               : REGION.id === "norway" && L.idx >= 0 && L.idx <= 7 ? norwayScene(L.idx)
-                : REGION.id === "netherlands" && L.idx >= 0 && L.idx <= 7 ? netherlandsScene(L.idx) : "";
+                : REGION.id === "netherlands" && L.idx >= 0 && L.idx <= 7 ? netherlandsScene(L.idx)
+                  : REGION.id === "dalmatia" && L.idx >= 0 && L.idx <= 7 ? dalmatiaScene(L.idx) : "";
   const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2>${illustration}<p>${d.sub}</p>`;
   card(head + `<ul class="missions">
       <li>${d.keyHud} ${T(`Find <b>3 ${d.keyName}</b>. Without them you can't get to the exit.`, `Vind <b>3 ${d.keyName}</b>. Zonder kom je niet bij de uitgang.`)}</li>
