@@ -433,6 +433,35 @@ test('Dalmatia is summer: no snow, summer clothes, and in the warm sea you swim 
   expect(r).toEqual({ swimming: true, hearts: 3, up: true });
 });
 
+test('In the water you cannot float still for ever: after a few seconds you sink, swimming brings you back up', async ({ page }) => {
+  await seed(page, { region: 'dalmatia', unlocked: 8 });
+  await startDay(page, 0);
+  for (let n = 0; n < 12 && await page.locator('#dialog').isVisible(); n++) { await page.keyboard.press('Space'); await page.waitForTimeout(40); }
+  const r = await page.evaluate(() => {
+    L.enemies.length = 0;
+    const col = L.grid[ROWS - 1].findIndex((c, x) => x > 5 && c !== '#');
+    P.x = col * 32 + 4; P.y = 8 * 32; P.vy = 0; P.vx = 0;
+    for (let i = 0; i < 120; i++) step();
+    const y0 = P.y, still = P.swim && P.hearts === 3;      // two seconds still: fine
+    for (let i = 0; i < 140; i++) step();
+    const sinking = P.swim && P.y > y0 + 6;                  // after three seconds: going down
+    held.right = true; for (let i = 0; i < 30; i++) step(); held.right = false;
+    const back = P.swim && P.y < y0 + 6 && P.hearts === 3;   // swimming brings you up again
+    P.x = col * 32 + 4; P.vx = 0;
+    const hearts = P.hearts;
+    for (let i = 0; i < 600 && P.hearts === hearts; i++) step();
+    const glug = P.hearts === hearts - 1 && !P.swim;          // fully under: a heart less, back to the flag
+    // a jump out still works when you are low in the water
+    P.x = col * 32 + 4; P.y = 8 * 32; P.vy = 0; P.vx = 0; P.inv = 0;
+    for (let i = 0; i < 300; i++) step();
+    const low = P.sink > 10;
+    edges.push('jump'); step(); step(); step();
+    const out = !P.swim && P.vy < 0;
+    return { still, sinking, back, glug, low, out };
+  });
+  expect(r).toEqual({ still: true, sinking: true, back: true, glug: true, low: true, out: true });
+});
+
 test('Scotland is summer too: no snowy city, thistles instead of icicles, and every decoration is drawn', async ({ page }) => {
   await seed(page, { unlocked: 8, region: 'scotland' });
   const r = await page.evaluate(() => {

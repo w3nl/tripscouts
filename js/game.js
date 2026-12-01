@@ -10,6 +10,8 @@ let dialog = null, padState = null;
 
 /** The water surface in pits (drawn by drawWater): where you float when you swim. */
 const SWIM_Y = 12 * 32 + 14;
+/** Treading water: steps you may float still before you start to sink (3 s), and how fast you sink then (px per step). */
+const SWIM_STILL = 180, SWIM_SINK = .22;
 function buildLevel(idx) {
   const d = LEVELS[idx], w = d.w;
   const grid = Array.from({ length: ROWS }, () => Array(w).fill(" "));
@@ -284,7 +286,7 @@ function hurt(msg) {
 /** Is this a ride on the sea (SUP board, pedal boat)? Its own check, not levelgen.js's SEA_RIDES: after an update a device
  *  can briefly mix cached scripts of two versions, and an older generator does not have that list. */
 function rideOnSea(kind) { return kind === "sup" || kind === "pedalo"; }
-function respawn() { P.x = L.respawn.x; P.y = L.respawn.y; P.vx = P.vy = 0; P.inv = 60; P.slide = 0; P.climb = false; P.drop = 0; P.capsize = 0; P.rideCrash = null; P.railJump = P.railV = 0; P.railDuck = P.railActive = false; }
+function respawn() { P.x = L.respawn.x; P.y = L.respawn.y; P.vx = P.vy = 0; P.inv = 60; P.slide = 0; P.climb = false; P.drop = 0; P.capsize = 0; P.sink = P.still = 0; P.rideCrash = null; P.railJump = P.railV = 0; P.railDuck = P.railActive = false; }
 /** A ride crash pauses at the obstacle before costing a heart and returning to the flag. */
 function crashRide() {
   P.rideCrash = { kind: P.ride, time: 45, feet: P.y + P.h };
@@ -654,14 +656,27 @@ function step() {
   if (L.d.swim && !P.onGround) {
     const col = Math.floor((P.x + P.w / 2) / TS), surf = waterTop(col);
     // in the river you only land on the water from above (going down a waterfall); everywhere else as before
-    if (col >= 0 && col < L.w && L.grid[ROWS - 1][col] !== "#" && P.y + P.h > surf + P.h * .55 - (P.swimPrev ? 4 : 0) && (!inRiver(col) || prevBottom <= surf + P.h * .55 + 14)) {
-      P.y = surf - P.h * .45 + Math.sin(L.time / 12) * 1.2; P.vy = 0; P.onGround = true; P.swim = true; P.mover = null;
+    // (only while falling or floating: a jump out from low in the water must not be caught again on its way up)
+    if (P.vy >= 0 && col >= 0 && col < L.w && L.grid[ROWS - 1][col] !== "#" && P.y + P.h > surf + P.h * .55 - (P.swimPrev ? 4 : 0) && (!inRiver(col) || prevBottom <= surf + P.h * .55 + 14)) {
+      // Treading water: keep moving, or you slowly sink. A few seconds still is fine (SWIM_STILL), then you go down
+      // (SWIM_SINK px per step); swim again and you come back up. Fully under: a heart less and back to the flag.
+      // Not in the canoe: that floats.
+      if (inRiver(col)) P.sink = P.still = 0;
+      else if (ax || Math.abs(P.vx) > .5) { P.still = 0; P.sink = Math.max(0, (P.sink || 0) - 1.2); }
+      else if (++P.still > SWIM_STILL) {
+        if (!P.sink) pop(P.x + P.w / 2, P.y - 10, T("Keep swimming!", "Blijf zwemmen!"), "#bff4ff");
+        P.sink = (P.sink || 0) + SWIM_SINK;
+        if (L.time % 6 === 0) particles.push({ x: P.x + P.w / 2 + (Math.random() - .5) * 10, y: surf - 2, vx: 0, vy: -.8, life: 16, c: "#e8fbff", s: 2 });
+      }
+      if (P.sink > P.h * .55 + 4) { P.sink = P.still = 0; P.inv = 0; hurt(T("Glug glug!", "Blub blub!")); respawn(); return; }
+      P.y = surf - P.h * .45 + (P.sink || 0) + Math.sin(L.time / 12) * 1.2; P.vy = 0; P.onGround = true; P.swim = true; P.mover = null;
       P.vx = Math.max(-2.6, Math.min(2.6, P.vx));
       if (L.time % 10 === 0) particles.push({ x: P.x + P.w / 2 + (Math.random() - .5) * 20, y: surf + 4, vx: 0, vy: -.6, life: 18, c: "#e8fbff", s: 2.5 });
       // a splash when the canoe lands on the water (off a rock, or down a waterfall)
       if (inRiver(col) && prevBottom < surf + P.h * .55 - 6) for (let i = 0; i < 8; i++) particles.push({ x: P.x + P.w / 2 + (Math.random() - .5) * 40, y: surf, vx: (Math.random() - .5) * 3, vy: -1.5 - Math.random() * 2, life: 22, c: "#e8fbff", s: 3 });
     }
   }
+  if (!P.swim) P.sink = P.still = 0;
   if (P.inv > 0) P.inv--;
   P.anim += Math.abs(P.vx) * .09;
   updateIcicles();
