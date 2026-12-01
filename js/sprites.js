@@ -326,7 +326,8 @@ function drawEnemy(e, t) {
   } else if (e.kind === "meeuw") {
     // a seagull on the beach, looking for your chips
     const st = Math.sin(e.x * .35) * 2;
-    g.strokeStyle = "#e8a53a"; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-2, -8); g.lineTo(-2 + st * 1.3, 0); g.moveTo(3, -8); g.lineTo(3 - st * 1.3, 0); g.stroke();
+    // swimming on the tide (tideFloat() in game.js) it paddles under water: no legs to see
+    if (!e.swim) { g.strokeStyle = "#e8a53a"; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-2, -8); g.lineTo(-2 + st * 1.3, 0); g.moveTo(3, -8); g.lineTo(3 - st * 1.3, 0); g.stroke(); }
     g.strokeStyle = OUT; g.lineWidth = 1.6;
     blob("#f6f8fc", () => g.ellipse(0, -13, 11, 7, -.15, 0, 7));
     blob("#9aa6b4", () => { g.moveTo(-12, -16); g.quadraticCurveTo(-2, -22, 7, -15); g.lineTo(-4, -11); g.closePath(); });

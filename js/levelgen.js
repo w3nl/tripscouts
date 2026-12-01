@@ -114,6 +114,8 @@ function genLevel(o) {
       }
       for (let c = x0 + 4; c < x1 - 2; c += 7) coin(c, 11);
       slots.push([x0 + Math.floor(len / 2), 8, "river"]);
+      // the bay has its own gulls or crabs (the only animals that may cross it): at high water a gull swims (tideFloat())
+      if (o.enemies && (o.enemy === "meeuw" || o.enemy === "krab")) [.3, .7].forEach(f => ents.push(["enemy", x0 + Math.round(len * f), 11]));
       tide = { x0, x1, len };
       tideDone = true;
       x = x1 + 3; continue;
@@ -437,6 +439,7 @@ function genLevel(o) {
   (o.decoExtra || []).filter(([k]) => !counted.includes(k)).forEach(([k, f]) => { const c = Math.round(w * f); deco.push([k, fitNear(k, c, 8) ?? c]); });
   riverDeco.forEach(c => deco.push(["canoe", fitNear("canoe", c, 4) ?? c]));
   // a landmark that exists only once in the world stands only once in a level: keep the last one (a decoExtra wins)
+  for (let i = deco.length - 1; i >= 0; i--) if (deco[i][0] === "gaudihouse" && !counted.includes("gaudihouse") && deco.slice(i + 1).filter(([k]) => k === "gaudihouse").length >= GAUDI_MAX) deco.splice(i, 1);
   for (let i = deco.length - 1; i >= 0; i--) if (UNIQUE_DECO.has(deco[i][0]) && !counted.includes(deco[i][0]) && deco.slice(i + 1).some(([k]) => k === deco[i][0])) deco.splice(i, 1);
   if (o.task?.kind === "follow" && o.task.hideIn) {
     const animal = ents.find(e => e[0] === "animal");
@@ -488,6 +491,8 @@ function lockKeys(c) {
 // Landmarks there is only one of in the real world: at most one in a level (genLevel()). The leaning tower of Pisa,
 // Juliet's balcony, the mosaic dragon of Park Güell, the Sun Voyager in Reykjavík and the Trojan horse
 const UNIQUE_DECO = new Set(["pisatower", "balcony", "lizard", "sunvoyager", "trojanhorse"]);
+// Gaudí built more than one house: a level can have each of the three (the Casa Batlló, the Casa Milà and the Casa Vicens) once
+const GAUDI_MAX = 3;
 const DECO_FOOT = {
   bagpipes: [0, 1], balcony: [-1, 2], bath: [-1, 2], bed: [-1, 2], bench: [0, 1], bike: [-1, 1], boatdeco: [0, 2], buranohouse: [-1, 2],
   cake: [-1, 2], canoe: [0, 2], capanna: [0, 1], caravan: [0, 4], casone: [0, 1], castle: [-1, 2], chalet: [-1, 3], cheese: [-1, 1], church: [-1, 5],
