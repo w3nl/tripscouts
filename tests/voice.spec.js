@@ -45,10 +45,11 @@ test('the in-game mute silences every sound without changing its settings', asyn
   await page.locator('#hSound').click();
   await expect(page.locator('#hSound')).toHaveAttribute('aria-pressed', 'false');
   const mutedState = await page.evaluate(() => ({
-    muted, ambience: !!AMB, music: !!MUSIC, speaking: !!speaking, cancels: __cancels,
-    output: typeof MASTER_GAIN === 'undefined' || !MASTER_GAIN ? null : MASTER_GAIN.gain.value
+    muted, ambience: !!AMB, music: !!MUSIC, speaking: !!speaking, cancels: __cancels
   }));
-  expect(mutedState).toMatchObject({ muted: true, ambience: false, music: false, speaking: false, output: 0 });
+  expect(mutedState).toMatchObject({ muted: true, ambience: false, music: false, speaking: false });
+  // AudioParam.value only shows a scheduled change after the audio thread renders it.
+  await expect.poll(() => page.evaluate(() => typeof MASTER_GAIN === 'undefined' || !MASTER_GAIN ? null : MASTER_GAIN.gain.value)).toBe(0);
   expect(mutedState.cancels).toBeGreaterThan(before.cancels);
   await page.evaluate(() => { speakLine('Paul', 'While muted'); SFX.jump(); });
   expect((await spoken(page)).length).toBe(before.spoken);
@@ -58,14 +59,13 @@ test('the in-game mute silences every sound without changing its settings', asyn
   const restored = await page.evaluate(() => {
     speakLine('Paul', 'After muting');
     return {
-      output: MASTER_GAIN.gain.value,
       connected: [EFFECTS_GAIN, AMB.master, MUSIC.master].map(node => __links.some(([from, to]) => from === node && to === MASTER_GAIN)),
       enabled: [effectsOn, voiceOn, ambOn, musicOn],
       volumes: ['effects', 'voice', 'ambience', 'music'].map(soundVolume),
       last: __spoken.at(-1)
     };
   });
-  expect(restored.output).toBe(1);
+  await expect.poll(() => page.evaluate(() => MASTER_GAIN.gain.value)).toBe(1);
   expect(restored.connected).toEqual([true, true, true]);
   expect(restored.enabled).toEqual([true, true, true, true]);
   expect(restored.volumes).toEqual([.4, .5, .6, .7]);
@@ -83,7 +83,7 @@ test('mute stays active in settings and does not enable sounds that were off', a
   await page.locator('#voiceBtn').click();
   await page.locator('#ambBtn').click();
   expect(await spoken(page)).toEqual([]);
-  expect(await page.evaluate(() => MASTER_GAIN.gain.value)).toBe(0);
+  await expect.poll(() => page.evaluate(() => MASTER_GAIN.gain.value)).toBe(0);
   await page.locator('#settingsBack').click();
   await startDay(page, 0);
   await page.locator('#hSound').click();
