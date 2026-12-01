@@ -764,9 +764,18 @@ test('Brittany in autumn: granite villages, the tide at Mont-Saint-Michel, menhi
     const pl = L.d.plats.find(q => q[0] > td.x0 && q[0] < td.x1);       // on a boardwalk you stay dry at high water
     L.time = TIDE.low + TIDE.rise + 20; P.x = (pl[0] + 1) * TS; P.y = pl[1] * TS - P.h; P.vx = P.vy = 0; step();
     got.push(P.x > td.x0 * TS);
+    // a dike on both sides holds the sea in: ground two rows higher than the sand, above the highest water
+    got.push([td.x0 - 1, td.x1 + 1].every(c => isSolid(c, 10) && !isSolid(c, 9)) && 10 * TS < 12 * TS + 6 - (TIDE.depth + 6));
+    // a gull in the bay walks on the sand at low water and swims on the sea at high water (no legs through the water)
+    const gull = { kind: 'meeuw', x: (td.x0 + 20) * TS, y: 12 * TS - 22, w: 30, h: 22, vx: -1.5, dead: 0 };
+    L.enemies.push(gull); P.x = (td.x0 - 3) * TS; P.y = 10 * TS - P.h;
+    L.time = 10; step(); const dry = gull.y, walking = !gull.swim;
+    L.time = TIDE.low + TIDE.rise + 20; step(); const wet = gull.y;
+    got.push(walking && gull.swim && wet < dry - 20 && Math.abs(wet + gull.h * .55 - tideSurface()) < 3);
+    L.time = TIDE.period + 10; step(); got.push(!gull.swim && gull.y === dry);
     return got;
   });
-  expect(tide).toEqual([true, false, true, 0, true]);
+  expect(tide).toEqual([true, false, true, 0, true, true, true, true]);
 });
 
 test('at the Brittany high tide only gulls and crabs cross the flooded bay', async ({ page }) => {
@@ -818,7 +827,8 @@ test('a landmark there is only one of stands at most once in a level', async ({ 
   const extra = await page.evaluate(() => {
     const bad = [];
     for (const reg of REGIONS) { setRegion(reg.id, false);
-      LEVELS.forEach((lv, i) => { for (const k of UNIQUE_DECO) { const n = (lv.deco || []).filter(d => d[0] === k).length; if (n > 1) bad.push(`${reg.id} ${i + 1}: ${k} ×${n}`); } }); }
+      LEVELS.forEach((lv, i) => { for (const k of UNIQUE_DECO) { const n = (lv.deco || []).filter(d => d[0] === k).length; if (n > 1) bad.push(`${reg.id} ${i + 1}: ${k} ×${n}`); }
+        const gaudi = (lv.deco || []).filter(d => d[0] === 'gaudihouse').length; if (gaudi > 3) bad.push(`${reg.id} ${i + 1}: gaudihouse ×${gaudi}`); }); }
     return bad;
   });
   expect(extra).toEqual([]);

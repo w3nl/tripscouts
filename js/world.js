@@ -3308,45 +3308,65 @@ function drawDeco(kind, x, theme, far) {
     blob("#e0b850", () => g.arc(px + 34, ly - 16, 6, 0, 7));
     g.fillStyle = "#1d1d26"; g.beginPath(); g.arc(px + 36, ly - 18, 1.2, 0, 7); g.fill(); g.fillRect(px + 37, ly - 13, 3, 1.2);
   } else if (kind === "gaudihouse") {
-    // A Modernista house. There is only one Casa Batlló (a wavy front of little blue and green tiles, balconies
-    // like masks and a roof like the scaly back of a dragon), so only the first of these in a level looks like it;
-    // the others are other houses of that time, each with its own colours, iron balconies and a wavy roof
-    const first = typeof L !== "undefined" && L && L.d && L.d.deco ? L.d.deco.find(d => d[0] === "gaudihouse") : null;
-    const batllo = !first || first[1] === x, v = Math.floor(H * 3);
-    const look = batllo ? { front: "#8ac8c8", tiles: ["#3a8ad8", "#4ab8a8", "#f4f4f0", "#7ad0d8", "#5a6ad8"], roof: "#e8784a" }
-      : [{ front: "#f0d8b0", tiles: ["#e8a85a", "#f4f0e0", "#d8783a", "#f2c46a", "#c8a070"], roof: "#4a8a5a" },
-         { front: "#e8c0c4", tiles: ["#d86a7a", "#f4f0e8", "#e8a0a8", "#c84a5a", "#f2d0c8"], roof: "#3a6aa8" },
-         { front: "#e4e0d0", tiles: ["#6ab06a", "#f4f0e0", "#a8c86a", "#3a8a5a", "#d8e0b0"], roof: "#b85a3a" }][v];
+    // Gaudí's houses in Barcelona. Each one exists only once, so a level has at most one of each (GAUDI_MAX in
+    // levelgen.js), in this order: the Casa Batlló, the Casa Milà (La Pedrera) and the Casa Vicens
+    const all = typeof L !== "undefined" && L && L.d && L.d.deco ? L.d.deco.filter(d => d[0] === "gaudihouse").map(d => d[1]).sort((a, b) => a - b) : [];
+    const which = Math.max(0, all.indexOf(x)) % 3;
     shadowAt(px + 34, by, 38);
-    g.fillStyle = look.front; g.beginPath(); g.moveTo(px, by); g.lineTo(px, by - 96);
-    for (let i = 0; i <= 4; i++) g.quadraticCurveTo(px + i * 17 - 8, by - 104 + (i % 2) * 8, px + i * 17, by - 96 - (i % 2) * 4);
-    g.lineTo(px + 68, by); g.closePath(); g.fill(); g.stroke();
-    // the little tiles (the same for the same house: the pattern comes from H)
-    const tiles = look.tiles;
-    for (let ty = by - 92; ty < by - 30; ty += 6) for (let tx = px + 3; tx < px + 65; tx += 6) { g.fillStyle = tiles[Math.floor(hash(tx * 3 + ty + H * 99) * 5)]; g.fillRect(tx, ty, 3, 3); }
-    if (batllo) {
+    if (which === 0) {
+      // the Casa Batlló: a wavy front covered in little blue and green tiles, balconies like masks, bone-like columns
+      // at the bottom and a roof like the scaly back of a dragon
+      g.fillStyle = "#8ac8c8"; g.beginPath(); g.moveTo(px, by); g.lineTo(px, by - 96);
+      for (let i = 0; i <= 4; i++) g.quadraticCurveTo(px + i * 17 - 8, by - 104 + (i % 2) * 8, px + i * 17, by - 96 - (i % 2) * 4);
+      g.lineTo(px + 68, by); g.closePath(); g.fill(); g.stroke();
+      // the little tiles (the same for the same house: the pattern comes from H)
+      const tiles = ["#3a8ad8", "#4ab8a8", "#f4f4f0", "#7ad0d8", "#5a6ad8"];
+      for (let ty = by - 92; ty < by - 30; ty += 6) for (let tx = px + 3; tx < px + 65; tx += 6) { g.fillStyle = tiles[Math.floor(hash(tx * 3 + ty + H * 99) * 5)]; g.fillRect(tx, ty, 3, 3); }
       // the dragon roof: round scales in orange and green, and a little tower with a cross
-      g.fillStyle = look.roof; g.beginPath(); g.moveTo(px - 2, by - 96); g.quadraticCurveTo(px + 34, by - 132, px + 70, by - 96); g.fill(); g.stroke();
+      g.fillStyle = "#e8784a"; g.beginPath(); g.moveTo(px - 2, by - 96); g.quadraticCurveTo(px + 34, by - 132, px + 70, by - 96); g.fill(); g.stroke();
       g.fillStyle = "#4ab868"; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(px + 10 + i * 12, by - 104 - Math.sin(i / 4 * Math.PI) * 12, 4, 0, 7); g.fill(); }
       g.fillStyle = "#f4ecd8"; g.fillRect(px + 6, by - 122, 6, 22); g.strokeRect(px + 6, by - 122, 6, 22); g.strokeStyle = "#3a8ad8"; g.lineWidth = 2; g.beginPath(); g.moveTo(px + 9, by - 130); g.lineTo(px + 9, by - 122); g.moveTo(px + 5, by - 126); g.lineTo(px + 13, by - 126); g.stroke(); g.strokeStyle = OUT; g.lineWidth = 2;
       // balconies like masks
       for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) { const bx = px + 8 + i * 20, byy = by - 84 + r * 24; g.fillStyle = "#e8e4d8"; g.beginPath(); g.moveTo(bx, byy); g.quadraticCurveTo(bx + 8, byy - 6, bx + 16, byy); g.lineTo(bx + 14, byy + 10); g.lineTo(bx + 2, byy + 10); g.closePath(); g.fill(); g.stroke();
         g.fillStyle = "#2a2a30"; g.beginPath(); g.arc(bx + 5, byy + 3, 1.6, 0, 7); g.arc(bx + 11, byy + 3, 1.6, 0, 7); g.fill(); }
+      // the ground floor: big windows with bone-like columns
+      g.fillStyle = "#d8ccb0"; g.fillRect(px, by - 30, 68, 30); g.strokeRect(px, by - 30, 68, 30);
+      g.fillStyle = "#3a4a5a"; g.beginPath(); g.ellipse(px + 34, by - 14, 26, 12, 0, 0, 7); g.fill();
+      g.fillStyle = "#e8e0cc"; for (const cx of [14, 26, 42, 54]) { g.beginPath(); g.ellipse(px + cx, by - 14, 2.5, 13, 0, 0, 7); g.fill(); }
+    } else if (which === 1) {
+      // the Casa Milà, "La Pedrera" (the quarry): a front of pale stone that waves like the sea, balconies of dark iron
+      // that look like seaweed, and on the roof the chimneys that look like knights with helmets
+      const wave = (yy, k) => { g.moveTo(px - 2, yy); for (let i = 0; i <= 6; i++) g.quadraticCurveTo(px - 2 + i * 12 - 6, yy - 5 * (i % 2 ? 1 : -1) * k, px - 2 + i * 12, yy); };
+      g.fillStyle = "#ece2cc"; g.beginPath(); wave(by - 100, 1); g.lineTo(px + 70, by); g.lineTo(px - 2, by); g.closePath(); g.fill(); g.stroke();
+      // the floors: wavy bands of stone
+      g.strokeStyle = "#c8b896"; g.lineWidth = 2; for (const fy of [by - 76, by - 52, by - 30]) { g.beginPath(); wave(fy, .7); g.stroke(); }
+      g.strokeStyle = OUT; g.lineWidth = 2;
+      // dark windows with seaweed balconies of twisted iron
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) { const bx = px + 6 + i * 21, byy = by - 94 + r * 24 + (i % 2) * 3;
+        g.fillStyle = "#3a3a40"; g.beginPath(); g.ellipse(bx + 8, byy + 6, 7, 6, 0, 0, 7); g.fill();
+        g.strokeStyle = "#2a2a2a"; g.lineWidth = 1.6; g.beginPath(); for (let k = 0; k < 5; k++) { g.moveTo(bx + 1 + k * 3.5, byy + 14); g.bezierCurveTo(bx + 4 + k * 3.5, byy + 10, bx - 1 + k * 3.5, byy + 8, bx + 2 + k * 3.5, byy + 4); } g.stroke(); g.strokeStyle = OUT; g.lineWidth = 2; }
+      // the warrior chimneys: a twisted body and a helmet, one with little white tiles
+      for (const [cx, hh] of [[12, 22], [30, 28], [52, 20]]) { const cy = by - 100 + (cx === 30 ? -4 : 2);
+        g.fillStyle = cx === 30 ? "#f4f0e6" : "#d8ccb2"; g.beginPath(); g.moveTo(px + cx - 5, cy); g.quadraticCurveTo(px + cx - 8, cy - hh / 2, px + cx - 4, cy - hh); g.lineTo(px + cx + 4, cy - hh); g.quadraticCurveTo(px + cx + 8, cy - hh / 2, px + cx + 5, cy); g.closePath(); g.fill(); g.stroke();
+        g.beginPath(); g.ellipse(px + cx, cy - hh - 2, 6, 4, 0, Math.PI, 0); g.fill(); g.stroke(); g.fillStyle = "#3a3a40"; g.fillRect(px + cx - 3, cy - hh + 2, 6, 2); }
+      // the ground floor: a big wavy door of iron and glass
+      g.fillStyle = "#3a4a5a"; g.beginPath(); g.moveTo(px + 20, by); g.quadraticCurveTo(px + 22, by - 24, px + 34, by - 26); g.quadraticCurveTo(px + 46, by - 24, px + 48, by); g.fill();
     } else {
-      // a low wavy roof edge with a row of little round chimneys
-      g.fillStyle = look.roof; g.beginPath(); g.moveTo(px - 2, by - 96);
-      for (let i = 0; i <= 6; i++) g.quadraticCurveTo(px - 2 + i * 12 - 6, by - 106 - (i % 2) * 4, px - 2 + i * 12, by - 100); g.lineTo(px + 70, by - 96); g.closePath(); g.fill(); g.stroke();
-      for (const cx of [14, 34, 54]) { g.fillStyle = look.tiles[0]; g.fillRect(px + cx - 3, by - 114, 6, 10); g.strokeRect(px + cx - 3, by - 114, 6, 10); g.beginPath(); g.arc(px + cx, by - 115, 4, Math.PI, 0); g.fill(); g.stroke(); }
-      // windows with curly iron balconies
-      for (let r = 0; r < 2; r++) for (let i = 0; i < 3; i++) { const bx = px + 8 + i * 20, byy = by - 86 + r * 24;
-        g.fillStyle = "#3a4a5a"; g.beginPath(); g.moveTo(bx + 3, byy + 12); g.lineTo(bx + 3, byy + 2); g.quadraticCurveTo(bx + 8, byy - 4, bx + 13, byy + 2); g.lineTo(bx + 13, byy + 12); g.fill();
-        g.strokeStyle = "#2a2a30"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(bx, byy + 12); g.lineTo(bx + 16, byy + 12);
-        for (let k = 0; k < 4; k++) { g.moveTo(bx + 2 + k * 4, byy + 12); g.quadraticCurveTo(bx + 4 + k * 4, byy + 16, bx + 2 + k * 4, byy + 19); } g.stroke(); g.strokeStyle = OUT; g.lineWidth = 2; }
+      // the Casa Vicens, Gaudí's first house: red brick and stone, stripes and chequers of green and white tiles,
+      // yellow tiles with orange flowers, and little round towers on the corners
+      g.fillStyle = "#c86a4a"; g.fillRect(px, by - 92, 68, 92); g.strokeRect(px, by - 92, 68, 92);
+      // the tiles: green-and-white chequers in bands, and a band of yellow flower tiles
+      for (const [y0, rows] of [[by - 88, 2], [by - 60, 2], [by - 34, 1]]) for (let r = 0; r < rows; r++) for (let i = 0; i < 17; i++) { g.fillStyle = (i + r) % 2 ? "#f4f4ee" : "#2e8a5a"; g.fillRect(px + i * 4, y0 + r * 4, 4, 4); }
+      g.fillStyle = "#f2c42a"; g.fillRect(px, by - 72, 68, 6); g.fillStyle = "#e8783a"; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(px + 4 + i * 7.5, by - 69, 1.8, 0, 7); g.fill(); }
+      // windows with green shutters
+      for (const wx of [8, 28, 48]) for (const wy of [by - 52, by - 26]) { g.fillStyle = "#3a4a5a"; g.fillRect(px + wx, wy, 12, 14); g.fillStyle = "#2e8a5a"; g.fillRect(px + wx - 3, wy, 3, 14); g.fillRect(px + wx + 12, wy, 3, 14); }
+      // the corner towers with tiled domes
+      for (const tx of [-4, 62]) { g.fillStyle = "#c86a4a"; g.fillRect(px + tx, by - 112, 10, 22); g.strokeRect(px + tx, by - 112, 10, 22);
+        for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? "#f4f4ee" : "#2e8a5a"; g.fillRect(px + tx + 1, by - 108 + i * 4, 8, 4); }
+        g.fillStyle = "#2e8a5a"; g.beginPath(); g.arc(px + tx + 5, by - 112, 6, Math.PI, 0); g.fill(); g.stroke(); }
+      // the roof between them
+      g.fillStyle = "#8a4a3a"; g.beginPath(); g.moveTo(px + 6, by - 92); g.lineTo(px + 34, by - 108); g.lineTo(px + 62, by - 92); g.fill(); g.stroke();
     }
-    // the ground floor: big windows with bone-like columns
-    g.fillStyle = "#d8ccb0"; g.fillRect(px, by - 30, 68, 30); g.strokeRect(px, by - 30, 68, 30);
-    g.fillStyle = "#3a4a5a"; g.beginPath(); g.ellipse(px + 34, by - 14, 26, 12, 0, 0, 7); g.fill();
-    g.fillStyle = "#e8e0cc"; for (const cx of [14, 26, 42, 54]) { g.beginPath(); g.ellipse(px + cx, by - 14, 2.5, 13, 0, 0, 7); g.fill(); }
   } else if (kind === "lizard") {
     // the mosaic dragon (a salamander) on the steps of Park Güell: everyone wants a photo with it
     shadowAt(px + 18, by, 22);
