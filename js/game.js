@@ -121,6 +121,18 @@ function tideFrac(time) {
   const p = ((time % TIDE.period) + TIDE.period) % TIDE.period, a = TIDE.low, b = a + TIDE.rise, c = b + TIDE.high, d = c + TIDE.fall;
   return p < a ? 0 : p < b ? (p - a) / TIDE.rise : p < c ? 1 : p < d ? 1 - (p - c) / TIDE.fall : 0;
 }
+/** A gull doesn't wade through the tide: once the sea is over its legs, it swims on it, bobbing
+    on the surface; crabs and the rest just walk on under water. Only where the tide is drawn (drawTide()), like its danger. */
+const TIDE_SWIMMERS = new Set(["meeuw"]);
+function tideFloat(e) {
+  e.swim = false;
+  if (!L.d.tide || typeof drawTide !== "function" || !TIDE_SWIMMERS.has(e.kind)) return;
+  const t = L.d.tide, c = (e.x + e.w / 2) / TS, s = tideSurface();
+  if (s == null || c < t.x0 || c > t.x1 + 1) return;
+  const floatY = s - e.h * .55 + Math.sin(L.time / 14 + e.x / 40) * 1.2;
+  if (floatY >= e.y) return; // the water is still below its belly
+  e.baseY = e.baseY ?? e.y; e.y = floatY; e.swim = true;
+}
 /** The y of the water in the bay now, or null when the sand is dry. */
 function tideSurface() { const f = tideFrac(L.time || 0); return f > 0 ? 12 * TS + 6 - (TIDE.depth + 6) * f : null; }
 function rideAt(col) { const r = L.d.ride; return r && col >= r.x0 && col <= r.x1 ? r.kind : null; }
@@ -723,6 +735,7 @@ function step() {
     if (e.dead) { e.dead++; continue; }
     animalCall(e);
     animalChase(e);
+    if (e.baseY != null) e.y = e.baseY; // back on the sand for walking (it may have been floating on the tide)
     const nx = e.x + e.vx, front = e.vx > 0 ? nx + e.w : nx;
     const ftx = Math.floor(front / TS), fty = Math.floor((e.y + e.h - 1) / TS);
     const below = cell(ftx, fty + 1);
@@ -730,6 +743,7 @@ function step() {
     const railGrate = fence && nx < fence[1] * TS && nx + e.w > fence[0] * TS;
     // at a wall or an edge it turns around; an animal coming for you waits there instead (it won't jump after you)
     if (railGrate || isSolid(ftx, fty) || !(isSolid(ftx, fty + 1) || below === "=")) { if (!e.chase) e.vx = -e.vx; } else e.x = nx;
+    tideFloat(e);
     if (overlap(P, e) && e.kind === "alg") {
       // the moose: land on its back and you fly up high; bump into it and it gently pushes you away
       if (P.vy > 0 && prevBottom <= e.y + 16) { P.y = e.y - P.h; P.vy = -15.5; P.slide = 0; tone(220, .18, "triangle", .06); tone(330, .2, "triangle", .04); animalSound("alg", .6); pop(e.x + e.w / 2, e.y - 14, T("Boing!", "Boing!"), "#fff"); }
