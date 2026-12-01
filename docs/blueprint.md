@@ -336,6 +336,19 @@ Uit TripScouts, over reviews (van een AI-reviewer zoals Tessl, maar ook van mens
 - **Klopt het niet, of is het het niet waard,** antwoord dan in de PR met wat je hebt uitgezocht, en vraag de eigenaar. Een bevinding met "advisory", "minor" of "nit" is nooit een reden om alleen daarvoor te pushen: neem hem mee in de volgende push.
 - **Elke naam die een bestand tijdens het spelen van een ander bestand nodig heeft, is een afhankelijkheid tussen versies.** Na een update kunnen bestanden van twee versies even samen draaien. Houd zulke afhankelijkheden klein, of laat het bestand zijn eigen kopie hebben (`legacyMenu` deed hetzelfde voor een oude pagina met nieuwe scripts).
 
+Uit TripScouts, over water en spelregels (december 2026):
+- **Een veilige plek waar je eindeloos kunt wachten, maakt een stuk te makkelijk.** In warm water bleef je drijven, dus naast een vlot of boot kon je rustig wachten tot hij terugkwam. Nu mag je een paar tellen stil drijven; daarna zak je langzaam ("Blijf zwemmen!", belletjes), en wie zwemt komt weer boven. Helemaal onder kost een hartje. Geef zo'n regel een duidelijke waarschuwing vóór de straf, en een makkelijke uitweg (bewegen).
+- **Een vangregel moet een sprong eruit niet terugvangen.** Het water ving je zodra je onder het oppervlak kwam. Wie laag in het water zakte en sprong, was na één stap nog steeds "onder water" en werd weer gevangen: springen werkte niet meer. Vang alleen als je valt of drijft (`vy >= 0`), niet als je omhoog gaat.
+- **Wat beweegt in het spel, moet ook het water kennen.** Een meeuw liep bij vloed onder water door, alsof er geen water was: laat een dier zwemmen als het water boven zijn poten komt (een krab mag blijven lopen). En als de oevers andere dieren tegenhouden, zet dan zelf een paar dieren in dat stuk, anders zie je de nieuwe regel nooit.
+- **Zonder uitzonderingen geen verrassingen:** de kano drijft altijd, dus daar geldt het zinken niet. Loop bij een nieuwe regel elke plek na waar hij ook zou gelden (rivier, zee, meer, getij).
+
+Uit TripScouts, over screenshots maken:
+- **De spellus loopt gewoon door tijdens een screenshot.** Wachten "tot het poppetje bijna onder is" klopt dan nooit precies: de ene keer is het al te laat en staat het poppetje weer bij de vlag. Zet de toestand die je wilt laten zien zelf (hier `P.still` en `P.sink`) en maak de foto meteen daarna.
+- **De camera loopt achter het poppetje aan.** Wie het poppetje ver verplaatst en meteen fotografeert, ziet de oude plek. Wacht een paar seconden, of zet de camera mee.
+- **Zet het poppetje op de grond, niet ergens in de lucht.** Een poppetje dat in een kuil valt, verliest een hartje en staat terug bij de vlag; dan is de foto van het verkeerde stuk. Kijk in het rooster waar grond is.
+- **Een andere PR fotograferen:** zet die branch in een tweede werkmap (`git worktree`) en start er een eigen server op een andere poort. Zo hoef je je eigen branch niet te wisselen.
+- **Faalt lokaal een test die ook op `main` faalt**, dan weet je alleen dat hij niet door je wijziging komt, niet waardoor wel. De Chrome Web Store-test leek een netwerkprobleem, maar hij vangt de winkellink zelf af (`route.fulfill`) en haalt niets van buiten op. Zeg in de PR dat hij ook op `main` faalt, met de foutmelding, en noem pas een oorzaak als je die hebt uitgezocht.
+
 ## 15. Stappenplan voor een nieuw thema
 
 1. **Intake** (§2): wie, foto's, waar, wanneer, per dag, bijzondere dagen, persoonlijke details, apparaten.
