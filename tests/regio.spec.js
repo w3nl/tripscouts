@@ -755,7 +755,11 @@ test('Brittany in autumn: granite villages, the tide at Mont-Saint-Michel, menhi
   await skip(page);
   const tide = await page.evaluate(() => {
     const td = L.d.tide, got = [];
-    window.hurt = () => {}; L.enemies.length = 0;
+    // the generated bay has its own gulls (the shores keep other animals out): the swimming is part of the real level
+    const bayGulls = L.enemies.filter(e => e.kind === 'meeuw' && e.x > td.x0 * TS && e.x < td.x1 * TS);
+    L.time = TIDE.low + TIDE.rise + 20; P.x = (td.x0 - 4) * TS; window.hurt = () => {}; step();
+    got.push(bayGulls.length === 2 && bayGulls.every(e => e.swim));
+    L.enemies.length = 0; L.time = 0;
     const standIn = t => { L.time = t; P.x = (td.x0 + 3) * TS; P.y = 12 * TS - P.h; P.vx = P.vy = 0; P.onGround = true; const x = P.x; step(); return P.x < (td.x0 - 1) * TS; };
     got.push(tideSurface() === null && tideFrac(0) === 0);           // low water at the start
     got.push(standIn(10));                                              // low water: you stay where you are
@@ -775,7 +779,7 @@ test('Brittany in autumn: granite villages, the tide at Mont-Saint-Michel, menhi
     L.time = TIDE.period + 10; step(); got.push(!gull.swim && gull.y === dry);
     return got;
   });
-  expect(tide).toEqual([true, false, true, 0, true, true, true, true]);
+  expect(tide).toEqual([true, true, false, true, 0, true, true, true, true]);
 });
 
 test('at the Brittany high tide only gulls and crabs cross the flooded bay', async ({ page }) => {

@@ -114,6 +114,8 @@ function genLevel(o) {
       }
       for (let c = x0 + 4; c < x1 - 2; c += 7) coin(c, 11);
       slots.push([x0 + Math.floor(len / 2), 8, "river"]);
+      // the bay has its own gulls or crabs (the only animals that may cross it): at high water a gull swims (tideFloat())
+      if (o.enemies && (o.enemy === "meeuw" || o.enemy === "krab")) [.3, .7].forEach(f => ents.push(["enemy", x0 + Math.round(len * f), 11]));
       tide = { x0, x1, len };
       tideDone = true;
       x = x1 + 3; continue;
