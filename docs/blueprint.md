@@ -347,7 +347,7 @@ Uit TripScouts, over screenshots maken:
 - **De camera loopt achter het poppetje aan.** Wie het poppetje ver verplaatst en meteen fotografeert, ziet de oude plek. Wacht een paar seconden, of zet de camera mee.
 - **Zet het poppetje op de grond, niet ergens in de lucht.** Een poppetje dat in een kuil valt, verliest een hartje en staat terug bij de vlag; dan is de foto van het verkeerde stuk. Kijk in het rooster waar grond is.
 - **Een andere PR fotograferen:** zet die branch in een tweede werkmap (`git worktree`) en start er een eigen server op een andere poort. Zo hoef je je eigen branch niet te wisselen.
-- **Faalt lokaal een test die een externe pagina opent** (de Chrome Web Store), draai hem dan ook op `main`. Faalt hij daar ook, dan komt het door het netwerk van de werkomgeving en niet door je wijziging; zeg dat in de PR.
+- **Faalt lokaal een test die ook op `main` faalt**, dan weet je alleen dat hij niet door je wijziging komt, niet waardoor wel. De Chrome Web Store-test leek een netwerkprobleem, maar hij vangt de winkellink zelf af (`route.fulfill`) en haalt niets van buiten op. Zeg in de PR dat hij ook op `main` faalt, met de foutmelding, en noem pas een oorzaak als je die hebt uitgezocht.
 
 ## 15. Stappenplan voor een nieuw thema
 
