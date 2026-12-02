@@ -474,9 +474,11 @@ test('ritten: hindernissen staan in een wisselend ritme en zijn allemaal te neme
     // and (apart from the husky snowbanks and the bikes) three heights in no fixed order: the groups do not repeat
     // a cycle of one, two or three
     if (kind !== 'husky' && kind !== 'bike') {
-      expect(new Set(result.order.map(k => k === 'garden' ? 'low' : k)).size, label).toBe(3);
-      const cycle = [1, 2, 3].some(n => result.order.every((k, i) => i < n || k === result.order[i - n]));
-      expect(cycle, label + ' ' + result.order.join(' ')).toBe(false);
+      // a rock garden is a low obstacle: compare heights, not how many rocks a group has
+      const heights = result.order.map(k => k === 'garden' ? 'low' : k);
+      expect(new Set(heights).size, label).toBe(3);
+      const cycle = [1, 2, 3].some(n => heights.every((k, i) => i < n || k === heights[i - n]));
+      expect(cycle, label + ' ' + heights.join(' ')).toBe(false);
     }
   }
 });
