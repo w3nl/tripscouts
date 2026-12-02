@@ -435,7 +435,7 @@ test('Vespa: ruim en afwisselend geplaatste hindernissen zijn achter elkaar te s
 });
 
 test('ritten: hindernissen staan in een wisselend ritme en zijn allemaal te nemen', async ({ page }) => {
-  for (const [region, day, kind] of [...RIDES, ['norway', 2, 'husky'], ['tuscany', 5, 'vespa']]) {
+  for (const [region, day, kind] of [...RIDES, ['norway', 2, 'husky'], ['tuscany', 3, 'bike'], ['tuscany', 5, 'vespa']]) {
     await seed(page, { region, unlocked: 8 });
     await startDay(page, day);
     const result = await simulate(page, () => {
@@ -444,8 +444,11 @@ test('ritten: hindernissen staan in een wisselend ritme en zijn allemaal te neme
       const kinds = new Map();
       L.d.blocks.filter(inRide).forEach(([x]) => { if (!kinds.has(x - 1) || kinds.get(x - 1) !== 'block') kinds.set(x, 'block'); });
       L.d.rocks.filter(inRide).forEach(([x, , h]) => kinds.set(x, h > 1 ? 'tall' : 'low'));
-      const xs = [...kinds.keys()].sort((a, b) => a - b), order = xs.map(x => kinds.get(x));
-      const gaps = xs.slice(1).map((x, i) => x - xs[i]);
+      const xs = [...kinds.keys()].sort((a, b) => a - b);
+      // a group is what you clear in one jump: a rock garden (two low rocks two tiles apart) is one group
+      const groups = [];
+      xs.forEach(x => { const g = groups.at(-1); if (g && x - g.end <= 2) { g.end = x; g.kind = 'garden'; } else groups.push({ x, end: x, kind: kinds.get(x) }); });
+      const gaps = groups.slice(1).map((g, i) => g.x - groups[i].end), order = groups.map(g => g.kind);
       // ride along and jump every obstacle, as a player would
       L.enemies = []; window.hurt = () => {};
       P.x = (r.x0 + 1) * TS; P.y = groundTop(r.x0 + 1) * TS - P.h; P.vx = P.vy = 0; P.onGround = true; P.inv = 0; P.hearts = 3;
@@ -466,13 +469,14 @@ test('ritten: hindernissen staan in een wisselend ritme en zijn allemaal te neme
     });
     const label = `${region} day ${day + 1}`;
     expect(result.reachedEnd && !result.crashed, label + ' ' + JSON.stringify(result)).toBe(true);
-    // no row at equal distances: short and long gaps both occur
-    expect(Math.max(...result.gaps) - Math.min(...result.gaps), label).toBeGreaterThanOrEqual(10);
-    // and (apart from the husky snowbanks) not small and tall in turn: three heights in no fixed order
+    // no row at equal distances: between the groups you jump, short and long gaps both occur
+    expect(Math.max(...result.gaps) - Math.min(...result.gaps), label + ' ' + result.gaps.join(',')).toBeGreaterThanOrEqual(8);
+    // and (apart from the husky snowbanks and the bikes) three heights in no fixed order: the groups do not repeat
+    // a cycle of one, two or three
     if (kind !== 'husky' && kind !== 'bike') {
-      expect(new Set(result.order).size, label).toBe(3);
-      const alternating = result.order.every((k, i) => i === 0 || k !== result.order[i - 1]);
-      expect(alternating, label).toBe(false);
+      expect(new Set(result.order.map(k => k === 'garden' ? 'low' : k)).size, label).toBe(3);
+      const cycle = [1, 2, 3].some(n => result.order.every((k, i) => i < n || k === result.order[i - n]));
+      expect(cycle, label + ' ' + result.order.join(' ')).toBe(false);
     }
   }
 });

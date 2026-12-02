@@ -49,17 +49,19 @@ const RIDE_REACH = { ski: 9, sled: 10, skates: 9, kicksled: 9, sup: 7, pedalo: 8
  *  start of the ride). Not a row at equal distances: a calm stretch now and then (`calm`), single obstacles at a
  *  normal distance (`gap`) and quick pairs or threes close together (`tight`, the shortest distance there is). */
 function rideRhythm(R, start, end, { gap, tight, calm }) {
+  // the phrases come out of a shuffled bag, so every ride gets calm stretches and quick pairs, in no fixed order
   const out = [], pick = ([a, b]) => a + Math.floor(R() * (b - a + 1));
-  let i = start, calmed = true;
+  let i = start, bag = [];
   while (i < end) {
     out.push(i);
-    const r = R();
-    if (!calmed && r < .25) { i += pick(calm); calmed = true; continue; }
-    calmed = false;
-    if (r < .55) {
-      // a quick pair (or three): close together, then a normal distance
-      for (let n = R() < .65 ? 1 : 2; n > 0; n--) { i += tight + Math.floor(R() * 2); if (i < end) out.push(i); }
+    if (!bag.length) {
+      bag = ["calm", "single", "pair", "three"];
+      for (let j = bag.length - 1; j > 0; j--) { const k = Math.floor(R() * (j + 1)); [bag[j], bag[k]] = [bag[k], bag[j]]; }
     }
+    const phrase = bag.pop();
+    if (phrase === "calm") { i += pick(calm); continue; }
+    // a quick pair (or three): close together, then a normal distance
+    for (let n = phrase === "pair" ? 1 : phrase === "three" ? 2 : 0; n > 0; n--) { i += tight + Math.floor(R() * 2); if (i < end) out.push(i); }
     i += pick(gap);
   }
   return out;
@@ -236,13 +238,15 @@ function genLevel(o) {
           // then a bit further on, unless that comes too close to the one after it
           while (i < len - 5 && [-7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3].some(dd => isDrop(i + dd))) i++;
           if (i >= len - 5 || i - prev < beat.tight) continue;
+          const first = prev < 0;
           prev = i;
           // the heights come out of a shuffled bag, so every ride has all of them, in no fixed order
           if (!bag.length) {
             bag = ["block", "block", "low", "tall", "tall", vespa ? "low" : "garden"];
             for (let j = bag.length - 1; j > 0; j--) { const k = Math.floor(R() * (j + 1)); [bag[j], bag[k]] = [bag[k], bag[j]]; }
           }
-          const what = bag.pop();
+          // the first one is always a small block: a gentle start, it only stops you
+          const what = first ? "block" : bag.pop();
           const row = rowAt(i), wide = what === "block" && !vespa && R() < .3;
           if (what === "tall") rocks.push([x0 + i, row - 2, 2]);
           else if (what === "low") rocks.push([x0 + i, row - 1, 1]);
