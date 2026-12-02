@@ -18,7 +18,8 @@ test('local words appear on the signs in both languages and fit the dialogue at 
     iceland: [['góðan dag', 'takk'], ['halló', 'takk']],
     greece: [['efcharistó', 'parakaló'], ['neró', 'yassas']],
     tuscany: [['buongiorno', 'grazie'], ['torre', 'foto']],
-    brittany: [['trugarez', 'kenavo'], ['mer', 'eau']]
+    brittany: [['trugarez', 'kenavo'], ['mer', 'eau']],
+    denmark: [['hej', 'tak'], ['klods', 'sjov']]
   };
   for (const lang of ['en', 'nl']) {
     const context = await browser.newContext({ hasTouch: true, baseURL });
@@ -102,7 +103,7 @@ test('the map shows the regions; choosing one switches the days, and the choice 
   await expect(page.locator('#levels .t').first()).toHaveText('Arrival in Pinebrook');
   await page.locator('#regionBtn').click();
   await expect(page.locator('#mapWrap')).toBeVisible();
-  await expect(page.locator('#mapBox .pin')).toHaveCount(15);
+  await expect(page.locator('#mapBox .pin')).toHaveCount(16);
   await expect(page.locator('#mapBox .pin.here')).toHaveAttribute('data-region', 'ardennes');
   await expect(page.locator('#mapSoon')).not.toContainText('Scotland'); // Scotland is playable now
   await expect(page.locator('#mapSoon')).not.toContainText('Ardèche'); // and the Ardèche too
@@ -112,10 +113,11 @@ test('the map shows the regions; choosing one switches the days, and the choice 
   await expect(page.locator('#mapSoon')).not.toContainText('Greece'); // and Greece
   await expect(page.locator('#mapSoon')).not.toContainText('Tuscany'); // and Tuscany
   await expect(page.locator('#mapSoon')).not.toContainText('Småland'); // Småland is playable now
-  // the ideas for later: grey dots and a line "coming later" (Brittany is built now)
-  await expect(page.locator('#mapBox .soon-dot')).toHaveCount(5);
-  await expect(page.locator('#mapSoon')).toHaveText('Coming later: Slovenia, Czechia, Black Forest, Switzerland, Denmark.');
+  // the ideas for later: grey dots and a line "coming later" (Brittany and Denmark are built now)
+  await expect(page.locator('#mapBox .soon-dot')).toHaveCount(4);
+  await expect(page.locator('#mapSoon')).toHaveText('Coming later: Slovenia, Czechia, Black Forest, Switzerland.');
   await expect(page.locator('#mapSoon')).not.toContainText('Brittany');
+  await expect(page.locator('#mapSoon')).not.toContainText('Denmark');
   await page.locator('#mapBox .pin[data-region="tirol"]').click();
   await expect(page.locator('#title')).toBeVisible();
   await expect(page.locator('#regionName')).toHaveText('Tirol');
@@ -135,7 +137,7 @@ test('the map shows the regions; choosing one switches the days, and the choice 
 
 test('every region starts at day 1: you do not have to finish the Ardennes first', async ({ page }) => {
   await seed(page);
-  for (const id of ['pole', 'tirol', 'norway', 'scotland', 'ardeche', 'veneto', 'catalonia', 'iceland', 'greece', 'tuscany', 'brittany']) {
+  for (const id of ['pole', 'tirol', 'norway', 'scotland', 'ardeche', 'veneto', 'catalonia', 'iceland', 'greece', 'tuscany', 'brittany', 'denmark']) {
     await page.evaluate(id => { setRegion(id, true); toTitle(); }, id);
     await expect(page.locator('#levels button').first()).toBeEnabled();
     await expect(page.locator('#levels button').nth(1)).toBeDisabled();
@@ -172,6 +174,8 @@ test('the map works with the keyboard and the remote: arrows, Enter, and Escape 
   await page.locator('#regionBtn').click();
   await page.locator('#mapBox .pin.here').focus();
   await page.keyboard.press('ArrowUp');
+  await expect(page.locator('#mapBox .pin[data-region="denmark"]')).toBeFocused();
+  await page.keyboard.press('ArrowUp');
   await expect(page.locator('#mapBox .pin[data-region="norway"]')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#regionName')).toHaveText('Norway');
@@ -180,7 +184,9 @@ test('the map works with the keyboard and the remote: arrows, Enter, and Escape 
 test('the new regions have their own scenery, enemies and checkpoint flags', async ({ page }) => {
   await seed(page, { unlocked: 8 });
   const info = await page.evaluate(() => REGIONS.map(r => ({ id: r.id, n: r.levels.length, scenes: [...new Set(r.levels.map(l => l.backdrop || l.scene || l.theme))], enemies: [...new Set(r.levels.filter(l => l.enemies !== false).map(l => l.enemy))] })));
-  expect(info.map(r => r.n)).toEqual([8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8]);
+  expect(info.map(r => r.n)).toEqual([8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8]);
+  expect(info.find(r => r.id === 'denmark').scenes).toEqual(['klodsby', 'klodsland', 'kobenhavn', 'huis', 'brobro', 'monsklint', 'vikinger', 'skagen']);
+  expect(info.find(r => r.id === 'denmark').enemies).toEqual(expect.arrayContaining(['meeuw', 'speelgoed', 'duif', 'wesp', 'gans', 'krab']));
   expect(info.find(r => r.id === 'brittany').scenes).toEqual(['plouminou', 'montstmichel', 'locronan', 'carnac', 'granit', 'pointeduraz', 'saintmalo', 'festnoz']);
   expect(info.find(r => r.id === 'brittany').enemies).toEqual(expect.arrayContaining(['meeuw', 'krab', 'duif', 'geit', 'wesp']));
   expect(info.find(r => r.id === 'tuscany').scenes).toEqual(['chianti', 'pisa', 'firenze', 'lucca', 'siena', 'orcia', 'saturnia', 'maremma']);
@@ -201,7 +207,7 @@ test('the new regions have their own scenery, enemies and checkpoint flags', asy
   expect(info.find(r => r.id === 'catalonia').enemies).toEqual(expect.arrayContaining(['duif', 'meeuw', 'krab', 'geit']));
   expect(info.find(r => r.id === 'iceland').scenes).toEqual(expect.arrayContaining(['faroe', 'ocean', 'reykjavik', 'geysir', 'fossar', 'volcano', 'glacier', 'blackbeach']));
   expect(info.find(r => r.id === 'iceland').enemies).toEqual(expect.arrayContaining(['papegaaiduiker', 'poolvos', 'meeuw']));
-  expect(new Set(codes).size).toBe(120);
+  expect(new Set(codes).size).toBe(128);
   expect(info.find(r => r.id === 'netherlands').enemies).toEqual(expect.arrayContaining(['gans', 'duif', 'meeuw', 'zwijn']));
 });
 
@@ -222,7 +228,7 @@ for (const [w, h, what] of [[960, 540, 'tv'], [740, 360, 'phone turned'], [412, 
     await seed(page, { lang: 'nl' });
     await page.locator('#regionBtn').click();
     expect(await page.evaluate(() => document.getElementById('mapWrap').scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    for (const id of ['ardennes', 'pole', 'tirol', 'norway', 'netherlands', 'dalmatia', 'smaland', 'scotland', 'ardeche', 'veneto', 'catalonia', 'iceland', 'greece', 'tuscany', 'brittany']) await expect(page.locator(`#mapBox .pin[data-region="${id}"]`)).toBeInViewport({ ratio: .99 });
+    for (const id of ['ardennes', 'pole', 'tirol', 'norway', 'netherlands', 'dalmatia', 'smaland', 'scotland', 'ardeche', 'veneto', 'catalonia', 'iceland', 'greece', 'tuscany', 'brittany', 'denmark']) await expect(page.locator(`#mapBox .pin[data-region="${id}"]`)).toBeInViewport({ ratio: .99 });
     await expect(page.locator('#mapClose')).toBeInViewport({ ratio: .99 });
   });
 }
@@ -361,7 +367,7 @@ test('every lost animal is hidden at a region-specific decoration', async ({ pag
       placedAtShelter: !!animal && level.deco.some(([kind, x]) => kind === level.task.hideIn && x === animal[1])
     }];
   })));
-  expect(hidden).toHaveLength(17);
+  expect(hidden).toHaveLength(18);
   expect(hidden.filter(item => !item.configured || !item.placedAtShelter)).toEqual([]);
 });
 
@@ -879,6 +885,8 @@ test('a summer or spring region says so on the title screen', async ({ page }) =
   await seed(page, { region: 'iceland' });
   await expect(page.locator('#cdWord')).toHaveText('summer days to scout');
   await seed(page, { region: 'greece' });
+  await expect(page.locator('#cdWord')).toHaveText('summer days to scout');
+  await seed(page, { region: 'denmark' });
   await expect(page.locator('#cdWord')).toHaveText('summer days to scout');
   await seed(page, { region: 'brittany' });
   await expect(page.locator('#cdWord')).toHaveText('autumn days to scout');

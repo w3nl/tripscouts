@@ -31,6 +31,10 @@ const RIDE_SIGNS = {
     T("Ring your bell at the walkers. Everyone does.", "Bel naar de wandelaars. Dat doet iedereen.")],
   vespa: [T("A Vespa! Ride with ← and →: it goes faster than a bike, and it takes a moment to stop.", "Een Vespa! Rijd met ← en →: hij gaat harder dan een fiets, en stoppen duurt even."),
     T("Jump over the hay bales. Helmet on, and say ciao to every cypress.", "Spring over de hooibalen. Helm op, en zeg ciao tegen elke cipres.")],
+  // a hired bike over the long bridge to Møn (Denmark): a bike ride with look "bridge", no branches, and a lorry's lost bricks
+  bridge: [T("Bikes for hire! Pedal with ← and → over the long bridge, high above the sea.", "Fietsen te huur! Trap met ← en → over de lange brug, hoog boven de zee."),
+    T("Jump over the piles of bricks the lorry lost: hit one and you fall off. The orange cones only stop you.", "Spring over de stapels blokjes die de vrachtwagen verloor: raak je er een, dan val je. De oranje pionnen houden je alleen tegen."),
+    T("Don't look down. Or do: the sea is very blue.", "Niet naar beneden kijken. Of juist wel: de zee is heel blauw.")],
   railbike: [T("A rail bike! Pedal with ← and →. The bike stays on the rails.", "Een spoorfiets! Trap met ← en →. De fiets blijft op de rails."),
     T("Jump over the low ribbons; hold ↓, 💬 or X/B on a controller to duck under branches.", "Spring over de lage linten; houd ↓, 💬 of X/B op een controller vast om onder takken te bukken."),
     T("Some branches are high enough for a small rider to pass without ducking.", "Onder sommige takken passen kleine rijders zonder te bukken."),
@@ -390,7 +394,7 @@ function genLevel(o) {
   } else if (ride) {
     // a ride gets a sign at the start that says how it works, and a flag where you get off again
     const c = free(ride.x0 - 6, 3, ride.x0 - 2);
-    const lines = ["railbike", "husky", ...SEA_RIDES].includes(ride.kind) ? RIDE_SIGNS[ride.kind] : [...RIDE_SIGNS[ride.sign || ride.look || ride.kind],
+    const lines = ["railbike", "husky", ...SEA_RIDES].includes(ride.kind) ? RIDE_SIGNS[ride.kind] : [...(RIDE_SIGNS[ride.look] || RIDE_SIGNS[ride.sign || ride.kind]),
       T("Small bumps stop you. Hit a tall rock and you fall: back to the last flag!", "Kleine hindernissen stoppen je. Raak je een hoge rots, dan val je: terug naar de laatste vlag!")];
     ents.push(["sign", c, yAt(c), lines]);
     if (["railbike", "bike", "husky", ...SEA_RIDES].includes(ride.kind)) {
@@ -543,14 +547,14 @@ function lockKeys(c) {
     a kind that is not listed stands on one tile). Wide things (houses, stalls, cars) need flat ground under all of it,
     so nothing hangs over a cliff or floats over a pit. */
 // Landmarks there is only one of in the real world: at most one in a level (genLevel()). The leaning tower of Pisa,
-// Juliet's balcony, the mosaic dragon of Park Güell, the Sun Voyager in Reykjavík and the Trojan horse
-const UNIQUE_DECO = new Set(["pisatower", "balcony", "lizard", "sunvoyager", "trojanhorse"]);
+// Juliet's balcony, the mosaic dragon of Park Güell, the Sun Voyager in Reykjavík, the Trojan horse and the Little Mermaid
+const UNIQUE_DECO = new Set(["pisatower", "balcony", "lizard", "sunvoyager", "trojanhorse", "mermaid"]);
 // Gaudí built more than one house: a level can have each of the three (the Casa Batlló, the Casa Milà and the Casa Vicens) once
 const GAUDI_MAX = 3;
 const DECO_FOOT = {
   bagpipes: [0, 1], balcony: [-1, 2], bath: [-1, 2], bed: [-1, 2], bench: [0, 1], bike: [-1, 1], boatdeco: [0, 2], buranohouse: [-1, 2],
   cake: [-1, 2], canoe: [0, 2], capanna: [0, 1], caravan: [0, 4], casone: [0, 1], castle: [-1, 2], chalet: [-1, 3], cheese: [-1, 1], church: [-1, 5],
-  clogs: [-1, 1], column: [-1, 1], cow: [0, 1], dalahorse: [0, 1], deuche: [0, 3], fiat500: [0, 2], pisatower: [-1, 2], pisapose: [0, 1], pizzaoven: [-1, 2], haybale: [0, 1], contradaflag: [0, 1], farmhouse: [-1, 4], well: [0, 1], umbrellas: [-2, 3], menhirs: [0, 2], dolmen: [-1, 2], pinkrock: [0, 2], breizhhouse: [-1, 3], lobsterpots: [0, 1], creperie: [-1, 2], ciderpress: [0, 2], appletree: [-1, 1], dune: [-1, 2], fika: [0, 1], fire: [-1, 1], flamenco: [-1, 2], gablehouse: [-1, 1], gaudihouse: [-1, 2],
+  clogs: [-1, 1], column: [-1, 1], cow: [0, 1], dalahorse: [0, 1], deuche: [0, 3], fiat500: [0, 2], pisatower: [-1, 2], pisapose: [0, 1], pizzaoven: [-1, 2], haybale: [0, 1], contradaflag: [0, 1], farmhouse: [-1, 4], well: [0, 1], umbrellas: [-2, 3], menhirs: [0, 2], sommerhus: [-1, 3], flagpole: [0, 0], brickmodel: [-1, 2], brickpile: [0, 1], nyhavnhouse: [-1, 2], polsevogn: [0, 2], mermaid: [-1, 2], vikingship: [-1, 3], dolmen: [-1, 2], pinkrock: [0, 2], breizhhouse: [-1, 3], lobsterpots: [0, 1], creperie: [-1, 2], ciderpress: [0, 2], appletree: [-1, 1], dune: [-1, 2], fika: [0, 1], fire: [-1, 1], flamenco: [-1, 2], gablehouse: [-1, 1], gaudihouse: [-1, 2],
   gelatocart: [0, 1], glassshop: [-1, 2], gondola: [-1, 3], heather: [-1, 1], highlandhouse: [-1, 2], igloo: [-1, 2], kicksled: [-1, 1],
   kitchen: [-1, 4], larch: [-1, 1], lavender: [0, 1], lizard: [-1, 1], legoset: [-1, 3], lighthouse: [-1, 1], mas: [-1, 3], maypole: [0, 1], moosedeco: [0, 1],
   muskox: [0, 1], amphora: [0, 0], bluedome: [-1, 2], cats: [0, 1], donkey: [0, 1], greekcolumn: [0, 0], greekmill: [-1, 1],

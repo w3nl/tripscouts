@@ -147,6 +147,8 @@ const ANIMAL_SFX = {
   // a seal pup: a little honking bark, twice
   "🦭": l => [0, .32].forEach(t => call(520, 380, .22, "sawtooth", .035 * l, t, 7, 14, 1400)),
   "🫏": l => [0, .45].forEach((t, i) => call(i ? 300 : 820, i ? 260 : 700, .4, "sawtooth", .04 * l, t, 6, 10, 1600)),
+  // a duckling: three quick little quacks (in Danish: rap rap)
+  "🦆": l => [0, .15, .3].forEach(t => call(760, 560, .09, "sawtooth", .03 * l, t, 0, 0, 1800)),
   "🐢": l => call(200, 150, .12, "sine", .03 * l)
 };
 /** Knocked over: a cartoon "whee" going down, and right after the stomp the animal's own sound, loud and clear. */

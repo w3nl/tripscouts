@@ -469,6 +469,31 @@ function brittanyScene(idx) {
   return introScene(scenes[idx], idx === 5 ? ["#8d9fa8", "#5d7e8b"] : ["#b9cdd4", "#799faa"]);
 }
 
+function denmarkScene(idx) {
+  const dunes = `<rect width="320" height="76" fill="#bcd8e6"/><circle cx="268" cy="14" r="9" fill="#ffe9b0"/><path d="M0 44h320v32H0z" fill="#6a9cbc"/><path d="M0 54q50-14 110-4t110-4q50-6 100 2v28H0z" fill="#e4d4a8"/><path d="M0 66q80-8 160-2t160-3v15H0z" fill="#efe2bc"/>`;
+  const flag = `<path d="M0 0v-30" stroke="#f4f4f0" stroke-width="2"/><path d="M1-30h16v10H1z" fill="#c8102e"/><path d="M6-30v10M1-25h16" stroke="#fff" stroke-width="2"/>`;
+  const brick = (x, y, w, c) => c === "none" ? "" : `<rect x="${x}" y="${y}" width="${w}" height="6" fill="${c}" stroke="#5a2a20" stroke-width=".8"/>` + Array.from({ length: Math.round(w / 6) }, (_, i) => `<rect x="${x + 1.5 + i * 6}" y="${y - 2}" width="3" height="2" fill="${c}"/>`).join("");
+  const scenes = [
+    // the black summer house in the dunes, with its flag and the lighthouse
+    `${dunes}<path d="M96 60V40h56v20z" fill="#26282c"/><path d="M92 40l32-14 32 14z" fill="#3c3e44"/><path d="M102 44h12v9h-12zm32 0h12v9h-12z" fill="#f4f4f0"/><path d="M120 60V48h8v12z" fill="#c8302a"/><g transform="translate(170 60)">${flag}</g><path d="M246 58l3-30h8l3 30z" fill="#f2efe8" stroke="#a8a49a"/><path d="M248 40h10v6h-10z" fill="#c8302a"/><path d="M249 22h8v6h-8z" fill="#e8c84a"/><path d="M210 60q4-6 9-6t8 6" fill="#e6c870" stroke="#c4a858"/>`,
+    // the brick park: a giraffe and a tower of bricks
+    `<rect width="320" height="76" fill="#c2e0ee"/><path d="M0 58h320v18H0z" fill="#6aa850"/>${[0, 1, 2, 3, 4].map(k => brick(70, 52 - k * 6, 12, ["#d8232a", "#1e5aa8", "#f5c518", "#2a9a4a", "#f57d20"][k])).join("")}${brick(140, 40, 30, "#f5c518")}${brick(140, 46, 30, "#f5c518")}${[0, 1, 2, 3].map(k => brick(162 + k * 3, 34 - k * 6, 8, "#f5c518")).join("")}${brick(170, 10, 12, "#f5c518")}<path d="M142 52v6m6-6v6m14-6v6m6-6v6" stroke="#f5c518" stroke-width="4"/><circle cx="178" cy="12" r="1" fill="#222"/>${[0, 1, 2, 3, 4, 5].map(k => brick(220, 52 - k * 6, 30, k % 2 ? "#8a8f96" : "#9a9ea4")).join("")}<path d="M218 16l17-10 17 10z" fill="#d8232a"/>`,
+    // Nyhavn's coloured houses, and the Little Mermaid on her rock
+    `<rect width="320" height="76" fill="#c4dcea"/>${["#f2c44a", "#c8483a", "#4a7ab8", "#e8883a", "#d8a850"].map((c, k) => `<path d="M${30 + k * 30} 56V${24 + (k % 3) * 5}l14-8 14 8V56z" fill="${c}" stroke="#7a6a5a" stroke-width=".8"/><path d="M${35 + k * 30} ${32 + (k % 3) * 5}h5v6h-5zm10 0h5v6h-5z" fill="#f4f2ec"/>`).join("")}<path d="M0 56h320v20H0z" fill="#4a7a98"/><path d="M70 56V12m40 44V18" stroke="#3a2a20" stroke-width="2"/><ellipse cx="250" cy="58" rx="24" ry="8" fill="#7a7a78"/><path d="M240 52q4-8 14-7l2 5q-8 3-16 2z" fill="#4e8a72"/><path d="M251 46q-1-9 3-13h4q0 7-2 13z" fill="#4e8a72"/><circle cx="257" cy="30" r="3.5" fill="#4e8a72"/>`,
+    // a rainy day of hygge: a window with rain, candles and a brick castle on the table
+    `<rect width="320" height="76" fill="#ece8de"/><path d="M0 50h320v26H0z" fill="#d8bc94"/><path d="M40 6h70v44H40z" fill="#f4f4f0"/><path d="M44 10h62v36H44z" fill="#9aa6b0"/><path d="M74 10v36M44 28h62" stroke="#f4f4f0" stroke-width="3"/><path d="M50 14l-2 6m14-4l-2 6m14-8l-2 6m12-2l-2 6m-28 8l-2 6m16-4l-2 6m14-6l-2 6" stroke="#e8f0f4" stroke-width="1"/><path d="M150 56h110v4H150z" fill="#8a6a4a"/>${[0, 1, 2].map(r => [0, 1, 2, 3].map(c => brick(176 + c * 12, 50 - r * 6, 12, r === 2 && c % 2 ? "none" : "#8a8f96")).join("")).join("")}${[130, 280].map(x => `<path d="M${x} 56V40h6v16z" fill="#f4f2ec"/><ellipse cx="${x + 3}" cy="36" rx="2.5" ry="4" fill="#ffcf5a"/>`).join("")}`,
+    // the long bridge over the sea, with a pylon and a cyclist
+    `<rect width="320" height="76" fill="#c2def0"/><path d="M0 46h320v30H0z" fill="#4a8ab8"/><path d="M0 44h320v5H0z" fill="#7a8288"/><path d="M40 49v27m80-27v27m80-27v27m80-27v27" stroke="#a8acb0" stroke-width="6"/><path d="M160 44V8" stroke="#9aa0a6" stroke-width="6"/><path d="M160 10L92 44m68-34l-45 34m45-34l-22 34m22-34l68 34m-68-34l45 34m-45-34l22 34" stroke="#7a8288" stroke-width="1"/><g transform="translate(232 30)" fill="none" stroke="#3a4a54" stroke-width="2"><circle cx="0" cy="8" r="5"/><circle cx="18" cy="8" r="5"/><path d="M0 8l7-8h8l3 8M6 0l-1-3h-3"/></g><circle cx="242" cy="20" r="3" fill="#e0b696"/><path d="M240 23l-4 7h8z" fill="#c8302a"/>`,
+    // the white cliffs of Møns Klint with the beech forest on top and the turquoise sea
+    `<rect width="320" height="76" fill="#c4e2ee"/><path d="M0 52h320v24H0z" fill="#4ab0b8"/><path d="M60 56l10-36 30-4 40 6 30-8 50 6 20 36z" fill="#eeeae0" stroke="#c8c2b4"/><path d="M80 30h80m-70 10h90m-80 8h100" stroke="#3a3a3e" stroke-width="1.4" stroke-dasharray="3 5"/><path d="M66 22q20-14 40-6 20-10 40-2 20-10 44-2 18-6 34 4l-4 6H70z" fill="#4a8a3e"/><path d="M0 64q80-6 160-2t160-2v16H0z" fill="#cfc6b4"/>`,
+    // a Viking ship with a striped sail on the fjord
+    `<rect width="320" height="76" fill="#c8dcea"/><path d="M0 42q60-12 120-4t110-4q50-4 90 2v40H0z" fill="#7a9a6a"/><path d="M0 50h320v26H0z" fill="#5a8aa8"/><path d="M100 56q60 16 120 0l10-14-6 2-4 8H96l-6-10-4 2z" fill="#5a3a22"/><path d="M226 44q8-8 4-18l8 2-4 4q4 8-4 14z" fill="#5a3a22"/><path d="M159 54V14" stroke="#4a3020" stroke-width="3"/><path d="M132 18h54v28h-54z" fill="#f0e8d8"/><path d="M132 18h9v28h-9zm18 0h9v28h-9zm18 0h9v28h-9z" fill="#b8302a"/>${["#d8232a", "#f5c518", "#1e5aa8", "#f0e8d8", "#2a9a4a"].map((c, k) => `<circle cx="${122 + k * 19}" cy="56" r="5" fill="${c}" stroke="#3a2a1a"/>`).join("")}`,
+    // Skagen: the point where two seas meet, the grey lighthouse, and the car going home
+    `<rect width="320" height="76" fill="#cfe2ee"/><path d="M0 40h160v36H0z" fill="#3a76a4"/><path d="M160 40h160v36H160z" fill="#5a96c0"/><path d="M120 76l40-36 40 36z" fill="#e6d6aa"/><path d="M160 40l-4 8 6 6-6 8 5 8" stroke="#fff" stroke-width="3" fill="none"/><path d="M60 56l3-34h10l3 34z" fill="#8a8a8a"/><path d="M62 22h14v-4H62z" fill="#3a3a3a"/><path d="M64 18h10v-6H64z" fill="#e8c84a"/><g transform="translate(232 46)"><path d="M0 14h46v-8l-8-2-6-8H14L8 4H0z" fill="#b8bcc2" stroke="#6a6e74"/><circle cx="10" cy="15" r="5" fill="#2a2e34"/><circle cx="36" cy="15" r="5" fill="#2a2e34"/><path d="M15-2h17l4 6H12z" fill="#9ac4dc"/></g>`
+  ];
+  return introScene(scenes[idx], idx === 3 ? ["#ece8de", "#d8bc94"] : ["#bcd8e6", "#6a9cbc"]);
+}
+
 function showIntro() {
   const d = L.d;
   setScreen("intro");
@@ -488,7 +513,8 @@ function showIntro() {
                             : REGION.id === "catalonia" && L.idx >= 0 && L.idx <= 7 ? cataloniaScene(L.idx)
                               : REGION.id === "greece" && L.idx >= 0 && L.idx <= 7 ? greeceScene(L.idx)
                                 : REGION.id === "tuscany" && L.idx >= 0 && L.idx <= 7 ? tuscanyScene(L.idx)
-                                  : REGION.id === "brittany" && L.idx >= 0 && L.idx <= 7 ? brittanyScene(L.idx) : "";
+                                  : REGION.id === "brittany" && L.idx >= 0 && L.idx <= 7 ? brittanyScene(L.idx)
+                                    : REGION.id === "denmark" && L.idx >= 0 && L.idx <= 7 ? denmarkScene(L.idx) : "";
   const head = `<div class="eyebrow">🧭 ${T("Scouting", "Op verkenning")}: ${REGION.name} · ${d.day} · ${L.idx + 1}/${LEVELS.length}</div><h2 style="font-size:30px;margin-top:6px">${d.name}</h2>${illustration}<p>${d.sub}</p>`;
   const task = d.task;
   const mission = !d.gate ? "" : task

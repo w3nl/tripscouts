@@ -25,7 +25,10 @@ const PAL = {
   marmer: { base: "#e6e0d2", dark: "#cfc6b2", light: "#f4f0e6", edge: "#8a7e66" },
   travertino: { base: "#e8dcc0", dark: "#d4c4a0", light: "#f6eedc", edge: "#9a8a68" },
   granit: { base: "#9a9a98", dark: "#7e7e7e", light: "#b8b8b4", edge: "#4a4a4c" },
-  rose: { base: "#d89a8a", dark: "#b87a6c", light: "#eab8aa", edge: "#6a3a34" }
+  rose: { base: "#d89a8a", dark: "#b87a6c", light: "#eab8aa", edge: "#6a3a34" },
+  // Denmark: ground built of giant toy bricks (the brick park), and the white chalk of Møns Klint with black flint
+  klods: { base: "#d8232a", dark: "#a81a20", light: "#f05a5a", edge: "#3a1410" },
+  kridt: { base: "#ece8de", dark: "#d6d0c2", light: "#f8f6f0", edge: "#7a7466" }
 };
 function fillTex(theme, R) {
   const p = PAL[theme];
@@ -61,6 +64,19 @@ function fillTex(theme, R) {
     g.fillStyle = p.dark; pxr(0, 5, 16, 1); pxr(0, 11, 16, 1);
     g.fillStyle = "#c4b28c"; for (let i = 0; i < 7; i++) pxr(fl(R() * 15), fl(R() * 15), 1 + fl(R() * 2), 1);
     g.fillStyle = p.light; pxr(0, 0, 16, 1); pxr(0, 6, 16, 1);
+  } else if (theme === "klods") {
+    // a wall of giant toy bricks: rows of two-stud bricks in different colours, each row half a brick along
+    const cols = ["#d8232a", "#1e5aa8", "#f5c518", "#2a9a4a", "#f57d20", "#f4f4f0"];
+    for (let row = 0; row < 4; row++) for (let bx = -(row % 2) * 4; bx < 16; bx += 8) {
+      g.fillStyle = cols[fl(R() * cols.length)]; pxr(Math.max(0, bx), row * 4, Math.min(8, 16 - bx, 8 + bx), 4);
+      g.fillStyle = "rgba(255,255,255,.3)"; pxr(Math.max(0, bx), row * 4, Math.min(8, 16 - bx, 8 + bx), 1);
+      g.fillStyle = "rgba(0,0,0,.28)"; pxr(Math.max(0, bx), row * 4 + 3, Math.min(8, 16 - bx, 8 + bx), 1); if (bx + 7 < 16 && bx + 7 >= 0) pxr(bx + 7, row * 4, 1, 4);
+    }
+  } else if (theme === "kridt") {
+    // white chalk (Møns Klint): soft and a bit grey in places, with a band of black flint nodules
+    for (let i = 0; i < 18; i++) { g.fillStyle = R() < .6 ? p.dark : p.light; pxr(fl(R() * 16), fl(R() * 16)); }
+    if (R() < .6) { const fy = 4 + fl(R() * 8); g.fillStyle = "#2e2e34"; for (let x = fl(R() * 6); x < 15; x += 6 + fl(R() * 5)) { pxr(x, fy, 2, 2); pxr(x + 1, fy - 1); } }
+    if (R() < .25) { g.fillStyle = "#b8ae98"; pxr(fl(R() * 13), fl(R() * 13), 2, 2); g.fillStyle = "#d8d0bc"; pxr(fl(R() * 13), fl(R() * 13)); }
   } else if (theme === "marmer") {
     // big marble blocks with a few grey veins
     g.fillStyle = p.dark; pxr(0, 7, 16, 1); pxr(9, 0, 1, 7); pxr(4, 8, 1, 8);
@@ -152,6 +168,19 @@ function topTex(theme, R) {
     g.fillStyle = "#f8f2e2"; pxr(0, 0, 16, 3); g.fillStyle = "#fffcf4"; pxr(0, 0, 16, 1);
     g.fillStyle = "#7ad0dc"; pxr(2 + fl(R() * 6), 1, 5, 1);
     g.fillStyle = "#d8c8a4"; pxr(0, 3, 16, 1);
+  } else if (theme === "klods") {
+    // the top: a green baseplate with its studs, on the bricks (sky between the studs)
+    g.clearRect(0, 0, 32, 2);
+    g.fillStyle = "#2a9a4a"; pxr(0, 1, 16, 3); g.fillStyle = "#4ab86a"; pxr(0, 1, 16, 1); g.fillStyle = "#1a6a30"; pxr(0, 4, 16, 1);
+    for (let x = 1; x < 16; x += 4) { g.fillStyle = "#2a9a4a"; pxr(x, 0, 2, 1); g.fillStyle = "#6ad08a"; pxr(x, 0, 1, 1); }
+  } else if (theme === "kridt") {
+    // the top of the chalk: short green grass, now and then a little white flower
+    for (let x = 0; x < 16; x++) {
+      const h = 3 + (R() < .5 ? 1 : 0);
+      g.fillStyle = R() < .5 ? "#5aa040" : "#6ab04a"; pxr(x, 0, 1, h); g.fillStyle = "#3a7a2e"; pxr(x, h, 1, 1);
+      if (R() < .12) { g.fillStyle = "#f4f4f0"; pxr(x, 0); }
+    }
+    g.fillStyle = "#2e5a24"; g.fillRect(0, 0, 32, 1);
   } else if (theme === "marmer") {
     // worn marble slabs on top, with a little dry grass in the cracks
     g.fillStyle = "#7a6e58"; g.fillRect(0, 0, 32, 12);
@@ -186,6 +215,13 @@ function topTex(theme, R) {
   }
 }
 function platTex(theme) {
+  if (theme === "klods") {
+    // a thin blue brick plate with studs on top
+    g.fillStyle = "#3a1410"; g.fillRect(0, 2, 32, 11);
+    g.fillStyle = "#1e5aa8"; g.fillRect(0, 3, 32, 9); g.fillStyle = "#4a84d0"; g.fillRect(0, 3, 32, 2); g.fillStyle = "#143e78"; g.fillRect(0, 10, 32, 2); g.fillRect(15, 3, 1, 9);
+    for (let x = 3; x < 32; x += 8) { g.fillStyle = "#1e5aa8"; g.fillRect(x, 0, 4, 3); g.fillStyle = "#6a9ae0"; g.fillRect(x, 0, 2, 1); }
+    return;
+  }
   const snowy = theme === "sneeuw" || theme === "stad";
   if (theme === "huis") {
     g.fillStyle = "#6b4a2a"; g.fillRect(0, 0, 32, 10);
@@ -219,6 +255,13 @@ function blockTex(theme, R) {
     g.fillStyle = "rgba(255,255,255,.7)"; for (let i = 0; i < 3; i++) { g.fillRect(8 + i * 4, 18 - i * 4, 2, 2); } g.fillRect(20, 8, 4, 2);
     return;
   }
+  if (theme === "klods") {
+    // a big yellow brick with four studs
+    g.fillStyle = "#3a1410"; g.fillRect(0, 4, 32, 28);
+    g.fillStyle = "#f5c518"; g.fillRect(1, 5, 30, 26); g.fillStyle = "#ffe066"; g.fillRect(1, 5, 30, 3); g.fillStyle = "#c89a10"; g.fillRect(1, 27, 30, 4); g.fillRect(28, 5, 3, 26);
+    for (const x of [4, 12, 20, 26]) { if (x > 24) continue; g.fillStyle = "#3a1410"; g.fillRect(x - 1, 0, 8, 5); g.fillStyle = "#f5c518"; g.fillRect(x, 1, 6, 4); g.fillStyle = "#fff0a0"; g.fillRect(x, 1, 3, 1); }
+    return;
+  }
   if (theme === "dek") {
     // a wooden crate with the ship's luggage, held with two straps
     g.fillStyle = "#3a2614"; g.fillRect(0, 0, 32, 32);
@@ -233,9 +276,16 @@ function blockTex(theme, R) {
   g.fillStyle = "#55534c"; g.fillRect(10, 10, 2, 6); g.fillRect(12, 16, 4, 2); g.fillRect(20, 18, 2, 4);
   if (theme === "bos") { g.fillStyle = "#5c9a3e"; g.fillRect(2, 2, 12, 3); g.fillRect(4, 5, 4, 2); g.fillRect(20, 2, 8, 2); g.fillStyle = "#86c45c"; g.fillRect(4, 2, 6, 1); }
   else if (theme === "lava") { g.fillStyle = "#7f9a5e"; g.fillRect(2, 2, 14, 3); g.fillRect(22, 2, 6, 2); g.fillStyle = "#a8bc80"; g.fillRect(4, 2, 6, 1); }
-  else if (!["kust", "straat", "grot", "zwart", "dek", "marmer", "travertino", "granit", "rose"].includes(theme)) { g.fillStyle = "#f4f8ff"; g.fillRect(2, 2, 28, 3); }
+  else if (theme === "kridt") { g.fillStyle = "#e8e4da"; g.fillRect(2, 2, 28, 28); g.fillStyle = "#f8f6f0"; g.fillRect(2, 2, 28, 3); g.fillStyle = "#cfcabe"; g.fillRect(2, 27, 28, 3); g.fillStyle = "#2e2e34"; g.fillRect(9, 14, 5, 3); g.fillRect(20, 15, 4, 2); g.fillStyle = "#5aa040"; g.fillRect(2, 2, 28, 3); }
+  else if (!["kust", "straat", "grot", "zwart", "dek", "marmer", "travertino", "granit", "rose", "klods"].includes(theme)) { g.fillStyle = "#f4f8ff"; g.fillRect(2, 2, 28, 3); }
 }
 function spikeTex(theme, R, kind) {
+  if (kind === "bricks") {
+    // loose toy bricks on the ground (Denmark): the worst thing to step on
+    const br = (x, y, c) => { g.fillStyle = OUT; g.fillRect(x - 1, y - 1, 14, 9); g.fillStyle = c; g.fillRect(x, y, 12, 7); g.fillRect(x + 1, y - 3, 3, 3); g.fillRect(x + 7, y - 3, 3, 3); g.fillStyle = "rgba(255,255,255,.4)"; g.fillRect(x, y, 12, 2); };
+    br(2, 24, "#e8423a"); br(17, 24, "#2f7fe0"); br(9, 17, "#f5c22b"); br(21, 14, "#3bb35a"); br(4, 10, "#f57d20");
+    return;
+  }
   if (kind === "cones") {
     // pine cones on the floor of the mountain hut
     [[7, 26, 0], [19, 25, 1], [28, 27, 0]].forEach(([x, y, f]) => {
@@ -596,7 +646,7 @@ function chaletShape(x, y, s, wall, roof) {
   g.fillStyle = "#f4f8ff"; g.beginPath(); g.moveTo(x - 6 * s, y - 20 * s); g.lineTo(x + 15 * s, y - 34 * s); g.lineTo(x + 36 * s, y - 20 * s); g.lineTo(x + 15 * s, y - 30 * s); g.fill();
   g.fillStyle = "#ffd27a"; g.fillRect(x + 5 * s, y - 15 * s, 5 * s, 5 * s); g.fillRect(x + 20 * s, y - 15 * s, 5 * s, 5 * s);
 }
-const SCENES = new Set(["pole", "alps", "fjord", "polder", "grachten", "duinen", "adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "grotte", "laguna", "venezia", "burano", "verona", "dolomiti", "costa", "barcelona", "vespre", "guell", "montserrat", "faroe", "ocean", "reykjavik", "geysir", "fossar", "volcano", "glacier", "blackbeach", "cyclades", "athens", "olympia", "delphi", "meteora", "santorini", "ionian", "crete", "chianti", "pisa", "firenze", "lucca", "siena", "orcia", "saturnia", "maremma", "plouminou", "montstmichel", "locronan", "carnac", "granit", "pointeduraz", "saintmalo", "festnoz"]);
+const SCENES = new Set(["pole", "alps", "fjord", "polder", "grachten", "duinen", "adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "grotte", "laguna", "venezia", "burano", "verona", "dolomiti", "costa", "barcelona", "vespre", "guell", "montserrat", "faroe", "ocean", "reykjavik", "geysir", "fossar", "volcano", "glacier", "blackbeach", "cyclades", "athens", "olympia", "delphi", "meteora", "santorini", "ionian", "crete", "chianti", "pisa", "firenze", "lucca", "siena", "orcia", "saturnia", "maremma", "plouminou", "montstmichel", "locronan", "carnac", "granit", "pointeduraz", "saintmalo", "festnoz", "klodsby", "klodsland", "kobenhavn", "brobro", "monsklint", "vikinger", "skagen"]);
 /** A small windmill in the background (sails do not turn there: the layer is drawn once). */
 function farMill(x, y, s, body, sail) {
   g.fillStyle = body; g.beginPath(); g.moveTo(x - 6 * s, y); g.lineTo(x - 3 * s, y - 26 * s); g.lineTo(x + 3 * s, y - 26 * s); g.lineTo(x + 6 * s, y); g.fill();
@@ -687,7 +737,7 @@ function bretonHouse(x, y, w, h, hall) {
 }
 function getSceneLayers(scene) {
   if (LAYERS[scene]) return LAYERS[scene];
-  const R = rng({ pole: 9001, alps: 9002, fjord: 9003, polder: 9004, grachten: 9005, duinen: 9006, adriatic: 9007, oldtown: 9008, falls: 9009, smaland: 9010, highlands: 9011, ardeche: 9012, grotte: 9013, laguna: 9014, venezia: 9015, burano: 9016, verona: 9017, dolomiti: 9018, costa: 9019, barcelona: 9020, guell: 9021, montserrat: 9022, vespre: 9020, faroe: 9031, ocean: 9032, reykjavik: 9033, geysir: 9034, fossar: 9035, volcano: 9036, glacier: 9037, blackbeach: 9038, cyclades: 9041, athens: 9042, olympia: 9043, delphi: 9044, meteora: 9045, santorini: 9046, ionian: 9047, crete: 9048, chianti: 9051, pisa: 9052, firenze: 9053, lucca: 9054, siena: 9055, orcia: 9056, saturnia: 9057, maremma: 9058, plouminou: 9061, montstmichel: 9062, locronan: 9063, carnac: 9064, granit: 9065, pointeduraz: 9066, saintmalo: 9067, festnoz: 9068 }[scene] || 1), out = {};
+  const R = rng({ pole: 9001, alps: 9002, fjord: 9003, polder: 9004, grachten: 9005, duinen: 9006, adriatic: 9007, oldtown: 9008, falls: 9009, smaland: 9010, highlands: 9011, ardeche: 9012, grotte: 9013, laguna: 9014, venezia: 9015, burano: 9016, verona: 9017, dolomiti: 9018, costa: 9019, barcelona: 9020, guell: 9021, montserrat: 9022, vespre: 9020, faroe: 9031, ocean: 9032, reykjavik: 9033, geysir: 9034, fossar: 9035, volcano: 9036, glacier: 9037, blackbeach: 9038, cyclades: 9041, athens: 9042, olympia: 9043, delphi: 9044, meteora: 9045, santorini: 9046, ionian: 9047, crete: 9048, chianti: 9051, pisa: 9052, firenze: 9053, lucca: 9054, siena: 9055, orcia: 9056, saturnia: 9057, maremma: 9058, plouminou: 9061, montstmichel: 9062, locronan: 9063, carnac: 9064, granit: 9065, pointeduraz: 9066, saintmalo: 9067, festnoz: 9068, klodsby: 9071, klodsland: 9072, kobenhavn: 9073, brobro: 9074, monsklint: 9075, vikinger: 9076, skagen: 9077 }[scene] || 1), out = {};
   if (scene === "pole") {
     // ice floes and icebergs far away
     out.far = layerCanvas(() => {
@@ -2202,6 +2252,208 @@ function getSceneLayers(scene) {
       for (let x = 0; x < LW; x += 70 + R() * 60) { const y = ridge(390, a, x); g.fillStyle = "rgba(240,245,248,.6)"; g.beginPath(); g.ellipse(x, y - 4, 14, 6, 0, 0, 7); g.fill(); }
     });
   }
+  else if (scene === "klodsby" || scene === "skagen") {
+    // Denmark. Klodsby: dunes with marram grass, black wooden summer houses with white windows, a white church with
+    // stepped gables, a lighthouse and a red-and-white flag on every pole. Skagen: the top of Denmark, yellow houses with
+    // red roofs, the old church tower sticking out of a dune, the grey lighthouse, and two seas meeting in a line of waves.
+    const sk = scene === "skagen";
+    out.far = layerCanvas(() => {
+      g.fillStyle = "#4a86b0"; g.fillRect(0, 300, LW, 200);
+      g.fillStyle = "rgba(255,255,255,.45)"; for (let x = 0; x < LW; x += 18) g.fillRect(x + R() * 10, 306 + R() * 34, 10, 1.5);
+      if (sk) {
+        // where the two seas meet: waves from both sides crash into each other in a long white line
+        g.fillStyle = "#3a76a4"; g.fillRect(0, 300, LW / 2, 200);
+        g.fillStyle = "rgba(255,255,255,.8)"; for (let x = 0; x < LW; x += 9) { const y = 304 + Math.abs(Math.sin(x / 40)) * 6; g.fillRect(x, y, 7, 2); }
+      }
+      for (let x = 120; x < LW; x += 360 + R() * 200) { g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.moveTo(x, 298); g.lineTo(x + 6, 276); g.lineTo(x + 12, 298); g.fill(); g.fillStyle = "#5a4a3a"; g.fillRect(x - 4, 298, 18, 3); }
+    });
+    out.mid = layerCanvas(() => {
+      const a = [[10, 3, 1], [6, 7, 2]], base = 338;
+      fillRidge(base, a, "#d8c896", "#e8dcb0");
+      g.fillStyle = "#8aa05a"; for (let x = 0; x < LW; x += 5) if (R() < .6) { const y = ridge(base, a, x) + 2; g.fillRect(x, y - 5 - R() * 4, 1.5, 7); }
+      for (let x = 30; x < LW; x += 70 + R() * 70) {
+        const w = 30 + R() * 12, h = 16 + R() * 6, y = groundUnder(xx => ridge(base, a, xx), x, w) + 3;
+        if (sk) {
+          // a yellow Skagen house: ochre walls, a red tile roof edged in white
+          g.fillStyle = "#e8b83a"; g.fillRect(x, y - h, w, h); g.fillStyle = "#b8402a"; g.beginPath(); g.moveTo(x - 3, y - h); g.lineTo(x + w / 2, y - h - 12); g.lineTo(x + w + 3, y - h); g.fill();
+          g.fillStyle = "#f4f0e6"; g.fillRect(x - 3, y - h - 1, w + 6, 2);
+        } else {
+          // a black summer house with white windows and a low roof
+          g.fillStyle = "#26282c"; g.fillRect(x, y - h, w, h); g.fillStyle = "#3a3c40"; g.beginPath(); g.moveTo(x - 3, y - h); g.lineTo(x + w / 2, y - h - 9); g.lineTo(x + w + 3, y - h); g.fill();
+        }
+        g.fillStyle = "#f4f4f0"; for (let k = 0; k < Math.floor(w / 12); k++) g.fillRect(x + 4 + k * 12, y - h + 5, 6, 6);
+        if (R() < .5) { g.fillStyle = "#e8e8e4"; g.fillRect(x + w + 8, y - 44, 1.5, 44); g.fillStyle = "#c8102e"; g.fillRect(x + w + 9.5, y - 44, 12, 8); g.fillStyle = "#ffffff"; g.fillRect(x + w + 13, y - 44, 2, 8); g.fillRect(x + w + 9.5, y - 41, 12, 2); }
+      }
+      if (sk) {
+        // the buried church: only the white tower with its stepped gable still sticks out of the dune (once)
+        const cx = 820, cy = ridge(base, a, cx) + 2;
+        g.fillStyle = "#e8e0cc"; g.beginPath(); g.ellipse(cx, cy, 70, 14, 0, Math.PI, 0); g.fill();
+        g.fillStyle = "#d8d4c8"; g.fillRect(cx - 16, cy - 64, 32, 56);
+        for (let k = 0; k < 4; k++) g.fillRect(cx - 16 + k * 4, cy - 70 - k * 6, 32 - k * 8, 7); // the stepped gable
+        g.fillStyle = "#5a5048"; g.fillRect(cx - 4, cy - 52, 8, 12);
+        // the grey lighthouse (once)
+        const lx = 1260, ly = ridge(base, a, lx) + 2; g.fillStyle = "#8a8a8a"; g.fillRect(lx - 10, ly - 96, 20, 96); g.fillStyle = "#6a6a6a"; g.fillRect(lx - 12, ly - 100, 24, 5); g.fillStyle = "#e8c84a"; g.fillRect(lx - 6, ly - 110, 12, 10); g.fillStyle = "#3a3a3a"; g.fillRect(lx - 7, ly - 114, 14, 4);
+      } else {
+        // the white village church with its stepped gables, and the lighthouse on the dune (once each)
+        const cx = 700, cy = groundUnder(xx => ridge(base, a, xx), cx, 70) + 3;
+        g.fillStyle = "#ece6d8"; g.fillRect(cx, cy - 30, 70, 30); g.fillStyle = "#b8402a"; g.beginPath(); g.moveTo(cx - 2, cy - 30); g.lineTo(cx + 35, cy - 46); g.lineTo(cx + 72, cy - 30); g.fill();
+        g.fillStyle = "#ece6d8"; g.fillRect(cx - 20, cy - 66, 24, 66);
+        for (let k = 0; k < 3; k++) g.fillRect(cx - 20 + k * 4, cy - 72 - k * 6, 24 - k * 8, 7); // the stepped gable
+        g.fillStyle = "#5a5048"; g.fillRect(cx - 11, cy - 54, 6, 10);
+        const lx = 1240, ly = ridge(base, a, lx) + 2; g.fillStyle = "#f2efe8"; g.beginPath(); g.moveTo(lx - 9, ly); g.lineTo(lx - 6, ly - 80); g.lineTo(lx + 6, ly - 80); g.lineTo(lx + 9, ly); g.fill();
+        g.fillStyle = "#c8302a"; g.fillRect(lx - 8, ly - 44, 16, 10); g.fillRect(lx - 7, ly - 80, 14, 6); g.fillStyle = "#e8c84a"; g.fillRect(lx - 5, ly - 90, 10, 10); g.fillStyle = "#3a3a3a"; g.fillRect(lx - 7, ly - 94, 14, 4);
+      }
+    });
+    out.near = layerCanvas(() => {
+      const a = [[6, 3, 2], [3, 8, 1]];
+      fillRidge(394, a, "#e2d4a6", "#efe4c0");
+      for (let x = 0; x < LW; x += 14 + R() * 24) { const y = ridge(394, a, x) + 3; g.strokeStyle = "#9aac62"; g.lineWidth = 1.4; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + k * 3, y - 10 - R() * 6); g.stroke(); } }
+    });
+  }
+  else if (scene === "klodsland") {
+    // The brick park: green lawns full of giant models built from toy bricks, a brick castle on a hill, towers of
+    // coloured bricks, a red roller coaster and flags everywhere
+    const bk = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x, y + h - 2, w, 2); g.fillRect(x + w - 1, y, 1, h); g.fillStyle = "rgba(255,255,255,.3)"; g.fillRect(x, y, w, 1.5); for (let s = x + 2; s < x + w - 3; s += 6) g.fillRect(s, y - 2, 4, 2); };
+    const cols = ["#d8232a", "#1e5aa8", "#f5c518", "#2a9a4a", "#f57d20", "#f4f4f0"];
+    out.far = layerCanvas(() => { fillRidge(282, [[14, 2, 1], [7, 5, 2]], "#86b46a"); });
+    out.mid = layerCanvas(() => {
+      const a = [[8, 3, 1], [4, 7, 2]], base = 336;
+      fillRidge(base, a, "#6aa850", "#84c060");
+      // towers of stacked bricks, each brick a colour
+      for (let x = 20; x < LW; x += 60 + R() * 70) {
+        const y = groundUnder(xx => ridge(base, a, xx), x, 20) + 3, n = 4 + Math.floor(R() * 6), w = 16 + Math.floor(R() * 2) * 8;
+        for (let k = 0; k < n; k++) bk(x, y - (k + 1) * 8, w, 8, cols[Math.floor(R() * 6)]);
+      }
+      // the brick castle (once): grey walls, towers with red roofs, a yellow flag
+      const cx = 640, cy = groundUnder(xx => ridge(base, a, xx), cx, 140) + 3;
+      for (let r = 0; r < 6; r++) for (let c = 0; c < 140; c += 14) bk(cx + c + (r % 2) * 7 - 3, cy - (r + 1) * 8, 14, 8, r % 3 === 1 ? "#9a9ea4" : "#8a8f96");
+      for (const tx of [cx - 8, cx + 120]) { for (let r = 0; r < 11; r++) bk(tx, cy - (r + 1) * 8, 28, 8, "#8a8f96"); g.fillStyle = "#d8232a"; g.beginPath(); g.moveTo(tx - 4, cy - 88); g.lineTo(tx + 14, cy - 112); g.lineTo(tx + 32, cy - 88); g.fill(); }
+      g.fillStyle = "#3a3a3a"; g.fillRect(cx + 56, cy - 26, 28, 26); g.fillStyle = "#5a5a5a"; g.fillRect(cx + 70, cy - 26, 1, 26);
+      g.fillStyle = "#5a4a3a"; g.fillRect(cx + 13, cy - 126, 2, 16); g.fillStyle = "#f5c518"; g.fillRect(cx + 15, cy - 126, 12, 7);
+      // a red roller coaster (once): a track on stilts, up and down
+      const rx = 1060; g.strokeStyle = "#c8302a"; g.lineWidth = 4; g.beginPath();
+      for (let k = 0; k <= 60; k++) { const x = rx + k * 5, y = base - 30 - Math.max(0, Math.sin(k / 9)) * 70 - (k < 15 ? k * 3 : 0); k ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+      g.strokeStyle = "#8a8f96"; g.lineWidth = 2; for (let k = 0; k <= 60; k += 6) { const x = rx + k * 5, y = base - 30 - Math.max(0, Math.sin(k / 9)) * 70 - (k < 15 ? k * 3 : 0); g.beginPath(); g.moveTo(x, y); g.lineTo(x, ridge(base, a, x) + 4); g.stroke(); }
+    });
+    out.near = layerCanvas(() => {
+      const a = [[4, 3, 2], [2, 8, 1]];
+      fillRidge(392, a, "#5a9a44", "#74b458");
+      // flower beds of little bricks along the paths
+      for (let x = 0; x < LW; x += 40 + R() * 50) { const y = ridge(392, a, x) + 2; for (let k = 0; k < 5; k++) bk(x + k * 9, y - 5 - (k % 2) * 3, 8, 5, cols[(k + Math.floor(x)) % 5]); }
+    });
+  }
+  else if (scene === "kobenhavn") {
+    // Copenhagen: Nyhavn, a canal lined with tall houses in yellow, red, blue and orange, the masts of old sailing
+    // ships in front of them, and green copper spires over the roofs
+    out.far = layerCanvas(() => {
+      g.fillStyle = "#7a9a90"; g.fillRect(0, 290, LW, 40);
+      // the green copper spires and domes of the old city, far away (once each)
+      for (const [sx, h] of [[180, 96], [520, 80], [900, 110], [1300, 88]]) { g.fillStyle = "#5a9a86"; g.beginPath(); g.moveTo(sx - 7, 292); g.lineTo(sx, 292 - h); g.lineTo(sx + 7, 292); g.fill(); g.fillStyle = "#6a6058"; g.fillRect(sx - 9, 280, 18, 12); }
+      g.fillStyle = "#5a9a86"; g.beginPath(); g.ellipse(720, 284, 26, 20, 0, Math.PI, 0); g.fill();
+    });
+    out.mid = layerCanvas(() => {
+      const base = 344, cols = ["#f2c44a", "#c8483a", "#4a7ab8", "#e8883a", "#d8a850", "#8ab0c8", "#e06a50"];
+      for (let x = 0; x < LW; x += 34) {
+        const w = 32, h = 70 + Math.floor(R() * 4) * 12, c = cols[Math.floor(R() * cols.length)];
+        g.fillStyle = c; g.fillRect(x, base - h, w, h);
+        g.fillStyle = "#4a3a34"; g.beginPath(); g.moveTo(x - 1, base - h); g.lineTo(x + w / 2, base - h - 14); g.lineTo(x + w + 1, base - h); g.fill();
+        g.fillStyle = "#f4f2ec"; for (let r = base - h + 8; r < base - 18; r += 14) for (let k = 0; k < 3; k++) g.fillRect(x + 4 + k * 9, r, 6, 8);
+        g.fillStyle = "#2a3440"; for (let r = base - h + 9; r < base - 18; r += 14) for (let k = 0; k < 3; k++) g.fillRect(x + 5 + k * 9, r + 1, 4, 6);
+      }
+      // the quay and the canal
+      g.fillStyle = "#8a8478"; g.fillRect(0, base, LW, 8);
+      g.fillStyle = "#3a6a88"; g.fillRect(0, base + 8, LW, 60);
+      // old wooden sailing ships moored along the canal, with tall masts in front of the houses
+      for (let x = 60; x < LW; x += 150 + R() * 90) {
+        g.fillStyle = "#4a3022"; g.beginPath(); g.moveTo(x - 40, base + 4); g.lineTo(x + 46, base + 4); g.lineTo(x + 36, base + 18); g.lineTo(x - 32, base + 18); g.fill();
+        g.fillStyle = "#f4f0e6"; g.fillRect(x - 40, base + 4, 86, 2);
+        g.fillStyle = "#3a2a20"; g.fillRect(x - 12, base - 100, 3, 104); g.fillRect(x + 16, base - 80, 3, 84);
+        g.strokeStyle = "rgba(40,30,24,.6)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 11, base - 100); g.lineTo(x - 40, base + 4); g.moveTo(x - 10, base - 100); g.lineTo(x + 17, base - 80); g.lineTo(x + 46, base + 4); g.stroke();
+        g.fillStyle = "#c8102e"; g.fillRect(x - 10, base - 100, 10, 6); g.fillStyle = "#fff"; g.fillRect(x - 7, base - 100, 1.5, 6); g.fillRect(x - 10, base - 98, 10, 1.5);
+      }
+    });
+    out.near = layerCanvas(() => {
+      g.fillStyle = "#3a6a88"; g.fillRect(0, 384, LW, 40);
+      g.fillStyle = "rgba(255,255,255,.35)"; for (let x = 0; x < LW; x += 22) g.fillRect(x + R() * 10, 388 + R() * 20, 12, 1.5);
+    });
+  }
+  else if (scene === "brobro") {
+    // The long bridge: open sea between green islands, the bridge with its tall pylons and cables running far away, white
+    // sails and a ferry. (The level itself is the deck of the bridge, see drawBridge().)
+    out.far = layerCanvas(() => {
+      g.fillStyle = "#4a8ab8"; g.fillRect(0, 296, LW, 210);
+      for (let x = 60; x < LW; x += 300 + R() * 160) { const w = 120 + R() * 100; g.fillStyle = "#6a9a5a"; g.beginPath(); g.moveTo(x, 298); g.quadraticCurveTo(x + w / 2, 282, x + w, 298); g.fill(); }
+      // another long bridge far away: a thin deck on little pillars, two pylons with fans of cables
+      g.fillStyle = "#8a96a2"; g.fillRect(0, 286, LW, 3); for (let x = 0; x < LW; x += 24) g.fillRect(x, 289, 2, 9);
+      for (const px of [440, 1080]) { g.fillStyle = "#7a8692"; g.fillRect(px - 3, 236, 6, 52); g.strokeStyle = "rgba(122,134,146,.8)"; g.lineWidth = 1; for (let k = 1; k <= 5; k++) { g.beginPath(); g.moveTo(px, 240); g.lineTo(px - k * 26, 286); g.moveTo(px, 240); g.lineTo(px + k * 26, 286); g.stroke(); } }
+      g.fillStyle = "rgba(255,255,255,.45)"; for (let x = 0; x < LW; x += 20) g.fillRect(x + R() * 10, 306 + R() * 40, 10, 1.5);
+    });
+    out.mid = layerCanvas(() => {
+      g.fillStyle = "#3e7eaa"; g.fillRect(0, 330, LW, 180);
+      g.fillStyle = "rgba(255,255,255,.4)"; for (let x = 0; x < LW; x += 16) g.fillRect(x + R() * 10, 336 + R() * 50, 10, 1.5);
+      for (let x = 90; x < LW; x += 260 + R() * 160) {
+        g.fillStyle = "#f4f4f0"; g.beginPath(); g.moveTo(x - 18, 340); g.lineTo(x + 20, 340); g.lineTo(x + 14, 348); g.lineTo(x - 14, 348); g.fill();
+        g.fillStyle = "rgba(250,250,246,.95)"; g.beginPath(); g.moveTo(x, 338); g.lineTo(x, 296); g.lineTo(x + 18, 338); g.fill(); g.beginPath(); g.moveTo(x - 2, 338); g.lineTo(x - 2, 304); g.lineTo(x - 14, 338); g.fill();
+      }
+      // the ferry (once)
+      const fx = 760; g.fillStyle = "#f4f4f0"; g.fillRect(fx - 50, 330, 100, 14); g.fillStyle = "#c8302a"; g.fillRect(fx - 50, 340, 100, 4); g.fillStyle = "#e8e8e4"; g.fillRect(fx - 30, 318, 60, 12); g.fillStyle = "#2a3a4a"; for (let k = 0; k < 6; k++) g.fillRect(fx - 26 + k * 9, 321, 5, 4);
+    });
+    out.near = layerCanvas(() => {
+      g.fillStyle = "#3a76a2"; g.fillRect(0, 372, LW, 60);
+      g.fillStyle = "rgba(255,255,255,.35)"; for (let x = 0; x < LW; x += 18) g.fillRect(x + R() * 10, 378 + R() * 20, 12, 1.5);
+    });
+  }
+  else if (scene === "monsklint") {
+    // Møns Klint: cliffs of white chalk with stripes of black flint, a green beech forest on top, and a turquoise sea
+    out.far = layerCanvas(() => {
+      g.fillStyle = "#4aa8b8"; g.fillRect(0, 300, LW, 200);
+      g.fillStyle = "rgba(255,255,255,.4)"; for (let x = 0; x < LW; x += 18) g.fillRect(x + R() * 10, 306 + R() * 34, 10, 1.5);
+    });
+    out.mid = layerCanvas(() => {
+      const top = x => 222 + Math.sin(x / LW * Math.PI * 6) * 12 + Math.sin(x / LW * Math.PI * 14 + 1) * 6;
+      // the beech forest on top: soft round crowns
+      for (let x = -10; x < LW + 20; x += 14) { const y = top(x); g.fillStyle = ["#3a7a34", "#4a8a3e", "#2e6a2c"][Math.floor(R() * 3)]; g.beginPath(); g.arc(x, y - 6, 12 + R() * 5, 0, 7); g.fill(); }
+      // the white chalk, a bit grey in the shadows, down to the sea
+      g.fillStyle = "#e8e4da"; g.beginPath(); g.moveTo(0, 360); for (let x = 0; x <= LW; x += 8) g.lineTo(x, top(x)); g.lineTo(LW, 360); g.fill();
+      g.fillStyle = "#cfcabe"; for (let x = 0; x < LW; x += 26 + R() * 30) { const y = top(x); g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x + 8 + R() * 10, 360); g.lineTo(x - 6, 360); g.fill(); }
+      g.fillStyle = "#3a3a3e"; for (let band = 0; band < 4; band++) for (let x = 0; x < LW; x += 9 + R() * 10) g.fillRect(x, top(x) + 26 + band * 22 + Math.sin(x / 60) * 3, 4 + R() * 3, 2);
+      g.fillStyle = "#c8beac"; g.fillRect(0, 352, LW, 10);
+    });
+    out.near = layerCanvas(() => {
+      const a = [[3, 3, 2], [2, 8, 1]];
+      g.fillStyle = "#4ab0b8"; g.fillRect(0, 372, LW, 20);
+      fillRidge(398, a, "#bab2a2", "#d0c8b8");
+      for (let x = 0; x < LW; x += 10 + R() * 14) { const y = ridge(398, a, x) + 4 + R() * 10; g.fillStyle = R() < .4 ? "#f0ece4" : "#5a5a5e"; g.beginPath(); g.ellipse(x, y, 3 + R() * 2, 2, 0, 0, 7); g.fill(); }
+    });
+  }
+  else if (scene === "vikinger") {
+    // The Viking ships: a quiet fjord with low green hills, longships with striped sails, a longhouse with a turf roof
+    // behind a wooden palisade
+    out.far = layerCanvas(() => {
+      fillRidge(270, [[12, 2, 1], [6, 5, 2]], "#7a9a6a");
+      g.fillStyle = "#5a8aa8"; g.fillRect(0, 300, LW, 200);
+      g.fillStyle = "rgba(255,255,255,.4)"; for (let x = 0; x < LW; x += 20) g.fillRect(x + R() * 10, 306 + R() * 30, 10, 1.5);
+      for (let x = 100; x < LW; x += 320 + R() * 180) {
+        g.fillStyle = "#4a3020"; g.beginPath(); g.moveTo(x - 30, 300); g.quadraticCurveTo(x, 310, x + 30, 300); g.lineTo(x + 34, 292); g.lineTo(x + 26, 298); g.lineTo(x - 26, 298); g.lineTo(x - 34, 292); g.fill();
+        g.fillStyle = "#5a4030"; g.fillRect(x - 1, 266, 2, 32); for (let k = 0; k < 4; k++) { g.fillStyle = k % 2 ? "#f0e8d8" : "#b8302a"; g.fillRect(x - 14 + k * 7, 268, 7, 20); }
+      }
+    });
+    out.mid = layerCanvas(() => {
+      const a = [[10, 3, 1], [5, 7, 2]], base = 338;
+      fillRidge(base, a, "#6a9a48", "#84b45a");
+      // the longhouse with its long curved turf roof (once), and a palisade of pointed posts
+      const hx = 560, hy = groundUnder(xx => ridge(base, a, xx), hx, 200) + 3;
+      g.fillStyle = "#6a4a2e"; g.fillRect(hx, hy - 30, 200, 30);
+      g.fillStyle = "#5a8a3a"; g.beginPath(); g.moveTo(hx - 10, hy - 26); g.quadraticCurveTo(hx + 100, hy - 74, hx + 210, hy - 26); g.fill();
+      g.fillStyle = "#4a2e1a"; g.fillRect(hx + 92, hy - 22, 16, 22);
+      for (let x = 0; x < LW; x += 7) { if (x > hx - 20 && x < hx + 220) continue; if (Math.floor(x / 280) % 2) continue; const y = ridge(base, a, x) + 3; g.fillStyle = "#7a5a3a"; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 22); g.lineTo(x + 3, y - 27); g.lineTo(x + 6, y - 22); g.lineTo(x + 6, y); g.fill(); }
+    });
+    out.near = layerCanvas(() => {
+      const a = [[5, 3, 2], [3, 8, 1]];
+      fillRidge(392, a, "#5a8a40", "#74a456");
+      g.strokeStyle = "#8a9a4a"; g.lineWidth = 1.3; for (let x = 0; x < LW; x += 8 + R() * 16) { const y = ridge(392, a, x) + 3; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + k * 3, y - 12 - R() * 8); g.stroke(); } }
+    });
+  }
   return LAYERS[scene] = out;
 }
 /** Northern lights: a few slow, wavy green and purple curtains. They are soft and slow, so they are drawn at a quarter
@@ -2254,10 +2506,13 @@ function drawSceneSky(scene) {
     meteora: ["#3a76c8", "#a8c8e6", "#f2e6d8"], santorini: ["#2a4aa0", "#e89a7a", "#f8cf98"], ionian: ["#1a78d8", "#7cc8f0", "#e8f8f8"], crete: ["#2a70c8", "#94c4ea", "#f6e8cc"],
     // (Brittany in autumn: softer, paler skies; a grey storm sky over the Pointe du Raz, without sun)
     plouminou: ["#4a78b0", "#a8c4dc", "#f0e2c8"], montstmichel: ["#5a80b0", "#b0c8dc", "#f2e0c0"], locronan: ["#4a74a8", "#a4bcd4", "#eee0c8"], carnac: ["#5a7aa8", "#aec2d6", "#f0dcb8"],
+    // (Denmark in summer: a clear northern sky, light blue down to the horizon; in Copenhagen a warm afternoon)
+    klodsby: ["#3a7ac8", "#9ccaec", "#eef4f0"], klodsland: ["#2e7ad8", "#90c8f0", "#eef8f0"], kobenhavn: ["#3a74c0", "#a4c8e4", "#f6e8d0"], brobro: ["#2e76d0", "#94c8ee", "#eaf6f8"],
+    monsklint: ["#3a7ac8", "#9ad0ee", "#eef8f4"], vikinger: ["#4a7ab8", "#a8c8e0", "#f0ece0"], skagen: ["#4a82c8", "#b0d4ee", "#fbf0d8"],
     granit: ["#3a74b8", "#9cc4e4", "#f6dcc8"], pointeduraz: ["#3a4450", "#6a7884", "#9aa4ac"], saintmalo: ["#4a7ab4", "#a8c6e0", "#f0e4cc"], festnoz: ["#4a72a8", "#a8c0d8", "#f2dcb4"],
     chianti: ["#2a72d0", "#94c8ee", "#f6ead0"], pisa: ["#2a78d8", "#9acdf0", "#f2f0e0"], firenze: ["#3a72c8", "#e8b890", "#f8dcb0"], lucca: ["#2e76d0", "#a0cce8", "#f4e8d0"], siena: ["#2a6ac0", "#e0a880", "#f6d6a8"], orcia: ["#2a74d0", "#a0d0f0", "#f8e8c0"], saturnia: ["#2a7ad8", "#9ad0f0", "#eef6f0"], maremma: ["#1e74d6", "#7cc4f2", "#e8f6fa"], grotte: ["#0e0a08", "#1e1610", "#2e2218"] }[scene];
   const summer = ["adriatic", "oldtown", "falls", "smaland", "highlands", "ardeche", "laguna", "venezia", "burano", "verona", "dolomiti", "costa", "barcelona", "vespre", "guell", "montserrat",
-    "faroe", "ocean", "reykjavik", "geysir", "fossar", "volcano", "glacier", "blackbeach", "cyclades", "athens", "olympia", "delphi", "meteora", "santorini", "ionian", "crete", "chianti", "pisa", "firenze", "lucca", "siena", "orcia", "saturnia", "maremma", "plouminou", "montstmichel", "locronan", "carnac", "granit", "saintmalo", "festnoz"].includes(scene);
+    "faroe", "ocean", "reykjavik", "geysir", "fossar", "volcano", "glacier", "blackbeach", "cyclades", "athens", "olympia", "delphi", "meteora", "santorini", "ionian", "crete", "chianti", "pisa", "firenze", "lucca", "siena", "orcia", "saturnia", "maremma", "plouminou", "montstmichel", "locronan", "carnac", "granit", "saintmalo", "festnoz", "klodsby", "klodsland", "kobenhavn", "brobro", "monsklint", "vikinger", "skagen"].includes(scene);
   // the sky, and in summer the sun, don't move: drawn once, then copied (screenCached())
   screenCached("sky-" + scene, () => {
     g.fillStyle = grad("sky-" + scene, () => { const gr = g.createLinearGradient(0, 0, 0, VIEW_H); gr.addColorStop(0, skies[0]); gr.addColorStop(.62, skies[1]); gr.addColorStop(1, skies[2]); return gr; });
@@ -2346,6 +2601,15 @@ function buildInterior() {
         g.fillStyle = "#6e4426"; g.fillRect(px, 0, TS, 16);
         continue;
       }
+      if (L.d.interior === "hygge") {
+        // a Danish summer house on a rainy day: whitewashed wooden walls, a pale wood wainscot, and candles everywhere
+        g.fillStyle = zone === 1 ? "#f2efe6" : "#ece8de"; g.fillRect(px, 0, TS, VIEW_H);
+        g.fillStyle = "#dcd6c8"; g.fillRect(px, 0, 1, VIEW_H); g.fillRect(px + 16, 0, 1, VIEW_H);
+        g.fillStyle = "#d8bc94"; g.fillRect(px, fy - 96, TS, 96); g.fillStyle = "#b8986e"; g.fillRect(px, fy - 98, TS, 4); g.fillRect(px + 15, fy - 96, 1, 96);
+        g.fillStyle = "#3a3c42"; g.fillRect(px, 0, TS, 14);
+        if (x % 5 === 2) { g.fillStyle = "#f4f2ec"; g.fillRect(px + 10, fy - 112, 6, 14); g.fillStyle = "#ffcf5a"; g.beginPath(); g.ellipse(px + 13, fy - 116, 2.4, 4, 0, 0, 7); g.fill(); }
+        continue;
+      }
       if (L.d.interior === "workshop") {
         // Santa's workshop: red and white striped walls, a green wainscot and a garland of lights
         g.fillStyle = (x % 2) ? "#c8323a" : "#f4ece0"; g.fillRect(px, 0, TS, VIEW_H);
@@ -2376,6 +2640,18 @@ function buildInterior() {
     }
     const win = (x, fy) => {
       const px = x * TS, top = fy - 230;
+      if (L.d.interior === "hygge") {
+        // a white window full of rain: a grey sky over the dunes, drops on the glass, and a candle on the sill
+        g.fillStyle = "#f4f4f0"; g.fillRect(px - 6, top - 6, 92, 124);
+        const rg = g.createLinearGradient(0, top, 0, top + 112); rg.addColorStop(0, "#8a96a2"); rg.addColorStop(1, "#b8c0c4");
+        g.fillStyle = rg; g.fillRect(px, top, 80, 112);
+        g.fillStyle = "#c8bc98"; g.beginPath(); g.moveTo(px, top + 112); g.quadraticCurveTo(px + 30, top + 80, px + 80, top + 96); g.lineTo(px + 80, top + 112); g.fill();
+        g.strokeStyle = "rgba(240,246,250,.7)"; g.lineWidth = 1; for (let i = 0; i < 26; i++) { const rx = px + R() * 78, ry = top + R() * 100; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx - 2, ry + 7); g.stroke(); }
+        g.fillStyle = "#f4f4f0"; g.fillRect(px + 38, top, 4, 112); g.fillRect(px, top + 54, 80, 4);
+        g.fillStyle = "#e8e2d6"; g.fillRect(px - 10, top + 118, 100, 7);
+        g.fillStyle = "#f4f2ec"; g.fillRect(px + 60, top + 102, 7, 16); g.fillStyle = "#ffcf5a"; g.beginPath(); g.ellipse(px + 63.5, top + 98, 2.6, 4.5, 0, 0, 7); g.fill();
+        return;
+      }
       g.fillStyle = "#6e5a46"; g.fillRect(px - 26, top - 16, 132, 6);
       const wg = g.createLinearGradient(0, top, 0, top + 110); wg.addColorStop(0, "#14244a"); wg.addColorStop(1, "#4d6ea6");
       g.fillStyle = "#fff"; g.fillRect(px - 6, top - 6, 92, 124); g.fillStyle = wg; g.fillRect(px, top, 80, 112);
@@ -2428,6 +2704,7 @@ function buildGroundDecor() {
   for (let x = 0; x < L.w; x++) for (let y = 1; y < ROWS; y++) {
     if (L.grid[y][x] !== "#" || L.grid[y - 1][x] !== " ") continue;
     if (sea && x >= sea.x0 && x <= sea.x1) continue; // no grass or pebbles on the sea of a SUP ride
+    if (L.d.ride && L.d.ride.look === "bridge" && x >= L.d.ride.x0 && x <= L.d.ride.x1) continue; // nor on the bridge (Denmark)
     const r = hash(x * 13 + y * 7);
     if (r < .45) continue;
     list.push({ x: x * TS + 4 + hash(x) * 22, y: y * TS + 2, k: fl(hash(x * 3.7 + 1) * 6), r });
@@ -2453,6 +2730,15 @@ function drawGroundDecor(d, th) {
     if (d.k < 2) { g.strokeStyle = "#6a9a4a"; g.lineWidth = 1.1; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x + i * 2.5, y); g.lineTo(x + i * 2.5 + 1, y - 4 - (i % 2) * 2); g.stroke(); } }
     else if (d.k === 2) { g.fillStyle = "#6a8a4a"; g.fillRect(x + 3, y - 4, 1, 4); g.fillStyle = "#e88aa8"; g.beginPath(); g.arc(x + 3.5, y - 5, 2, 0, 7); g.fill(); }
     else if (d.k === 3) { g.fillStyle = "#f0e6d8"; g.beginPath(); g.ellipse(x + 3, y - 1, 3, 1.8, 0, Math.PI, 0); g.fill(); }
+  } else if (th === "klods") {
+    // a single loose brick on the baseplate, or a little brick flower
+    if (d.k < 2) drawLegoBrick(x + 5, y - 6, ["#d8232a", "#1e5aa8", "#f5c518", "#f57d20"][fl(d.r * 40) % 4], 9);
+    else if (d.k === 2) { g.fillStyle = "#2a9a4a"; g.fillRect(x + 3, y - 8, 2, 8); g.fillStyle = ["#d8232a", "#f5c518", "#f4f4f0"][fl(d.r * 30) % 3]; g.fillRect(x, y - 12, 8, 4); g.fillRect(x + 2, y - 14, 4, 8); }
+  } else if (th === "kridt") {
+    // a tuft of grass, a black flint pebble or a fossil sea urchin on the chalk
+    if (d.k < 2) { g.strokeStyle = "#5aa040"; g.lineWidth = 1.1; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(x + i * 2.5, y); g.lineTo(x + i * 2.5 + 1, y - 5 - (i % 2) * 2); g.stroke(); } }
+    else if (d.k === 2) { g.fillStyle = "#2e2e34"; g.beginPath(); g.ellipse(x + 3, y - 1, 3.5, 2, 0, Math.PI, 0); g.fill(); }
+    else if (d.k === 3) { g.fillStyle = "#d8d0bc"; g.beginPath(); g.arc(x + 4, y - 1, 3, Math.PI, 0); g.fill(); g.fillStyle = "#a8a08a"; for (let i = 0; i < 5; i++) g.fillRect(x + 1.5 + i * 1.2, y - 3 + Math.abs(i - 2) * .5, .8, .8); }
   } else if (th === "travertino") {
     // a little puddle of warm water, a wisp of steam or a tuft of grass on the travertine
     if (d.k < 2) { g.fillStyle = "rgba(110,200,214,.8)"; g.beginPath(); g.ellipse(x + 4, y - .5, 4, 1.2, 0, 0, 7); g.fill(); }
@@ -2598,8 +2884,8 @@ function drawTile(c, px, py, theme, tx, ty, T) {
     const v = fl(hash(tx * 31 + ty * 17) * 4);
     tile(T, top ? T.top[v] : T.fill[v], px, py);
     const pe = PAL[theme].edge;
-    if (cell(tx - 1, ty) !== "#") { g.fillStyle = pe; g.fillRect(px, py, 2, TS); if (top && theme !== "huis") { g.fillStyle = theme === "bos" ? "#4f9e3c" : theme === "kust" ? "#b9a95a" : theme === "straat" ? "#a89f8e" : theme === "grot" ? "#9a8a70" : theme === "lava" ? "#7f9a5e" : theme === "zwart" ? "#3a3a42" : theme === "dek" ? "#b8875a" : theme === "marmer" ? "#f2eee4" : theme === "travertino" ? "#f8f2e2" : theme === "granit" || theme === "rose" ? "#6a9a4a" : "#f4f8ff"; g.fillRect(px - 3, py + 2, 5, 8); g.fillStyle = pe; g.fillRect(px - 3, py + 10, 5, 2); g.fillRect(px - 5, py + 2, 2, 8); } }
-    if (cell(tx + 1, ty) !== "#") { g.fillStyle = pe; g.fillRect(px + TS - 2, py, 2, TS); if (top && theme !== "huis") { g.fillStyle = theme === "bos" ? "#4f9e3c" : theme === "kust" ? "#b9a95a" : theme === "straat" ? "#a89f8e" : theme === "grot" ? "#9a8a70" : theme === "lava" ? "#7f9a5e" : theme === "zwart" ? "#3a3a42" : theme === "dek" ? "#b8875a" : theme === "marmer" ? "#f2eee4" : theme === "travertino" ? "#f8f2e2" : theme === "granit" || theme === "rose" ? "#6a9a4a" : "#f4f8ff"; g.fillRect(px + TS - 2, py + 2, 5, 8); g.fillStyle = pe; g.fillRect(px + TS - 2, py + 10, 5, 2); g.fillRect(px + TS + 3, py + 2, 2, 8); } }
+    if (cell(tx - 1, ty) !== "#") { g.fillStyle = pe; g.fillRect(px, py, 2, TS); if (top && theme !== "huis") { g.fillStyle = theme === "bos" ? "#4f9e3c" : theme === "kust" ? "#b9a95a" : theme === "straat" ? "#a89f8e" : theme === "grot" ? "#9a8a70" : theme === "lava" ? "#7f9a5e" : theme === "zwart" ? "#3a3a42" : theme === "dek" ? "#b8875a" : theme === "marmer" ? "#f2eee4" : theme === "travertino" ? "#f8f2e2" : theme === "granit" || theme === "rose" ? "#6a9a4a" : theme === "klods" ? "#2a9a4a" : theme === "kridt" ? "#5aa040" : "#f4f8ff"; g.fillRect(px - 3, py + 2, 5, 8); g.fillStyle = pe; g.fillRect(px - 3, py + 10, 5, 2); g.fillRect(px - 5, py + 2, 2, 8); } }
+    if (cell(tx + 1, ty) !== "#") { g.fillStyle = pe; g.fillRect(px + TS - 2, py, 2, TS); if (top && theme !== "huis") { g.fillStyle = theme === "bos" ? "#4f9e3c" : theme === "kust" ? "#b9a95a" : theme === "straat" ? "#a89f8e" : theme === "grot" ? "#9a8a70" : theme === "lava" ? "#7f9a5e" : theme === "zwart" ? "#3a3a42" : theme === "dek" ? "#b8875a" : theme === "marmer" ? "#f2eee4" : theme === "travertino" ? "#f8f2e2" : theme === "granit" || theme === "rose" ? "#6a9a4a" : theme === "klods" ? "#2a9a4a" : theme === "kridt" ? "#5aa040" : "#f4f8ff"; g.fillRect(px + TS - 2, py + 2, 5, 8); g.fillStyle = pe; g.fillRect(px + TS - 2, py + 10, 5, 2); g.fillRect(px + TS + 3, py + 2, 2, 8); } }
   } else if (c === "=") tile(T, T.plat, px, py);
   else if (c === "|") drawLadder(px, py, theme);
   else if (c === "S") tile(T, T.block, px, py);
@@ -2863,6 +3149,107 @@ function drawDeco(kind, x, theme, far) {
       g.fillStyle = "#c8c05a"; g.beginPath(); g.ellipse(x0 + w * .3, by - h * .55, 3, 2, 0, 0, 7); g.fill();
       g.fillStyle = "rgba(0,0,0,.15)"; g.fillRect(x0 + w * .6, by - h * .8, 2, h * .6);
     });
+  } else if (kind === "sommerhus") {
+    // a Danish summer house in the dunes: black-tarred wooden boards, white window frames, a red door and a low roof
+    const x0 = px - 22, w = 112, h = 46;
+    shadowAt(px + 34, by, 60);
+    g.fillStyle = "#26282c"; g.fillRect(x0, by - h, w, h); g.strokeRect(x0, by - h, w, h);
+    g.strokeStyle = "#3a3d42"; g.lineWidth = 1; for (let i = 7; i < w; i += 7) { g.beginPath(); g.moveTo(x0 + i, by - h + 2); g.lineTo(x0 + i, by - 1); g.stroke(); }
+    g.strokeStyle = OUT; g.lineWidth = 2;
+    blob("#3c3e44", () => { g.moveTo(x0 - 8, by - h + 2); g.lineTo(x0 + w / 2, by - h - 24); g.lineTo(x0 + w + 8, by - h + 2); g.closePath(); });
+    for (const wx of [x0 + 10, x0 + w - 36]) { g.fillStyle = "#f4f4f0"; g.fillRect(wx, by - h + 10, 26, 20); g.strokeRect(wx, by - h + 10, 26, 20); g.fillStyle = "#9ac4dc"; g.fillRect(wx + 3, by - h + 13, 9, 14); g.fillRect(wx + 14, by - h + 13, 9, 14); }
+    g.fillStyle = "#c8302a"; g.fillRect(x0 + w / 2 - 8, by - 30, 16, 30); g.strokeRect(x0 + w / 2 - 8, by - 30, 16, 30);
+    g.fillStyle = "#f4f4f0"; g.fillRect(x0 + w / 2 - 10, by - 32, 20, 3);
+    // a wooden terrace with a little brick castle somebody built
+    g.fillStyle = "#a8835a"; g.fillRect(x0 + w, by - 5, 26, 5); g.strokeRect(x0 + w, by - 5, 26, 5);
+    [[0, "#d8232a"], [9, "#f5c518"], [4, "#1e5aa8"]].forEach(([dx, c], i) => drawLegoBrick(x0 + w + 8 + dx, by - 12 - i * 9, c, 9));
+  } else if (kind === "flagpole") {
+    // a white flagpole with a gold knob and the Dannebrog, red with a white cross, waving in the wind
+    const x = px + 16;
+    g.fillStyle = "#f4f4f0"; g.fillRect(x - 2, by - 96, 4, 96); g.strokeRect(x - 2, by - 96, 4, 96);
+    g.fillStyle = "#e8c84a"; g.beginPath(); g.arc(x, by - 99, 4, 0, 7); g.fill(); g.stroke();
+    for (let i = 0; i < 14; i++) {
+      const wav = Math.sin(frame / 9 - i * .5) * (1 + i * .3);
+      for (let r = 0; r < 7; r++) { g.fillStyle = i === 4 || i === 5 || r === 3 ? "#ffffff" : "#c8102e"; g.fillRect(x + 2 + i * 2.6, by - 92 + r * 3.4 + wav, 2.9, 3.7); }
+    }
+  } else if (kind === "brickmodel") {
+    // a giant model built from toy bricks (the brick park, and here and there in Denmark): a giraffe, a castle tower or a
+    // red-and-white lighthouse. Every letter is one brick unit; drawBrickArt() adds the studs on top.
+    const art = [
+      ["        YY  ", "        YYYO", "        YY  ", "        OY  ", "        YY  ", "       YO   ", "       YY   ", "  YOYYYOY   ", " YYYYOYYY   ", "  YOYYYYO   ", "  Y Y  Y Y  ", "  Y Y  Y Y  ", "  Y Y  Y Y  ", "  N N  N N  "],
+      [" G G G G ", " GGGGGGG ", " GGGKGGG ", " GGGGGGG ", " GGKGKGG ", " GGGGGGG ", "GGGGGGGGG", "GGGGGGGGG", "GGGNNNGGG", "GGGNNNGGG"],
+      ["   KKK   ", "   YYY   ", "  RRRRR  ", "   WWW   ", "   RRR   ", "   WWW   ", "   RRR   ", "  WWWWW  ", "  RRRRR  ", "  WWWWW  ", " BBBBBBB "]
+    ][Math.floor(H * 3)];
+    shadowAt(px + 32, by, 44);
+    drawBrickArt(px + 32 - art[0].length * 4, by, art);
+    if (art[0].length === 12) { g.fillStyle = "#1d1d1d"; g.fillRect(px + 32 - 48 + 9 * 8 + 2, by - art.length * 7 + 9, 3, 3); }
+  } else if (kind === "brickpile") {
+    // a heap of loose toy bricks with a blue tub, and one half-finished little house
+    shadowAt(px + 24, by, 30);
+    blob("#1e5aa8", () => { g.moveTo(px + 30, by); g.lineTo(px + 28, by - 18); g.lineTo(px + 54, by - 18); g.lineTo(px + 52, by); g.closePath(); });
+    g.fillStyle = "#4a7ac8"; g.fillRect(px + 28, by - 18, 26, 3);
+    [[2, 0, "#d8232a", 18], [16, 0, "#f5c518", 9], [8, -9, "#2a9a4a", 18], [-6, 0, "#f57d20", 9], [22, -9, "#ffffff", 9], [14, -18, "#d8232a", 9], [38, -20, "#f5c518", 9], [46, -20, "#2a9a4a", 9]]
+      .forEach(([dx, dy, c, w]) => drawLegoBrick(px + dx, by - 7 + dy, c, w));
+  } else if (kind === "nyhavnhouse") {
+    // a tall, narrow old house of Nyhavn, painted yellow, red, blue or orange, with white windows and a gable roof
+    const c = ["#f2c44a", "#c8483a", "#4a7ab8", "#e8883a", "#d8a850"][Math.floor(H * 5)], x0 = px - 22, w = 76, h = 118 + Math.floor(H * 3) * 14;
+    shadowAt(px + 16, by, 46);
+    g.fillStyle = c; g.fillRect(x0, by - h, w, h); g.strokeRect(x0, by - h, w, h);
+    blob("#5a3e36", () => { g.moveTo(x0 - 4, by - h); g.lineTo(x0 + w / 2, by - h - 26); g.lineTo(x0 + w + 4, by - h); g.closePath(); });
+    g.fillStyle = "#f4f2ec"; for (let y = by - h + 12; y < by - 38; y += 24) for (let k = 0; k < 3; k++) { g.fillRect(x0 + 7 + k * 23, y, 16, 18); g.fillStyle = "#2a3440"; g.fillRect(x0 + 9 + k * 23, y + 2, 12, 14); g.fillStyle = "#f4f2ec"; g.fillRect(x0 + 14 + k * 23, y + 2, 1.5, 14); }
+    g.fillStyle = shade(c, -.3); g.fillRect(x0 + w / 2 - 9, by - 32, 18, 32); g.strokeRect(x0 + w / 2 - 9, by - 32, 18, 32);
+  } else if (kind === "polsevogn") {
+    // a Danish hot-dog wagon (pølsevogn): white with a red stripe, a little roof, a big sausage on top and wheels
+    shadowAt(px + 32, by, 40);
+    g.fillStyle = "#2a2f3c"; g.beginPath(); g.arc(px + 14, by - 8, 8, 0, 7); g.arc(px + 54, by - 8, 8, 0, 7); g.fill();
+    blob("#f4f2ec", () => rp(px, by - 54, 68, 44, 6));
+    g.fillStyle = "#c8302a"; g.fillRect(px + 2, by - 26, 64, 6);
+    g.fillStyle = "#2a3440"; g.fillRect(px + 8, by - 48, 52, 16);
+    g.fillStyle = "#c8302a"; g.fillRect(px - 4, by - 60, 76, 7); g.strokeRect(px - 4, by - 60, 76, 7);
+    g.fillStyle = "#c86a3a"; g.beginPath(); rp(px + 14, by - 74, 40, 10, 5); g.fill(); g.stroke();
+    g.fillStyle = "#e8c050"; g.beginPath(); g.moveTo(px + 18, by - 70); for (let k = 0; k < 6; k++) g.lineTo(px + 20 + k * 5, by - 68 - (k % 2) * 3); g.stroke();
+    g.fillStyle = "#fff"; g.font = "700 9px Fredoka, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("PØLSER", px + 34, by - 17);
+  } else if (kind === "mermaid") {
+    // the Little Mermaid: a bronze statue, green with age, sitting on a big rock at the water's edge, her head bowed,
+    // one hand on the rock and her fish tail curled round beside her
+    const cx = px + 26;
+    shadowAt(cx, by, 40);
+    g.fillStyle = "rgba(80,140,180,.55)"; g.beginPath(); g.ellipse(cx, by - 1, 46, 6, 0, 0, 7); g.fill();
+    blob("#7a7a78", () => g.ellipse(cx, by - 4, 36, 22, 0, Math.PI, 0));
+    blob("#8a8a86", () => g.ellipse(cx - 6, by - 20, 24, 12, -.08, Math.PI, 0));
+    g.fillStyle = "rgba(255,255,255,.18)"; g.beginPath(); g.ellipse(cx - 14, by - 22, 10, 3, -.2, 0, 7); g.fill();
+    const bz = "#4e8a72", top = by - 30;
+    // the tail: from the hips down over the rock, ending in a fin
+    blob(bz, () => { g.moveTo(cx - 2, top - 2); g.quadraticCurveTo(cx - 22, top - 2, cx - 26, top + 8); g.lineTo(cx - 20, top + 9); g.quadraticCurveTo(cx - 14, top + 4, cx + 2, top + 5); g.closePath(); });
+    blob(bz, () => { g.moveTo(cx - 24, top + 7); g.lineTo(cx - 36, top + 2); g.lineTo(cx - 30, top + 9); g.lineTo(cx - 34, top + 16); g.closePath(); });
+    // the hips and the body, leaning forward a little
+    blob(bz, () => g.ellipse(cx + 2, top, 9, 5, 0, 0, 7));
+    blob(bz, () => { g.moveTo(cx - 3, top - 2); g.quadraticCurveTo(cx - 3, top - 18, cx + 2, top - 24); g.lineTo(cx + 9, top - 22); g.quadraticCurveTo(cx + 8, top - 12, cx + 7, top - 2); g.closePath(); });
+    // her arm down to the rock
+    g.strokeStyle = bz; g.lineWidth = 3.6; g.beginPath(); g.moveTo(cx + 6, top - 20); g.quadraticCurveTo(cx + 14, top - 10, cx + 13, top + 2); g.stroke();
+    g.strokeStyle = OUT; g.lineWidth = 2;
+    // the head, bowed, with the hair tied back
+    blob(bz, () => g.arc(cx + 8, top - 29, 5.5, 0, 7));
+    blob("#3e7660", () => g.arc(cx + 3, top - 31, 3.6, 0, 7));
+    g.fillStyle = "#7ab8a0"; g.fillRect(cx + 2, top - 20, 2, 12); g.fillRect(cx + 9, top - 32, 2, 2); g.fillRect(cx - 14, top, 6, 1.5);
+  } else if (kind === "vikingship") {
+    // a Viking longship pulled up on the shore: a curved hull of overlapping planks, a dragon's head at the bow and a
+    // curled tail at the stern, a row of round shields, and a mast with a red-and-white striped sail
+    const x0 = px - 26, w = 150;
+    shadowAt(px + 48, by, 80);
+    blob("#5a3a22", () => { g.moveTo(x0, by - 30); g.quadraticCurveTo(x0 + w / 2, by + 6, x0 + w, by - 30); g.lineTo(x0 + w - 14, by - 26); g.lineTo(x0 + 14, by - 26); g.closePath(); });
+    g.strokeStyle = "#7a5a3a"; g.lineWidth = 1.2; for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(x0 + 8 + k * 2, by - 28 + k * 2); g.quadraticCurveTo(x0 + w / 2, by + 2 - k * 4 + 8, x0 + w - 8 - k * 2, by - 28 + k * 2); g.stroke(); }
+    g.strokeStyle = OUT; g.lineWidth = 2;
+    // the dragon's head and the tail
+    blob("#5a3a22", () => { g.moveTo(x0 + w - 4, by - 28); g.quadraticCurveTo(x0 + w + 8, by - 50, x0 + w, by - 66); g.lineTo(x0 + w + 14, by - 64); g.lineTo(x0 + w + 4, by - 58); g.quadraticCurveTo(x0 + w + 12, by - 44, x0 + w + 4, by - 28); g.closePath(); });
+    g.fillStyle = "#f5c518"; g.beginPath(); g.arc(x0 + w + 4, by - 62, 1.6, 0, 7); g.fill();
+    g.strokeStyle = "#5a3a22"; g.lineWidth = 5; g.beginPath(); g.moveTo(x0 + 4, by - 28); g.quadraticCurveTo(x0 - 10, by - 50, x0 + 2, by - 60); g.stroke(); g.strokeStyle = OUT; g.lineWidth = 2;
+    // the mast and the striped sail
+    g.fillStyle = "#4a3020"; g.fillRect(x0 + w / 2 - 2, by - 112, 4, 86);
+    for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? "#f0e8d8" : "#b8302a"; g.fillRect(x0 + w / 2 - 33 + k * 11, by - 106, 11, 52); }
+    g.strokeRect(x0 + w / 2 - 33, by - 106, 66, 52);
+    // the shields along the side
+    ["#d8232a", "#f5c518", "#1e5aa8", "#f0e8d8", "#2a9a4a", "#d8232a", "#f5c518"].forEach((c, k) => { const sx = x0 + 22 + k * 17; blob(c, () => g.arc(sx, by - 26, 7, 0, 7)); g.fillStyle = "#8a8a88"; g.beginPath(); g.arc(sx, by - 26, 2, 0, 7); g.fill(); });
   } else if (kind === "dolmen") {
     // a dolmen: two standing stones with a big flat stone on top
     shadowAt(px + 30, by, 40);
@@ -4177,6 +4564,28 @@ function drawLegoBrick(cx, cy, col, w = 18) {
   g.restore();
 }
 const LEGO_COLS = ["#d8232a", "#1e5aa8", "#f5c518", "#2a9a4a", "#f57d20", "#ffffff"];
+/** A model built from toy bricks: `art` is a list of rows (top first), every letter one brick unit (8 × 7 px) in a
+    colour, a space is empty. Neighbouring units of the same colour join up into longer bricks, and a unit with nothing
+    above it gets studs. Used by the brick models of Denmark (drawDeco "brickmodel"). */
+const BRICK_ART = { R: "#d8232a", B: "#1e5aa8", Y: "#f5c518", G: "#8a8f96", O: "#f57d20", W: "#f4f4f0", K: "#2a2a30", N: "#6a3a1a", L: "#2a9a4a" };
+function drawBrickArt(x0, by, art) {
+  const u = 8, v = 7, rows = art.length;
+  g.save(); g.lineWidth = 1; g.strokeStyle = OUT;
+  art.forEach((row, r) => {
+    const y = by - (rows - r) * v;
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[c]; if (ch === " ") continue;
+      const col = BRICK_ART[ch] || "#d8232a", x = x0 + c * u;
+      // a brick is at most two units long: a seam every other unit, and where the colour changes
+      g.fillStyle = col; g.fillRect(x, y, u, v);
+      g.fillStyle = "rgba(255,255,255,.28)"; g.fillRect(x, y, u, 1.5);
+      g.fillStyle = "rgba(0,0,0,.2)"; g.fillRect(x, y + v - 1.2, u, 1.2);
+      if (row[c + 1] !== ch || (c + r) % 2) g.fillRect(x + u - 1, y, 1, v);
+      if (r === 0 || art[r - 1][c] === " " || art[r - 1][c] === undefined) { g.fillStyle = col; g.fillRect(x + 2, y - 2, 4, 2.4); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(x + 2, y - 2, 4, 1); }
+    }
+  });
+  g.restore();
+}
 
 /* ---------- Uitgang ---------- */
 function drawExit(theme) {
@@ -4297,6 +4706,8 @@ const FLAGS = {
   tuscany: [3, (i, r) => ["#009246", "#ffffff", "#ce2b37"][fl(i / 4)]],
   // the Gwenn-ha-Du of Brittany: black and white stripes, and a white corner with black ermine spots
   brittany: [9, (i, r) => (i < 5 && r < 5) ? ((i + r) % 2 === 0 && i % 2 === 1 ? "#1d1d1d" : "#ffffff") : (r % 2 ? "#ffffff" : "#1d1d1d")],
+  // Denmark: the Dannebrog, a white cross on red
+  denmark: [7, (i, r) => i === 4 || r === 3 ? "#ffffff" : "#c8102e"],
   // the Senyera of Catalonia: four red stripes on yellow
   catalonia: [9, (i, r) => r % 2 ? "#da121a" : "#fcdd09"],
   // Greece: nine blue and white stripes, and a white cross on blue in the corner
@@ -4953,6 +5364,49 @@ function drawVespaRoad(c0, c1) {
   }
   for (let c = a; c <= b; c++) for (let y = 0; y < ROWS; y++) if (L.grid[y][c] === "S") drawHayBale(c * TS + 16, (y + 1) * TS);
 }
+/** The long bridge (Denmark, a bike ride with look "bridge"): the deck high above the sea, on concrete pillars, with a
+    railing, a pylon with its cables halfway, orange cones where the ride has blocks and piles of toy bricks (lost by a
+    lorry) where it has rocks. The rocks and blocks themselves are not drawn as tiles there (see render()). */
+function drawBridge(c0, c1) {
+  const r = L.d.ride, a = Math.max(c0, r.x0), b = Math.min(c1, r.x1);
+  if (a > b) return;
+  const dy = r.row * TS, x0 = a * TS, w = (b - a + 1) * TS + 1, effects = worldEffectsLevel();
+  // the sea far below, and the pillars standing in it
+  g.fillStyle = "#3a76a2"; g.fillRect(x0, dy + 18, w, VIEW_H - dy);
+  g.fillStyle = "rgba(255,255,255,.35)"; for (let c = a; c <= b; c++) g.fillRect(c * TS + (c * 11) % 20 + (effects ? Math.sin(frame / 30 + c) * 3 : 0), dy + 40 + (c * 7) % 50, 10, 1.5);
+  for (let c = a; c <= b; c++) if ((c - r.x0) % 12 === 6) { const px = c * TS + 7; g.fillStyle = "#a8acb0"; g.fillRect(px, dy + 18, 18, VIEW_H - dy); g.fillStyle = "#8a8e94"; g.fillRect(px + 12, dy + 18, 6, VIEW_H - dy); g.fillStyle = "rgba(255,255,255,.5)"; g.fillRect(px - 3, VIEW_H - 22, 24, 2); }
+  // the pylon halfway, with fans of cables down to the deck
+  const mid = Math.floor((r.x0 + r.x1) / 2);
+  if (mid >= a - 30 && mid <= b + 30) {
+    const px = mid * TS + 16;
+    g.strokeStyle = "rgba(90,96,104,.85)"; g.lineWidth = 1.5;
+    for (let k = 1; k <= 8; k++) { g.beginPath(); g.moveTo(px, dy - 190); g.lineTo(px - k * 44, dy - 4); g.moveTo(px, dy - 190); g.lineTo(px + k * 44, dy - 4); g.stroke(); }
+    g.fillStyle = "#9aa0a6"; g.fillRect(px - 8, dy - 200, 16, 200 + VIEW_H); g.fillStyle = "#7a8086"; g.fillRect(px + 3, dy - 200, 5, 200 + VIEW_H);
+  }
+  // the railing behind you: posts and two rails
+  g.fillStyle = "#c8ccd0"; for (let x = x0; x < x0 + w; x += 16) g.fillRect(x, dy - 24, 2, 24);
+  g.fillRect(x0, dy - 26, w, 3); g.fillRect(x0, dy - 13, w, 2);
+  // the deck: a steel girder under grey asphalt, with a dashed white line and the red bike lane
+  g.fillStyle = "#7a8288"; g.fillRect(x0, dy + 6, w, 12); g.fillStyle = "#5a6066"; g.fillRect(x0, dy + 15, w, 3);
+  g.fillStyle = "#4a4e54"; g.fillRect(x0, dy, w, 7); g.fillStyle = "#c8503a"; g.fillRect(x0, dy, w, 2.5);
+  g.fillStyle = "#f4f4f0"; for (let c = a; c <= b; c++) g.fillRect(c * TS + 4, dy + 4, 12, 1.5);
+  // the cones and the piles of bricks
+  for (let c = a; c <= b; c++) for (let y = 0; y < ROWS; y++) {
+    const cell2 = L.grid[y][c];
+    if (cell2 === "S") {
+      const cx = c * TS + 16, base = (y + 1) * TS; shadowAt(cx, base, 12);
+      blob("#f2702a", () => { g.moveTo(cx - 11, base); g.lineTo(cx - 3, base - 26); g.lineTo(cx + 3, base - 26); g.lineTo(cx + 11, base); g.closePath(); });
+      g.fillStyle = "#f4f4f0"; g.fillRect(cx - 6, base - 16, 12, 4); g.fillStyle = "#f2702a"; g.fillRect(cx - 13, base - 3, 26, 3);
+    } else if (cell2 === "R") {
+      // a pile of toy bricks, two rows to a tile; the top of the pile is a little untidy
+      const top = L.grid[y - 1] && L.grid[y - 1][c] !== "R";
+      for (let k = 0; k < 3; k++) for (let j = 0; j < 2; j++) {
+        if (top && k === 0 && j === 1) continue;
+        drawLegoBrick(c * TS + 8 + j * 16 + (k % 2) * 3 - 1, y * TS + 26 - k * 10, LEGO_COLS[(c * 3 + y * 5 + k * 2 + j) % 5], 16);
+      }
+    }
+  }
+}
 function rideSeat(kind, feet, ch) {
   if (kind !== "sled" && kind !== "bike" && kind !== "railbike" && kind !== "pedalo" && kind !== "vespa") return null;
   const sz = ch.size || 1, hip = (ch.kid ? 12 : 13) * sz, hem = (ch.coat === "long" ? 8 : 3) * sz;
@@ -5052,6 +5506,14 @@ function drawMover(m) {
     g.beginPath(); g.moveTo(mx - 2, y - 80 + bob); g.lineTo(mx - 26, y - 34 + bob); g.lineTo(mx - 2, y - 34 + bob); g.closePath(); g.fill(); g.stroke();
     g.strokeStyle = "#5a4a3a"; g.lineWidth = 2; g.beginPath(); g.moveTo(mx, y - 29 + bob); g.lineTo(mx + 42, y - 29 + bob); g.stroke();
     g.fillStyle = "#e8423a"; g.beginPath(); g.moveTo(mx, y - 92 + bob); g.lineTo(mx + 12, y - 88 + bob); g.lineTo(mx, y - 84 + bob); g.fill();
+  } else if (st === "boat" && L.d.boatLook === "viking") {
+    // a Viking ship to row across the fjord: a long curved hull, a dragon's head at the front, shields along the side
+    const bob = Math.sin(frame / 20 + x * .01) * 1.5;
+    g.fillStyle = "#5a3a22"; g.beginPath(); g.moveTo(x - 16, y - 4 + bob); g.quadraticCurveTo(x + w / 2, y + 22 + bob, x + w + 16, y - 4 + bob); g.lineTo(x + w + 6, y + bob); g.lineTo(x - 6, y + bob); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(x + w + 12, y - 2 + bob); g.quadraticCurveTo(x + w + 26, y - 18 + bob, x + w + 18, y - 32 + bob); g.lineTo(x + w + 28, y - 30 + bob); g.lineTo(x + w + 22, y - 24 + bob); g.quadraticCurveTo(x + w + 28, y - 12 + bob, x + w + 16, y + 2 + bob); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#f5c518"; g.beginPath(); g.arc(x + w + 21, y - 28 + bob, 1.5, 0, 7); g.fill();
+    g.strokeStyle = "#5a3a22"; g.lineWidth = 4; g.beginPath(); g.moveTo(x - 12, y - 2 + bob); g.quadraticCurveTo(x - 24, y - 14 + bob, x - 16, y - 24 + bob); g.stroke(); g.strokeStyle = OUT; g.lineWidth = 2;
+    ["#d8232a", "#f5c518", "#1e5aa8", "#f0e8d8"].forEach((c, k) => { const sx = x + 4 + k * (w - 8) / 3; g.fillStyle = c; g.beginPath(); g.arc(sx, y + 5 + bob, 5, 0, 7); g.fill(); g.stroke(); });
   } else if (st === "boat" && L.d.boatLook === "vaporetto") {
     // a vaporetto, the water bus of Venice: a white hull, a blue stripe and a cabin with windows
     const bob = Math.sin(frame / 20 + x * .01) * 1.2;
@@ -5234,13 +5696,16 @@ function render() {
   const x0 = Math.max(0, fl(cx / TS) - 1), x1 = Math.min(L.w - 1, fl((cx + viewW) / TS) + 1);
   // on a SUP ride the blocks are buoys, drawn with the sea (drawRideSea())
   const sup = L.d.ride && seaRideKind(L.d.ride.kind) ? L.d.ride : null, vesp = L.d.ride && L.d.ride.look === "vespa" ? L.d.ride : null;
-  for (let ty = 0; ty < ROWS; ty++) for (let tx = x0; tx <= x1; tx++) { const c = L.grid[ty][tx]; if (c !== " " && c !== "G" && c !== "H" && !(c === "S" && sup && tx >= sup.x0 && tx <= sup.x1) && !(c === "S" && vesp && tx >= vesp.x0 && tx <= vesp.x1)) drawTile(c, tx * TS, ty * TS, theme, tx, ty, T); }
+  // on the long bridge (Denmark) the deck, its cones and the piles of bricks are drawn by drawBridge() instead of tiles
+  const bridge = L.d.ride && L.d.ride.look === "bridge" ? L.d.ride : null;
+  for (let ty = 0; ty < ROWS; ty++) for (let tx = x0; tx <= x1; tx++) { const c = L.grid[ty][tx]; if (c !== " " && c !== "G" && c !== "H" && !(c === "S" && sup && tx >= sup.x0 && tx <= sup.x1) && !(c === "S" && vesp && tx >= vesp.x0 && tx <= vesp.x1) && !(bridge && tx >= bridge.x0 && tx <= bridge.x1)) drawTile(c, tx * TS, ty * TS, theme, tx, ty, T); }
   g.imageSmoothingEnabled = true;
 
   if (L.d.water) drawWater(cx);
   if (L.d.ride && L.d.ride.kind === "skates") drawRideIce(x0, x1);
   if (sup) drawRideSea(x0, x1);
   if (vesp) drawVespaRoad(x0, x1);
+  if (bridge) drawBridge(x0, x1);
   if (L.d.ride && L.d.ride.kind === "railbike") drawRailTrack(x0, x1);
   if (L.d.ride && L.d.ride.hazards) drawRideHazards(x0, x1);
   for (const m of L.movers) drawMover(m);

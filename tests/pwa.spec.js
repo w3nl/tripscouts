@@ -506,6 +506,44 @@ test.describe('gemengde versies', () => {
     }
   });
 
+  test('een oudere world.js (v104) naast de nieuwe Deense levels laat het spel niet vastlopen, ook niet op de brug', async ({ page }) => {
+    // Denmark: scene "duinen" with the Danish scene as backdrop, toy bricks and chalk as tiles on themes every version
+    // knows, the hygge interior, and the bridge as a bike ride with look "bridge" (an older world.js draws a plain bike
+    // ride with rocks). Counted things must be drawn by the older one too.
+    const old = require('fs').readFileSync(path.join(__dirname, 'fixtures', 'world-v104.js'), 'utf8');
+    await page.route('**/js/world.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: old }));
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await seed(page, { region: 'denmark', unlocked: 8 });
+    const counted = await page.evaluate(() => LEVELS.flatMap(l => l.code && l.code.count ? l.code.count.map(c => c[0]) : []));
+    expect(counted.length).toBeGreaterThan(0);
+    expect(counted.filter(k => !old.includes(`kind === "${k}"`))).toEqual([]);
+    for (const day of [1, 3, 4, 5]) { // the brick park (brick tiles), hygge indoors, the bridge and the chalk cliffs
+      await startDay(page, day);
+      if (day === 4) await page.evaluate(() => { const rd = L.d.ride; P.x = (rd.x0 + 2) * TS; P.y = groundTop(rd.x0 + 2) * TS - P.h; held.right = true; });
+      const f = await page.evaluate(() => frame);
+      await page.waitForTimeout(400);
+      expect(errors).toEqual([]);
+      expect(await page.evaluate(() => frame)).toBeGreaterThan(f);
+      await page.evaluate(() => { held.right = false; toTitle(); });
+    }
+  });
+
+  test('een oudere levelgen.js (v136, zonder de brug) naast de nieuwe Deense levels laat het spel niet vastlopen', async ({ page }) => {
+    // The bridge is a bike ride with look "bridge". An older cached generator knows no RIDE_SIGNS.bridge, so the level
+    // carries a sign every version knows (ride.sign "bike"); a newer generator reads the look first.
+    const old = require('fs').readFileSync(path.join(__dirname, 'fixtures', 'levelgen-v136.js'), 'utf8'); // js/levelgen.js as released in v136
+    await page.route('**/js/levelgen.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: old }));
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await seed(page, { region: 'denmark', unlocked: 8 });
+    expect(errors).toEqual([]);
+    expect(await page.evaluate(() => REGIONS.find(r => r.id === 'denmark').levels.length)).toBe(8);
+    await startDay(page, 4);
+    const f = await page.evaluate(() => frame);
+    await page.waitForTimeout(400);
+    expect(errors).toEqual([]);
+    expect(await page.evaluate(() => frame)).toBeGreaterThan(f);
+  });
+
   test('een oudere pagina zonder region-iceland.js naast een nieuwere regions.js laat het spel niet vastlopen', async ({ page }) => {
     // After an update a cached older index.html can load a newer regions.js, without the script of a new region:
     // the trips that are there must still work (here region-iceland.js is not served, as if the old page never asked for it).

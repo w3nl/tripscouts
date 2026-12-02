@@ -63,8 +63,9 @@ Choose a trip on the **map of Europe** (🗺️ on the title screen). Every trip
 | 🏛️ **Greece** (summer!) | apartments in the fictional island village of Melitaki | a white village with blue domes and cats, the Acropolis in Athens, a race in Olympia, the oracle of Delphi, a basket up to the monasteries of Meteora, donkeys and a black beach on Santorini, Poseidon's islands with the Trojan horse, and the gorge of Crete with a taverna where you smash plates. Opa! |
 | 🍕 **Tuscany** (spring!) | the fictional agriturismo Podere Le Lucciole near the fictional village of Collebello, Italy | a truffle dog in the Chianti, the leaning tower of Pisa, the Duomo of Florence, by bike on the walls of Lucca, a practice race for the Palio in Siena, by Vespa through the green Val d'Orcia, the hot springs of Saturnia, and a last pizza on the coast |
 | ⚓ **Brittany** (autumn!) | Gîte Ti Krampouezh near the fictional fishing village of Plouminou, France | a seal pup in the harbour, a race against the tide to Mont-Saint-Michel, crêpes in Locronan, the standing stones of Carnac, the pink granite coast, a lighthouse in a storm at the Pointe du Raz, the ramparts of Saint-Malo, and a fest-noz |
+| 🧱 **Denmark** (summer!) | a black summer house in the dunes near the fictional village of Klodsby | a duckling in the dunes, a whole park built of toy bricks, Nyhavn and the Little Mermaid in Copenhagen, a rainy day of hygge with a mountain of bricks, by bike over a long bridge where a lorry lost its bricks, fossils under the white cliffs of Møns Klint, a Viking ship on the fjord, and Skagen, where two seas meet |
 
-Coming later: Slovenia, Czechia, the Black Forest, Switzerland and Denmark (grey dots on the map; ideas in [docs/ideas.md](docs/ideas.md)).
+Coming later: Slovenia, Czechia, the Black Forest and Switzerland (grey dots on the map; ideas in [docs/ideas.md](docs/ideas.md)).
 
 ## Contributing
 
