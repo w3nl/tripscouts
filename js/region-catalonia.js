@@ -105,8 +105,8 @@ const CATALONIA_LEVELS = [
     doneMsg: T("A swinging cable car, three candles, a hundred wild goats and a choir that gave everyone goosebumps.", "Een schommelende kabelbaan, drie kaarsjes, honderd wilde geiten en een koor waar iedereen kippenvel van kreeg.")
   }),
   genLevel({ ...CAT,
-    seed: 12505, w: 290, day: dayLabel(4), name: T("Pedal Boats on the Beach", "Waterfietsen op het strand"), scene: "costa",
-    water: true, swim: true, ride: { kind: "pedalo", len: 72 },
+    seed: 12505, w: 328, day: dayLabel(4), name: T("Pedal Boats on the Beach", "Waterfietsen op het strand"), scene: "costa",
+    water: true, swim: true, ride: { kind: "pedalo", len: 110 },
     sub: T("A beach day! Hire a pedal boat and pedal across the bay to the next beach. Collect three beach balls, and help the lifeguard.",
       "Een stranddag! Huur een waterfiets en trap over de baai naar het volgende strand. Verzamel drie strandballen, en help de strandwacht."),
     keyType: "🏐", keyHud: "🏐", keyName: T("beach balls", "strandballen"),

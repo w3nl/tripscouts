@@ -74,8 +74,8 @@ const DALMATIA_LEVELS = [
     doneMsg: T("Two kilometres of wall, three kittens and one very proud seagull. What a view.", "Twee kilometer muur, drie poesjes en één heel trotse meeuw. Wat een uitzicht.")
   }),
   genLevel({ ...DAL,
-    seed: 7404, w: 297, day: dayLabel(3), name: T("Island Hopping", "Eilandhoppen"), scene: "adriatic",
-    water: true, swim: true, movers: "boat", ride: { kind: "sup", len: 72 },
+    seed: 7404, w: 335, day: dayLabel(3), name: T("Island Hopping", "Eilandhoppen"), scene: "adriatic",
+    water: true, swim: true, movers: "boat", ride: { kind: "sup", len: 110 },
     sub: T("By SUP board and by boat from island to island, swimming in between. Find three snorkels, and the skipper's map.",
       "Met het SUP-board en de boot van eiland naar eiland, met tussendoor zwemmen. Vind drie snorkels, en de kaart van de schipper."),
     keyType: "🤿", keyHud: "🤿", keyName: T("snorkels", "snorkels"),

@@ -60,7 +60,7 @@ test('het poppetje springt hoog en ver genoeg voor de levels (minstens 3 tegels 
     const startX = P.x, feet = P.y + P.h; edges.push('jump');
     let top = feet, landX = null;
     for (let i = 0; i < 120; i++) { step(); top = Math.min(top, P.y + P.h); if (i > 5 && P.onGround) { landX = P.x; break; } }
-    held.right = held.jump = false;
+    held.right = held.jump = held.down = false;
     return { up: feet - top, far: landX - startX };
   });
   expect(r.up).toBeGreaterThanOrEqual(3 * 32 + 8);
@@ -270,7 +270,7 @@ test('rustig optrekken: een tikje zet een klein stapje, vasthouden loopt steeds 
   await seed(page);
   await startDay(page, 0);
   const r = await simulate(page, () => {
-    const begin = () => { held.left = held.right = held.jump = false; P.x = 3 * TS + 5; P.y = 12 * TS - P.h; P.vx = 0; P.vy = 0; P.onGround = true; P.run = 0; P.runDir = 0; L.enemies.length = 0; state = 'play'; dialog = null; };
+    const begin = () => { held.left = held.right = held.jump = held.down = false; P.x = 3 * TS + 5; P.y = 12 * TS - P.h; P.vx = 0; P.vy = 0; P.onGround = true; P.run = 0; P.runDir = 0; L.enemies.length = 0; state = 'play'; dialog = null; };
     const walk = (n, dir = 'right') => { held[dir] = true; for (let i = 0; i < n; i++) step(); held[dir] = false; for (let i = 0; i < 40; i++) step(); };
     begin(); let x0 = P.x; walk(1); const tik = P.x - x0;
     begin(); x0 = P.x; walk(6); const kort = P.x - x0;
@@ -423,7 +423,7 @@ test('Vespa: ruim en afwisselend geplaatste hindernissen zijn achter elkaar te s
       step();
       if (jumping && --jumping === 0) held.jump = false;
     }
-    held.right = held.jump = false;
+    held.right = held.jump = held.down = false;
     return { gaps, count: obstacles.length, length: r.x1 - r.x0 + 1, jumps,
       reachedEnd: P.x >= (r.x1 - 1) * TS, hearts: P.hearts, crashed: !!P.rideCrash };
   });
@@ -434,6 +434,55 @@ test('Vespa: ruim en afwisselend geplaatste hindernissen zijn achter elkaar te s
   expect(result).toMatchObject({ reachedEnd: true, hearts: 3, crashed: false, jumps: result.count });
 });
 
+test('ritten: hindernissen staan in een wisselend ritme en zijn allemaal te nemen', async ({ page }) => {
+  for (const [region, day, kind] of [...RIDES, ['norway', 2, 'husky'], ['tuscany', 3, 'bike'], ['tuscany', 5, 'vespa']]) {
+    await seed(page, { region, unlocked: 8 });
+    await startDay(page, day);
+    const result = await simulate(page, () => {
+      const r = L.d.ride, husky = r.kind === 'husky';
+      const inRide = ([x]) => x >= r.x0 && x <= r.x1;
+      const kinds = new Map();
+      L.d.blocks.filter(inRide).forEach(([x]) => { if (!kinds.has(x - 1) || kinds.get(x - 1) !== 'block') kinds.set(x, 'block'); });
+      L.d.rocks.filter(inRide).forEach(([x, , h]) => kinds.set(x, h > 1 ? 'tall' : 'low'));
+      const xs = [...kinds.keys()].sort((a, b) => a - b);
+      // a group is what you clear in one jump: a rock garden (two low rocks two tiles apart) is one group
+      const groups = [];
+      xs.forEach(x => { const g = groups.at(-1); if (g && x - g.end <= 2) { g.end = x; g.kind = 'garden'; } else groups.push({ x, end: x, kind: kinds.get(x) }); });
+      const gaps = groups.slice(1).map((g, i) => g.x - groups[i].end), order = groups.map(g => g.kind);
+      // ride along and jump every obstacle, as a player would
+      L.enemies = []; window.hurt = () => {};
+      P.x = (r.x0 + 1) * TS; P.y = groundTop(r.x0 + 1) * TS - P.h; P.vx = P.vy = 0; P.onGround = true; P.inv = 0; P.hearts = 3;
+      held.right = true;
+      let jumping = 0;
+      const branches = (r.hazards || []).filter(h => h.kind === 'branch').map(h => h.x);
+      for (let i = 0; i < 4000 && P.x < (r.x1 - 1) * TS && !P.rideCrash; i++) {
+        // duck under a branch (a bike)
+        held.down = branches.some(x => x * TS - (P.x + P.w) < 80 && (x + 1) * TS > P.x);
+        const front = husky ? P.x + P.w / 2 + HUSKY_LEAD : P.x + P.w;
+        const next = xs.find(x => (x + 1) * TS > front - (husky ? 0 : P.w));
+        if (!jumping && P.onGround && next !== undefined && next * TS - front <= Math.max(24, P.vx * 9)) { edges.push('jump'); held.jump = true; jumping = 30; }
+        step();
+        if (jumping && --jumping === 0) held.jump = false;
+      }
+      held.right = held.jump = held.down = false;
+      return { count: xs.length, gaps, order, reachedEnd: P.x >= (r.x1 - 1) * TS, crashed: !!P.rideCrash, hearts: P.hearts };
+    });
+    const label = `${region} day ${day + 1}`;
+    expect(result.reachedEnd && !result.crashed, label + ' ' + JSON.stringify(result)).toBe(true);
+    // no row at equal distances: between the groups you jump, short and long gaps both occur
+    expect(Math.max(...result.gaps) - Math.min(...result.gaps), label + ' ' + result.gaps.join(',')).toBeGreaterThanOrEqual(8);
+    // and (apart from the husky snowbanks and the bikes) three heights in no fixed order: the groups do not repeat
+    // a cycle of one, two or three
+    if (kind !== 'husky' && kind !== 'bike') {
+      // a rock garden is a low obstacle: compare heights, not how many rocks a group has
+      const heights = result.order.map(k => k === 'garden' ? 'low' : k);
+      expect(new Set(heights).size, label).toBe(3);
+      const cycle = [1, 2, 3].some(n => heights.every((k, i) => i < n || k === heights[i - n]));
+      expect(cycle, label + ' ' + heights.join(' ')).toBe(false);
+    }
+  }
+});
+
 test('ritten: kleine hindernissen stoppen je, hoge rotsen sturen je terug, maar je kunt eroverheen springen', async ({ page }) => {
   for (const [region, day] of RIDES) {
     await seed(page, { region, unlocked: 8 });
@@ -441,7 +490,7 @@ test('ritten: kleine hindernissen stoppen je, hoge rotsen sturen je terug, maar 
     const result = await page.evaluate(() => {
       L.enemies = [];
       const r = L.d.ride, small = L.d.blocks.find(([x]) => x >= r.x0 && x <= r.x1);
-      const rock = L.d.rocks.find(([x]) => x >= r.x0 && x <= r.x1);
+      const rock = L.d.rocks.find(([x, , h]) => x >= r.x0 && x <= r.x1 && h === 2);
       const place = (x, row) => {
         P.x = (x - 2) * TS; P.y = row * TS - P.h; P.vx = 0; P.vy = 0; P.onGround = true;
         P.inv = 0; held.right = true;
@@ -471,7 +520,7 @@ test('vallen bij de ritten: even blijven zitten, dan een hartje eraf en terug na
     await startDay(page, day);
     const result = await simulate(page, () => {
       const r = L.d.ride, rail = r.kind === 'railbike';
-      const obstacle = rail ? r.hazards.find(h => h.kind === 'branch') : L.d.rocks.find(([x]) => x >= r.x0 && x <= r.x1);
+      const obstacle = rail ? r.hazards.find(h => h.kind === 'branch') : L.d.rocks.find(([x, , h]) => x >= r.x0 && x <= r.x1 && h === 2);
       const col = rail ? obstacle.x : obstacle[0], row = rail ? r.row : obstacle[1] + 2;
       L.enemies = []; P.x = (col - 2) * TS; P.y = row * TS - P.h; P.vx = 5; P.vy = 0;
       P.railActive = false; P.inv = 0; P.hearts = 3; P.onGround = true; held.right = true;
@@ -495,7 +544,7 @@ test('vallen bij de ritten: even blijven zitten, dan een hartje eraf en terug na
       for (let i = 0; i < 10; i++) step();
       const stayed = P.x === x && P.y === y && P.hearts === 3 && !!P.rideCrash;
       for (let i = 0; i < 50 && P.rideCrash; i++) step();
-      held.right = held.jump = false;
+      held.right = held.jump = held.down = false;
       return { crash, drawn, fallen, stayed, back: !P.rideCrash && P.hearts === 2 && P.x === L.respawn.x && P.y === L.respawn.y };
     });
     expect(result, kind).toEqual({ crash: { kind, time: 45, hearts: 3 }, drawn: true, fallen: true, stayed: true, back: true });
@@ -506,7 +555,7 @@ test('vallen bij de ritten: bij het laatste hartje verschijnt de rustpauze na de
   await seed(page, { region: 'netherlands', unlocked: 8 });
   await startDay(page, 5);
   const result = await simulate(page, () => {
-    const r = L.d.ride, rock = L.d.rocks.find(([x]) => x >= r.x0 && x <= r.x1);
+    const r = L.d.ride, rock = L.d.rocks.find(([x, , h]) => x >= r.x0 && x <= r.x1 && h === 2);
     L.enemies = []; P.x = (rock[0] - 2) * TS; P.y = (rock[1] + 2) * TS - P.h;
     P.vx = 5; P.vy = 0; P.inv = 0; P.hearts = 1; P.onGround = true; held.right = true;
     for (let i = 0; i < 80 && !P.rideCrash; i++) step();
@@ -531,7 +580,7 @@ test('hondenslee: de husky’s trekken de slee, stoppen voor een sneeuwhoop en s
     const before = P.x; held.jump = true; edges.push('jump');
     let high = 0;
     for (let i = 0; i < 80 && P.x < (obstacle + 1) * TS; i++) { step(); high = Math.max(high, row * TS - (P.y + P.h)); }
-    held.right = held.jump = false;
+    held.right = held.jump = held.down = false;
     let drawn = false; const draw = drawHuskySled;
     try { drawHuskySled = (...args) => { drawn = true; draw(...args); }; render(); }
     finally { drawHuskySled = draw; }
@@ -540,7 +589,7 @@ test('hondenslee: de husky’s trekken de slee, stoppen voor een sneeuwhoop en s
       flag: L.checks.some(c => c.x / TS < r.x0) };
   });
   expect(result.kind).toBe('husky');
-  expect(result.length).toBe(120);
+  expect(result.length).toBe(140);
   expect(result.banks).toBeGreaterThanOrEqual(5);
   expect(result).toMatchObject({ stopped: true, passed: true, hearts: 3, drawn: true, flag: true });
   expect(result.high).toBeGreaterThan(32);
@@ -562,7 +611,7 @@ test('hondenslee: de hele tocht is met de sneeuwhoopjes te rijden', async ({ pag
       if (P.onGround && (!bank || jumped !== bank[0])) held.jump = false;
       step();
     }
-    held.right = held.jump = false;
+    held.right = held.jump = held.down = false;
     return { hearts: P.hearts, finished: P.x >= (r.x1 + 1) * TS };
   });
   expect(result).toEqual({ hearts: 3, finished: true });
@@ -641,7 +690,7 @@ test('spoorfiets: gevarieerde takhoogtes passen bij de zichtbare lengte en houdi
       save.char = char; const ch = heroChar(); P.h = Math.round(40 * ch.size);
       P.x = h.x * TS + 5; P.y = r.row * TS - P.h; P.vx = P.vy = 0; P.onGround = true;
       P.ride = 'railbike'; P.railActive = true; P.railJump = jump; P.railV = 0; P.rideCrash = null; P.inv = 0; P.hearts = 3;
-      held.left = held.right = held.jump = false; held.down = duck;
+      held.left = held.right = held.jump = held.down = false; held.down = duck;
       step();
       return !!P.rideCrash;
     };

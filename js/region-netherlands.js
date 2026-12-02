@@ -131,7 +131,7 @@ const NL_LEVELS = [
     doneMsg: T("The tree is lit, the square is full of candles and everyone has a warm stroopwafel. A beautiful Christmas Eve.", "De boom is aan, het plein staat vol kaarsjes en iedereen heeft een warme stroopwafel. Een mooie kerstavond.")
   }),
   genLevel({
-    seed: 6505, w: 307, ride: { kind: "skates", len: 80 }, day: dayLabel(4), name: T("Skating in Giethoorn", "Schaatsen in Giethoorn"), theme: "sneeuw", scene: "polder",
+    seed: 6505, w: 343, ride: { kind: "skates", len: 116 }, day: dayLabel(4), name: T("Skating in Giethoorn", "Schaatsen in Giethoorn"), theme: "sneeuw", scene: "polder",
     ice: true, water: true,
     sub: T("Christmas Day, and the canals are frozen! Find three pairs of skates. Watch out for holes in the ice.",
       "Eerste kerstdag, en de grachten zijn bevroren! Vind drie paar schaatsen. Pas op voor wakken."),
