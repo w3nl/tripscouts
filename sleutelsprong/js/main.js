@@ -102,11 +102,12 @@ function menuBack() {
 }
 
 // ---------- the top bar ----------
+const KEY_SVG = '<svg viewBox="0 0 24 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5"/><path d="M10 4.5h12v3h-2v3h-2.5v-3h-2v2h-2.5v-2H10z"/></svg>';
 onHud = () => {
   if (!G) return;
   $("hudHearts").textContent = "❤️".repeat(Math.max(0, P.hearts)) + "🤍".repeat(Math.max(0, 3 - P.hearts));
   $("hudGems").textContent = `💎 ${G.gems}/${G.total}`;
-  $("hudKeys").innerHTML = [...G.keys].map((k) => `<span class="keychip" style="background:${KEY_COLOUR[k]}"></span>`).join("");
+  $("hudKeys").innerHTML = "rgby".split("").map((k) => `<span class="slot${G.keys.has(k) ? " has" : ""}" style="--k:${KEY_COLOUR[k]}">${KEY_SVG}</span>`).join("");
   $("hudRoom").textContent = `${G.lv.name} · ${R.name}`;
 };
 
@@ -149,8 +150,8 @@ function buildTitle() {
 
 function toTitle() {
   buildTitle();
+  startLevel(0); // the first room slowly scrolls by behind the menu
   setScreen("title");
-  G = null; R = null;
   const first = menuButtons().find((b) => b.classList.contains("lvl"));
   first?.focus();
 }

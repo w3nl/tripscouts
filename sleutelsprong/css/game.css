@@ -14,18 +14,25 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
 
-#hud { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 18px; align-items: center;
-  padding: 8px max(14px, env(safe-area-inset-left)); background: linear-gradient(#0008, #0000);
-  font-weight: 700; text-shadow: 0 2px 0 #0008; pointer-events: none; }
-#hud #hudRoom { margin-left: auto; color: var(--muted); font-weight: 600; }
-#hudKeys { display: flex; gap: 4px; }
-.keychip { width: 22px; height: 14px; border-radius: 7px 3px 3px 7px; border: 2px solid #0006; }
-#pauseBtn { pointer-events: auto; background: #0005; border: 1px solid var(--edge); border-radius: 8px; padding: 2px 10px; }
+#hud { position: fixed; top: 0; left: 0; right: 0; display: flex; gap: 8px; align-items: center;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+  font-weight: 800; pointer-events: none; }
+#hud .box { background: linear-gradient(#2a2148, #140e24); border: 2px solid var(--gold); border-radius: 10px;
+  padding: 3px 10px; box-shadow: inset 0 0 0 2px #00000080, 0 3px 0 #0009; text-shadow: 0 2px 0 #000; min-height: 32px;
+  display: flex; align-items: center; gap: 4px; color: var(--ink); }
+#hud .room { margin-left: auto; color: var(--muted); font-weight: 700; font-size: 14px; }
+#hudKeys .slot { width: 26px; height: 14px; display: inline-flex; }
+#hudKeys svg { width: 100%; height: 100%; fill: none; stroke: #ffffff44; stroke-width: 1.2; stroke-dasharray: 2 1.5; }
+#hudKeys .has svg { fill: var(--k); stroke: #170f24; stroke-dasharray: none; filter: drop-shadow(0 0 3px var(--k)); }
+#pauseBtn { pointer-events: auto; font: inherit; }
+@media (max-width: 600px) { #hud .room { display: none; } }
 
-.screen { position: fixed; inset: 0; display: grid; place-items: center; background: #0b0818aa; padding: 16px; }
-.panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 18px; padding: 22px 26px;
+.screen { position: fixed; inset: 0; display: grid; place-items: center; background: #0b081855; padding: 16px; }
+#card.screen { background: #0b0818aa; }
+.panel { background: linear-gradient(#2e2450ee, #1a1430ee); border: 3px solid var(--gold); border-radius: 18px; padding: 22px 26px;
   max-width: 560px; width: 100%; text-align: center; box-shadow: 0 20px 60px #0008; max-height: 100%; overflow: auto; }
-h1 { margin: 0 0 4px; font-size: clamp(34px, 8vw, 56px); letter-spacing: 1px; color: var(--gold); }
+h1 { margin: 0 0 4px; font-size: clamp(36px, 9vw, 64px); letter-spacing: 1px; color: var(--gold); font-weight: 900;
+  text-shadow: 3px 0 #170f24, -3px 0 #170f24, 0 3px #170f24, 0 -3px #170f24, 3px 3px #170f24, -3px 3px #170f24, 3px -3px #170f24, -3px -3px #170f24, 0 7px 0 #00000088; }
 h1 span { color: var(--accent); }
 h2 { margin: 0 0 8px; color: var(--gold); }
 #tagline { color: var(--muted); margin: 0 0 16px; }

@@ -7,7 +7,7 @@ Een los platformspel, **geen onderdeel van TripScouts**. Het spel deelt geen cod
 - **Sleutels en sloten:** de sleutels zijn rood, groen, blauw en geel. Een slot is een muur van blokken in die kleur. Loop er met de juiste sleutel tegenaan en hij verdwijnt. Je houdt je sleutels het hele level, dus je kunt jezelf nooit vastzetten.
 - Edelstenen om te verzamelen, kevers en vleermuizen (spring erop), stekels, ladders en planken (↓ om erdoor te zakken).
 - Engels en Nederlands, toetsenbord, aanraakknoppen en controller. Je voortgang wordt bewaard in `localStorage['sleutelsprong']`.
-- Gewone HTML, CSS en JavaScript met canvas. Geen build, geen afhankelijkheden, alles wordt in code getekend.
+- Gewone HTML, CSS en JavaScript met canvas. Geen build, geen afhankelijkheden, alles wordt in code getekend: in een kleine buffer van ongeveer 360 pixels hoog die met een heel getal wordt vergroot, voor scherpe, blokkige pixels.
 
 ## Spelen
 
@@ -38,7 +38,7 @@ Levels staan in `js/levels.js`. Elk level bestaat uit kamers en elke kamer is ee
 | `@` | start (één per level, in de kamer van `start`) |
 | `w` / `v` | kever (loopt heen en weer) / vleermuis (fladdert heen en weer) |
 
-Thema's: `forest`, `wood`, `cave`, `castle`, `tower`.
+Thema's: `forest` en `castle` (buiten, met lucht en landschap), `wood`, `cave`, `tower`, `dungeon` en `hall` (binnen, met een achterwand). Versieringen zoals bloemen, paddenstoelen, kristallen, fakkels, ramen, vaandels en kettingen komen er vanzelf bij, steeds op dezelfde plek.
 
 **Controleer een level altijd** met:
 

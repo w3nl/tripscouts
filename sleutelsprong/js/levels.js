@@ -10,6 +10,8 @@
 //   X  the exit           @  the start (once per level)
 //   w  a walker           v  a bat
 //
+// Themes: forest, castle (outdoors); wood, cave, tower, dungeon, hall (indoors, with a back wall).
+//
 // Rules (checked by tools/check.js): jump at most 3 tiles up and 4 across,
 // every key and the exit reachable, every door has exactly one partner.
 
@@ -222,7 +224,7 @@ const LEVELS = [
       },
       kelder: {
         name: T("The Cellars", "De kelders"),
-        theme: "cave",
+        theme: "dungeon",
         map: [
         "######################################################################",
         "#                                                                    #",
@@ -250,7 +252,7 @@ const LEVELS = [
       },
       zaal: {
         name: T("The Great Hall", "De grote zaal"),
-        theme: "castle",
+        theme: "hall",
         map: [
         "##################################################",
         "#                                                #",
