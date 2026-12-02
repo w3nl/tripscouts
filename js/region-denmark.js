@@ -109,7 +109,8 @@ const DENMARK_LEVELS = [
   }),
   genLevel({ ...DK,
     seed: 17505, w: 330, day: dayLabel(4), name: T("By Bike over the Long Bridge", "Fietsen over de lange brug"), theme: "kust", scene: "duinen", backdrop: "brobro",
-    ride: { kind: "bike", look: "bridge", len: 140 },
+    // (sign "bike" for an older cached levelgen.js that knows no RIDE_SIGNS.bridge; a newer one reads the look first)
+    ride: { kind: "bike", look: "bridge", sign: "bike", len: 140 },
     sub: T("Denmark is made of islands, and the islands are tied together with long bridges. Today we cycle across one, high above the sea, to the island of Møn. Find three punnets of strawberries.",
       "Denemarken bestaat uit eilanden, en die zijn met lange bruggen aan elkaar geknoopt. Vandaag fietsen we over een ervan, hoog boven de zee, naar het eiland Møn. Zoek drie bakjes aardbeien."),
     keyType: "🍓", keyHud: "🍓", keyName: T("punnets of strawberries", "bakjes aardbeien"),

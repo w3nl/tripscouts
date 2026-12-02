@@ -93,15 +93,15 @@ Elke reis speelt anders:
 • Nederland: molens, dijken en tegenwind, rondvaartboten in Amsterdam, Gouda bij kaarslicht en schaatsen in Giethoorn
 • Dalmatië in de zomer: zwemmen in de warme zee, de watervallen van Krka, de muren van Dubrovnik en eilandhoppen per boot
 • Småland in de zomer: rode huisjes aan het meer, fika, elanden om op te stuiteren, midzomer, kano's en een autotreffen met Saabs, een Volvo en een Scania
-• Schotland in de zomer: de Highlands, Loch Ness, kastelen, een ceilidh, veerboten naar de eilanden, de Old Town van Edinburgh en muziek in Glasgow, met lange dagen en wisselvallig weer
+• Schotland in de zomer: de Highlands, Loch Ness, kastelen, een ceilidh, veerboten naar de eilanden, de Old Town van Edinburgh en muziek in Glasgow
 • De Ardèche in de zomer: met de kano onder de Pont d'Arc door, de grot van Chauvet met eeuwenoude schilderingen, marktdag, lavendel en zonnebloemen, de druivenoogst en op elke hoek een 2CV
 • Veneto in de zomer: met de vaporetto van eiland naar eiland in Venetië, Murano en Burano, flamingo's in de lagune, opera in de Arena van Verona, de Dolomieten en het Lido
-• Catalonië in de zomer: de Sagrada Família en de huizen van Gaudí in Barcelona, de lange roltrappen naar Park Güell, het klooster op Montserrat, waterfietsen op het strand, een flamenco-avond en zeilen langs de Costa Brava
+• Catalonië in de zomer: de Sagrada Família en de huizen van Gaudí in Barcelona, de roltrap naar Park Güell, het klooster op Montserrat, waterfietsen op het strand, een flamenco-avond en zeilen langs de Costa Brava
 • IJsland in de zomer: een cruise via de groene Faeröer, walvissen vanaf het dek, een geiser die je de lucht in schiet, een gloeiende vulkaan en ijsschotsen in het gletsjermeer
 • Griekenland in de zomer: een wit dorpje met blauwe koepels, de Akropolis, een race in Olympia, in een mand de rotsen van Meteora op en borden kapotgooien in een Kretenzische taverna
 • Toscane in het voorjaar: de scheve toren van Pisa tegenhouden, gelato in Florence, fietsen op de muren van Lucca, een oefenrace voor de Palio in Siena, met de Vespa door groene heuvels en klaprozen, warme badjes in Saturnia en een laatste pizza
 • Bretagne in de herfst: race tegen het getij naar Mont-Saint-Michel, crêpes in Locronan, de menhirs van Carnac, de roze granietkust, een vuurtoren in de storm, Saint-Malo en een fest-noz
-• Denemarken in de zomer: een park van speelgoedblokjes, Nyhavn en de Kleine Zeemeermin, een regendag vol hygge, fietsen over een lange brug vol omgevallen blokjes, de witte kliffen van Møns Klint, vikingschepen en Skagen, waar twee zeeën samenkomen
+• Denemarken in de zomer: een park van speelgoedblokjes, de Kleine Zeemeermin, hygge op een regendag, fietsen over een lange brug, witte krijtkliffen, vikingschepen en Skagen
 
 • Speel als een van de negen, of maak je eigen held: lengte, haar, jas, bril, muts en sjaal
 • Allerlei sloten: codes, melodietjes, kleuren, pijlen, woorden en klokken, met tips als je vastzit

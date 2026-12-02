@@ -394,7 +394,7 @@ function genLevel(o) {
   } else if (ride) {
     // a ride gets a sign at the start that says how it works, and a flag where you get off again
     const c = free(ride.x0 - 6, 3, ride.x0 - 2);
-    const lines = ["railbike", "husky", ...SEA_RIDES].includes(ride.kind) ? RIDE_SIGNS[ride.kind] : [...RIDE_SIGNS[ride.sign || ride.look || ride.kind],
+    const lines = ["railbike", "husky", ...SEA_RIDES].includes(ride.kind) ? RIDE_SIGNS[ride.kind] : [...(RIDE_SIGNS[ride.look] || RIDE_SIGNS[ride.sign || ride.kind]),
       T("Small bumps stop you. Hit a tall rock and you fall: back to the last flag!", "Kleine hindernissen stoppen je. Raak je een hoge rots, dan val je: terug naar de laatste vlag!")];
     ents.push(["sign", c, yAt(c), lines]);
     if (["railbike", "bike", "husky", ...SEA_RIDES].includes(ride.kind)) {

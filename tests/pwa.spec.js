@@ -528,6 +528,22 @@ test.describe('gemengde versies', () => {
     }
   });
 
+  test('een oudere levelgen.js (v136, zonder de brug) naast de nieuwe Deense levels laat het spel niet vastlopen', async ({ page }) => {
+    // The bridge is a bike ride with look "bridge". An older cached generator knows no RIDE_SIGNS.bridge, so the level
+    // carries a sign every version knows (ride.sign "bike"); a newer generator reads the look first.
+    const old = require('fs').readFileSync(path.join(__dirname, 'fixtures', 'levelgen-v136.js'), 'utf8'); // js/levelgen.js as released in v136
+    await page.route('**/js/levelgen.js', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: old }));
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await seed(page, { region: 'denmark', unlocked: 8 });
+    expect(errors).toEqual([]);
+    expect(await page.evaluate(() => REGIONS.find(r => r.id === 'denmark').levels.length)).toBe(8);
+    await startDay(page, 4);
+    const f = await page.evaluate(() => frame);
+    await page.waitForTimeout(400);
+    expect(errors).toEqual([]);
+    expect(await page.evaluate(() => frame)).toBeGreaterThan(f);
+  });
+
   test('een oudere pagina zonder region-iceland.js naast een nieuwere regions.js laat het spel niet vastlopen', async ({ page }) => {
     // After an update a cached older index.html can load a newer regions.js, without the script of a new region:
     // the trips that are there must still work (here region-iceland.js is not served, as if the old page never asked for it).
