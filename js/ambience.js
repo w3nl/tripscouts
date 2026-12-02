@@ -14,7 +14,8 @@ function ambKind(d) {
   if (!d) return null;
   const k = { beds: [], events: [] };
   const sc = d.backdrop || d.scene || "", th = d.theme, summer = !!d.summer, night = !!d.dark;
-  if (th === "huis") { k.beds.push("room"); k.events.push("crackle", "crackle", "clock"); return k; }
+  // (a rainy day of hygge in Denmark: the rain on the windows too)
+  if (th === "huis") { k.beds.push("room"); if (d.interior === "hygge") k.beds.push("shower"); k.events.push("crackle", "crackle", "clock"); return k; }
   if (th === "grot") { k.beds.push("cave"); k.events.push("drip", "drip", "drip"); return k; }
   if (d.river) k.beds.push("river");
   // on Montserrat and up in Park Güell the sea is far away: no waves there
@@ -39,6 +40,8 @@ function ambKind(d) {
     // (Brittany in autumn: no cicadas either; the storm at the Pointe du Raz howls, and the fest-noz is full of people)
     if (d.autumn && d.wind) k.beds.push("wind");
     if (sc === "festnoz") k.events.push("chatter", "bells");
+    // (Denmark: a crowd in the brick park and on the quay of Nyhavn)
+    if (sc === "klodsland" || sc === "kobenhavn") k.events.push("chatter");
     if (sc === "meteora") k.events.push("bells");
     if (k.beds.includes("waves")) k.events.push("gull");
     if (/dolomiti|highlands/.test(sc)) k.events.push("cowbell");

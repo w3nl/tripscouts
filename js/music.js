@@ -18,7 +18,8 @@ const MUSIC_THEMES = {
   iceland:     { root: 57, beat: .43, wave: "sine",     notes: [0,-1,3,-1, 2,1,-1,-1, 3,-1,4,5, 3,-1,2,-1, 1,-1,2,3, 5,-1,4,-1, 3,2,-1,1, 0,-1,-1,-1] },
   greece:      { root: 62, beat: .31, wave: "triangle", notes: [3,2,1,0, 1,2,3,-1, 4,3,2,3, 1,-1,0,-1, 2,4,5,4, 3,2,1,-1, 3,2,1,2, 0,-1,0,-1] },
   tuscany:     { root: 65, beat: .35, wave: "triangle", notes: [0,2,3,-1, 4,3,2,0, 1,3,2,1, 2,-1,-1,3, 5,4,3,2, 3,-1,1,2, 3,1,2,1, 0,-1,-1,-1] },
-  brittany:    { root: 60, beat: .33, wave: "triangle", notes: [2,3,5,3, 2,0,1,-1, 3,4,3,2, 1,0,-1,2, 3,5,4,3, 1,2,3,-1, 2,1,0,1, 0,-1,-1,-1] }
+  brittany:    { root: 60, beat: .33, wave: "triangle", notes: [2,3,5,3, 2,0,1,-1, 3,4,3,2, 1,0,-1,2, 3,5,4,3, 1,2,3,-1, 2,1,0,1, 0,-1,-1,-1] },
+  denmark:     { root: 62, beat: .31, wave: "triangle", notes: [0,2,4,2, 3,-1,1,-1, 2,3,4,5, 4,-1,2,-1, 3,1,2,0, 1,3,-1,2, 4,3,2,1, 0,-1,0,-1] }
 };
 let musicOn = (() => { try { return localStorage.getItem(MUSIC_KEY) === "1"; } catch (e) { return false; } })();
 let MUSIC = null;

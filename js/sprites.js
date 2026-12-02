@@ -548,6 +548,23 @@ function drawItem(kind, cx, cy, t, look) {
     g.fillStyle = "#5a6a8a"; g.fillRect(7, -13, 2, 7);
     g.fillStyle = "#f5d23a"; g.fillRect(10, -12, 1.5, 6);
     g.restore();
+  } else if (kind === "🧱" && look === "goldbrick") {
+    // a golden toy brick (the brick park, Denmark): four studs, shining
+    g.save(); g.translate(cx, cy + 2); g.rotate(Math.sin(t / 300) * .1);
+    blob("#e8b828", () => g.rect(-12, -6, 24, 13));
+    [-8, -2, 4].forEach(x => blob("#f2c838", () => g.rect(x - .5, -10, 5, 4)));
+    g.fillStyle = "#fff3a8"; g.fillRect(-10, -4, 18, 2); g.fillRect(-8, -9, 2, 1.5);
+    g.fillStyle = "#b8880a"; g.fillRect(-11, 4, 22, 2);
+    g.restore(); g.strokeStyle = OUT; g.lineWidth = 1.6;
+    if (Math.sin(t / 200) > .8) sparkle(cx + 9, cy - 9, 3, t / 100);
+  } else if (kind === "🟠" && look === "amber") {
+    // a piece of amber washed up on the beach (Skagen, Denmark): a warm, see-through lump of golden orange
+    g.save(); g.translate(cx, cy); g.rotate(Math.sin(t / 320) * .12);
+    blob("#e8901a", () => { g.moveTo(-10, 2); g.quadraticCurveTo(-11, -8, -2, -10); g.quadraticCurveTo(9, -11, 11, -2); g.quadraticCurveTo(12, 8, 2, 10); g.quadraticCurveTo(-8, 11, -10, 2); g.closePath(); });
+    g.fillStyle = "rgba(255,200,90,.75)"; g.beginPath(); g.ellipse(-1, -1, 7, 6, -.4, 0, 7); g.fill();
+    g.fillStyle = "rgba(255,248,220,.9)"; g.beginPath(); g.ellipse(-4, -5, 3, 1.6, -.5, 0, 7); g.fill();
+    g.fillStyle = "rgba(120,60,10,.6)"; g.fillRect(2, 2, 2, 1.2); g.fillRect(3.5, 1, 1, 1);
+    g.restore(); g.strokeStyle = OUT; g.lineWidth = 1.6;
   } else if (kind === "key") {
     g.save(); g.translate(cx, cy); g.rotate(-.35);
     blob("#ffcf3f", () => { g.arc(-6, 0, 6, 0, 7); g.moveTo(-3.5, 0); g.arc(-6, 0, 2.5, 0, 7, true); });

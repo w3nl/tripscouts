@@ -154,14 +154,24 @@ const REGIONS = [
     finale: [T("Kenavo, Breizh! ⚓🚗", "Kenavo, Breizh! ⚓🚗"),
       T("A seal pup back in the sea, a race against the tide to Mont-Saint-Michel, butter for the crêpe maker, thousands of stones nobody can explain, pink rocks, a lighthouse in a storm, the ramparts of Saint-Malo and a long chain of dancers at the fest-noz.",
         "Een zeehondje terug in zee, een race tegen het getij naar Mont-Saint-Michel, boter voor de crêpebakker, duizenden stenen die niemand kan verklaren, roze rotsen, een vuurtoren in de storm, de stadsmuren van Saint-Malo en een lange ketting dansers op de fest-noz.")] }
+,
+  { id: "denmark", name: T("Denmark", "Denemarken"), icon: "🧱", lon: 9.6, lat: 55.9, labelLeft: true, scene: "klodsby", summer: true,
+    place: "Klodsby", blurb: T("A summer house in the dunes: a park built of toy bricks, Copenhagen and the Little Mermaid, a rainy day of hygge, a bike over a long bridge, white cliffs, Viking ships and Skagen.",
+      "Een zomerhuis in de duinen: een park van speelgoedblokjes, Kopenhagen en de Kleine Zeemeermin, een regendag vol hygge, fietsen over een lange brug, witte kliffen, vikingschepen en Skagen."),
+    levels: typeof DENMARK_LEVELS !== "undefined" ? DENMARK_LEVELS : [],
+    week: regionWeek([["🏖️", "Klodsby", "Klodsby"], ["🧱", "Brick park", "Blokjespark"], ["⛵", "Copenhagen", "Kopenhagen"], ["🕯️", "Hygge", "Hygge"],
+      ["🚲", "The bridge", "De brug"], ["🪨", "Møns Klint", "Møns Klint"], ["🛡️", "Vikings", "Vikingen"], ["🌊", "Skagen", "Skagen"]]),
+    verdict: T("⭐⭐⭐⭐⭐ Bricks everywhere, hygge when it rains and a flag on everything. Tak!", "⭐⭐⭐⭐⭐ Overal blokjes, hygge als het regent en een vlaggetje op alles. Tak!"),
+    finale: [T("Farvel, Danmark! 🧱🚗", "Farvel, Denemarken! 🧱🚗"),
+      T("A duckling back in its pond, a park made of bricks, the Little Mermaid on her rock, a rainy day of hygge, a bridge full of bricks, fossils under the white cliffs, a Viking ship and one foot in each sea at Skagen.",
+        "Een eendje terug in de vijver, een park van blokjes, de Kleine Zeemeermin op haar steen, een regendag vol hygge, een brug vol blokjes, fossielen onder de witte kliffen, een vikingschip en één voet in elke zee bij Skagen.")] }
 ].filter(r => r.levels.length); // a region whose script an older cached page did not load is left out, instead of stopping the game
 /** Places on the map that are not playable yet. */
 const SOON = [ // ideas for later (docs/ideas.md); built one by one, only when the owner asks
   { name: T("Slovenia", "Slovenië"), lon: 14.1, lat: 46.4 },
   { name: T("Czechia", "Tsjechië"), lon: 14.6, lat: 49.8 },
   { name: T("Black Forest", "Zwarte Woud"), lon: 8.1, lat: 48.0 },
-  { name: T("Switzerland", "Zwitserland"), lon: 8.2, lat: 46.7 },
-  { name: T("Denmark", "Denemarken"), lon: 9.6, lat: 55.9 }
+  { name: T("Switzerland", "Zwitserland"), lon: 8.2, lat: 46.7 }
 ];
 let REGION = REGIONS[0];
 /** Progress of a region: the Ardennes keep the top-level unlocked/best (old saves keep working), the others save.regions[id]. */

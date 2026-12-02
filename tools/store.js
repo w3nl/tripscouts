@@ -178,7 +178,7 @@ async function chromeStoreIcon(page, file) {
     };
     const levelShots = async (width, height) => ({ winter: await shot(width, height, 'ardennes', 4, 3, 1400), summer: await shot(width, height, 'dalmatia', 0, 8, 2200) });
     const art = await openArt(browser, port + 1);
-    const sub = 'Fifteen trips to scout, all across Europe';
+    const sub = 'Sixteen trips to scout, all across Europe';
     // The Chrome Web Store: the store icon, the small promo tile (440×280) and the marquee (1400×560), JPEG for no alpha
     await chromeStoreIcon(art.page, path.join(chromeOut, 'store-icon.png'));
     await saveArt(art.page, path.join(chromeOut, 'small-promo-tile.jpg'), 440, 280, wide(440, 280));

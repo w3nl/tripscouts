@@ -17,6 +17,7 @@ Iceland is built now (a summer cruise via the Faroe Islands): see `js/region-ice
 Greece is built now (Melitaki, Athens, Olympia, Delphi, Meteora, Santorini, the Ionian islands and Crete): see `js/region-greece.js` and AGENTS.md.
 Tuscany is built now (Le Lucciole, Pisa, Florence, Lucca, Siena, the Val d'Orcia, Saturnia and the Maremma coast): see `js/region-tuscany.js` and AGENTS.md.
 Brittany is built now (an autumn half-term: Plouminou, the tide at Mont-Saint-Michel, Locronan, Carnac, the pink granite coast, the Pointe du Raz, Saint-Malo and a fest-noz): see `js/region-brittany.js` and AGENTS.md. With it came the compact map on small screens.
+Denmark is built now (a summer house near Klodsby, a park built of toy bricks, Copenhagen with Nyhavn and the Little Mermaid, a rainy day of hygge, by bike over the long bridge to Møn, Møns Klint, the Viking ships and Skagen): see `js/region-denmark.js` and AGENTS.md. Still ideas from the list below: the dunes and islands of the west coast (Rømø, the wandering dune Råbjerg Mile as a level of its own), Tivoli and the Round Tower in Copenhagen, and standing with one foot in each sea at Grenen as a little moment in the level, not only in the text.
 
 ## Transport for each trip
 
@@ -36,6 +37,7 @@ Some already exist; the others are ideas rather than plans or promises.
 - **Greece:** the monks' basket up the rocks of Meteora. Built on day 5. Still an idea: a donkey ride up the steps of Santorini, or a little boat into the blue caves.
 - **Tuscany:** a hired bike on the walls of Lucca and a Vespa through the Val d'Orcia. Built on days 4 and 6. Still an idea: a Fiat 500 up the hairpins to a hill town, or a hot-air balloon over the hills.
 - **Brittany:** the tide at Mont-Saint-Michel (on foot, racing the sea). Built on day 2. Still an idea: a sand yacht on the beach, or a ferry to the islands.
+- **Denmark:** a hired bike over the long bridge to Møn (with a lorry's lost toy bricks) and Viking ships on the fjord. Built on days 5 and 7. Still an idea: the brick train through the brick park as a ride of its own, or a ferry between the islands.
 
 ## The other dots
 
@@ -45,6 +47,5 @@ Short notes to start from; add ideas here when they come up.
 - **Czechia** (the owner's idea, for later): Český Krumlov with the castle tower, the bears in the castle moat and the river bend for canoes; Prague with the Charles Bridge, the astronomical clock (its apostles at the hour), the castle and trams; Brno; glassblowing (a furnace, a blowpipe, a glass bauble to make); dumplings and *trdelník*. A lock: the astronomical clock.
 - **Black Forest** (the owner's idea, for later): cuckoo clocks (a lock that chimes the hour, a giant cuckoo clock), Lake Titisee with pedal boats, Todtnau and its waterfall and summer toboggan run, the little lake Nonnenmattweiher with its floating island, Black Forest gateau, the red pom-pom hats (*Bollenhut*), timber-framed farmhouses with huge roofs. A ride: the summer toboggan run.
 - **Switzerland** (the owner's idea, for later): mountains and lakes, cows with big bells, alphorns (a melody lock), cheese and chocolate; Lake Maggiore and Lugano with palm trees on the Italian-speaking side; the Gotthard (the old road with its hairpins, or the long tunnel); Zermatt and the Matterhorn, a cogwheel railway, electric taxis because cars are not allowed. A ride: the cogwheel railway or a paddle steamer.
-- **Denmark** (the owner's idea, for later): Lego and Billund (a Lego theme day, careful: the bricks are the Ardennes' birthday joke too), Copenhagen with the Little Mermaid, Nyhavn's coloured houses and bikes everywhere; the white chalk cliffs of Møns Klint; islands, dunes, long bridges over the sea; *hygge* with candles; Skagen, where two seas meet and you can stand with a foot in each. A ride: cycling over a long bridge.
 
 - **Iceland in winter** (a second trip, maybe): the northern lights, ice caves and hot springs to swim in while it snows.

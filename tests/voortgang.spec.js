@@ -65,7 +65,7 @@ test('de dagen gaan met een voortgangscode van de kaart mee, zonder de held', as
   await page.locator('#mapSave').click();
   await expect(page.locator('#saveWrap')).toBeVisible();
   await expect(page.locator('#saveMine')).toContainText('14 days scouted');
-  await expect(page.locator('#saveMine')).toContainText('1 of 15 trips scouted');
+  await expect(page.locator('#saveMine')).toContainText('1 of 16 trips scouted');
   const code = await page.locator('#saveCode').inputValue();
   expect(code).toMatch(/^TS1\.[A-Za-z0-9_-]+$/);
   await page.locator('#saveClose').click();

@@ -7,14 +7,14 @@ test('every trip has its own playable tune', async ({ page }) => {
     const t = MUSIC_THEMES[r.id];
     return t && { id: r.id, notes: t.notes, beat: t.beat, root: t.root, wave: t.wave };
   }));
-  expect(themes).toHaveLength(15);
+  expect(themes).toHaveLength(16);
   for (const t of themes) {
     expect(t).toBeTruthy();
     expect(t.notes.length).toBeGreaterThanOrEqual(32);
     expect(t.notes.every(n => Number.isInteger(n) && n >= -1 && n <= 5)).toBe(true);
     expect(t.notes.some(n => n >= 0)).toBe(true);
   }
-  expect(new Set(themes.map(t => t.notes.join(','))).size).toBe(15);
+  expect(new Set(themes.map(t => t.notes.join(','))).size).toBe(16);
   const peaks = await page.evaluate(async () => {
     const peaks = [];
     for (const theme of Object.values(MUSIC_THEMES)) {
