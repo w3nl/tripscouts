@@ -407,7 +407,7 @@ test('een oudere generator (zonder SEA_RIDES) naast een nieuwere game.js en worl
     await page.evaluate(() => toTitle());
     await startDay(page, day);
     // walk a bit, and on day 4 stand on the SUP board and hit a rock
-    await page.evaluate(() => { const r = L.d.ride; if (r) { const rock = L.d.rocks.find(([x]) => x >= r.x0 && x <= r.x1); L.enemies = []; P.x = (rock[0] - 2) * TS; P.y = (rock[1] + 2) * TS - P.h; P.vx = 5; P.onGround = true; } held.right = true; });
+    await page.evaluate(() => { const r = L.d.ride; if (r) { const rock = L.d.rocks.find(([x, , h]) => x >= r.x0 && x <= r.x1 && h === 2); L.enemies = []; P.x = (rock[0] - 2) * TS; P.y = (rock[1] + 2) * TS - P.h; P.vx = 5; P.onGround = true; } held.right = true; });
     await page.waitForTimeout(900);
     await page.evaluate(() => { held.right = false; });
     expect(await page.evaluate(() => frame)).toBeGreaterThan(0);

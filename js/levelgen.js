@@ -40,6 +40,31 @@ const RIDE_SIGNS = {
 /** Rides on the sea (a stretch of water between two beaches, with buoys): the SUP board and the pedal boat.
  *  game.js (rideOnSea()) and world.js (seaRideKind()) keep their own copy of this check on purpose: see AGENTS.md. */
 const SEA_RIDES = ["sup", "pedalo"];
+
+/** About how many tiles a full jump carries you at the top speed of a ride (RIDE_FEEL in game.js): obstacles on a
+ *  ride stand further apart than this, so a jump over one never lands on the next. */
+const RIDE_REACH = { ski: 9, sled: 10, skates: 9, kicksled: 9, sup: 7, pedalo: 8, vespa: 10 };
+
+/** The rhythm of a ride (genLevel(): `ride`): where its obstacles stand, from `start` to before `end` (tiles from the
+ *  start of the ride). Not a row at equal distances: a calm stretch now and then (`calm`), single obstacles at a
+ *  normal distance (`gap`) and quick pairs or threes close together (`tight`, the shortest distance there is). */
+function rideRhythm(R, start, end, { gap, tight, calm }) {
+  const out = [], pick = ([a, b]) => a + Math.floor(R() * (b - a + 1));
+  let i = start, calmed = true;
+  while (i < end) {
+    out.push(i);
+    const r = R();
+    if (!calmed && r < .25) { i += pick(calm); calmed = true; continue; }
+    calmed = false;
+    if (r < .55) {
+      // a quick pair (or three): close together, then a normal distance
+      for (let n = R() < .65 ? 1 : 2; n > 0; n--) { i += tight + Math.floor(R() * 2); if (i < end) out.push(i); }
+    }
+    i += pick(gap);
+  }
+  return out;
+}
+
 function genLevel(o) {
   // Options that make a region play differently (see AGENTS.md, "Region gameplay"):
   //   hills: [low, high] – the ground goes up and down between those rows (12 = normal ground, 9 = high), like a mountain.
@@ -171,8 +196,9 @@ function genLevel(o) {
           }
         }
       } else if (kind === "bike" && !look) {
+        // branches, blocks and rocks in turn (a bag of the three), at an uneven rhythm (rideRhythm())
         let bag = [];
-        for (let i = 9; i < len - 8; i += 12 + Math.floor(R() * 8)) {
+        for (const i of rideRhythm(R, 9, len - 8, { gap: [13, 19], tight: 12, calm: [24, 32] })) {
           if (!bag.length) {
             bag = ["block", "rock", "branch"];
             for (let j = bag.length - 1; j > 0; j--) { const k = Math.floor(R() * (j + 1)); [bag[j], bag[k]] = [bag[k], bag[j]]; }
@@ -185,23 +211,47 @@ function genLevel(o) {
             const tall = obstacle === "rock";
             if (tall) rocks.push([x0 + i, r - 2, 2]);
             else blocks.push([x0 + i, r - 1, 1]);
-            [-1, 0, 1].forEach(dd => coin(x0 + i + dd, r - (tall ? 4 : 3) - (dd ? 0 : 1)));
+            if (R() < .7) [-1, 0, 1].forEach(dd => coin(x0 + i + dd, r - (tall ? 4 : 3) - (dd ? 0 : 1)));
           }
         }
       } else if (kind === "husky") {
-        for (let i = 12; i < len - 10; i += 16 + Math.floor(R() * 5)) {
+        // snowbanks, now and then a wide one, at an uneven rhythm
+        for (const i of rideRhythm(R, 12, len - 10, { gap: [14, 21], tight: 11, calm: [24, 32] })) {
+          const wide = i < len - 12 && R() < .3;
           blocks.push([x0 + i, top - 1, 1]);
-          [-1, 0, 1].forEach(dd => coin(x0 + i + dd, top - 3 - (dd ? 0 : 1)));
+          if (wide) blocks.push([x0 + i + 1, top - 1, 1]);
+          if (R() < .7) [-1, 0, 1].forEach(dd => coin(x0 + i + dd + (wide && dd > 0 ? 1 : 0), top - 3 - (dd ? 0 : 1)));
         }
       } else {
-        let obstacle = 0;
-        const vespa = kind === "bike" && look === "vespa";
-        for (let i = vespa ? 9 : 7; i < len - 5; i += vespa ? 14 + Math.floor(R() * 6) : 7 + Math.floor(R() * 4)) {
-          if ([-2, -1, 0, 1, 2].some(dd => isDrop(i + dd))) continue;
-          const r = rowAt(i), tall = ++obstacle % 2 === 0;
-          if (tall) rocks.push([x0 + i, r - 2, 2]);
-          else blocks.push([x0 + i, r - 1, 1]);
-          [-1, 0, 1].forEach(dd => coin(x0 + i + dd, r - (tall ? 4 : 3) - (dd ? 0 : 1)));
+        // Small blocks (they stop you), low rocks and tall rocks (they throw you off), in no fixed order and at an
+        // uneven rhythm (rideRhythm()), scaled to how far a jump carries you at full speed (RIDE_REACH), so you never
+        // land on the next one. Now and then a rock garden: two low rocks close together, to clear in one jump.
+        // Never right at a drop.
+        const vespa = kind === "bike" && look === "vespa", reach = RIDE_REACH[vespa ? "vespa" : kind] || 9;
+        // the Vespa covers a lot of ground: wider differences, so it doesn't feel like a row of hay bales
+        const beat = vespa ? { gap: [17, 24], tight: 14, calm: [30, 40] } : { gap: [reach + 4, reach + 8], tight: reach + 2, calm: [reach + 14, reach + 22] };
+        let bag = [], prev = -99;
+        for (let i of rideRhythm(R, vespa ? 9 : 7, len - 5, beat)) {
+          // not right before a drop, and not where you still fly from one (a step down carries you a few tiles):
+          // then a bit further on, unless that comes too close to the one after it
+          while (i < len - 5 && [-7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3].some(dd => isDrop(i + dd))) i++;
+          if (i >= len - 5 || i - prev < beat.tight) continue;
+          prev = i;
+          // the heights come out of a shuffled bag, so every ride has all of them, in no fixed order
+          if (!bag.length) {
+            bag = ["block", "block", "low", "tall", "tall", vespa ? "low" : "garden"];
+            for (let j = bag.length - 1; j > 0; j--) { const k = Math.floor(R() * (j + 1)); [bag[j], bag[k]] = [bag[k], bag[j]]; }
+          }
+          const what = bag.pop();
+          const row = rowAt(i), wide = what === "block" && !vespa && R() < .3;
+          if (what === "tall") rocks.push([x0 + i, row - 2, 2]);
+          else if (what === "low") rocks.push([x0 + i, row - 1, 1]);
+          else if (what === "garden") rocks.push([x0 + i, row - 1, 1], [x0 + i + 2, row - 1, 1]);
+          else { blocks.push([x0 + i, row - 1, 1]); if (wide) blocks.push([x0 + i + 1, row - 1, 1]); }
+          // coins: mostly an arc over it, sometimes one high above (for a good jump), sometimes none
+          const c = R(), h = what === "tall" ? 4 : 3, mid = what === "garden" ? 1 : 0;
+          if (c < .55) [-1, 0, 1].forEach(dd => coin(x0 + i + mid + dd, row - h - (dd ? 0 : 1)));
+          else if (c < .75) coin(x0 + i + mid, row - h - 2);
         }
       }
       // one of the things to find hangs above the ride, halfway (marked like the river: placed first, always one)
